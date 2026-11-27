@@ -1,5 +1,70 @@
 # Validation and initialization overhead
 
+## Random-score initialization
+
+The follow-up to `2956196` captures each session length once instead of cloning
+its items in each of 100 passes. Each pass converts a shuffled session once and
+borrows its target suffixes. Target preparation changes from O(100 sum L^2)
+item writes to O(100 sum L), with O(Lmax) reusable scored scratch per active
+pass and an O(V) length lookup. The existing shuffled item and key buffers,
+100 passes, seeds, key-then-item shuffle order, recommendation count and metric
+arithmetic are preserved. Bagging also uses the borrowed validation visitor.
+
+OTTO initialization seconds (median of two runs, before -> after):
+
+| Case | Seconds | Allocations before -> after | Requested bytes before -> after |
+|---|---:|---:|---:|
+| N=65,536, V=128, P=4 | 0.321897 -> 0.319935 | 330,901 -> 318,108 | 3,469,698,828 -> 3,469,535,740 |
+| N=1,048,576, V=128, P=4 | 0.698328 -> 0.741850 | 337,001 -> 324,208 | 4,553,639,052 -> 4,553,475,964 |
+| N=262,144, V=512, P=4 | 3.137632 -> 3.100957 | 1,841,453 -> 1,790,243 | 25,275,434,616 -> 25,274,583,464 |
+| Long sessions, V=64, P=4 | 14.823364 -> 14.837648 | 5,970,518 -> 5,964,119 | 98,511,562,744 -> 98,509,382,872 |
+| Catalog=262,144, P=4 | 0.020732 -> 0.020830 | 204,209 -> 191,416 | 945,079,196 -> 944,916,108 |
+| N=65,536, V=128, P=1 | 1.278233 -> 1.225074 | 330,901 -> 318,108 | 3,469,698,828 -> 3,469,535,740 |
+
+This removes avoidable copying, but does not establish an end-to-end speedup:
+the million-session case regresses 6.2%, and the long-session case is flat.
+Retrieval/prediction allocations dominate the requested bytes. Requested bytes
+measure allocations, not repeated writes into retained capacity. Initialization
+peak extra live bytes vary in both directions (see `initialization/phases.csv`);
+whole-process peaks include loading/index construction and cannot isolate this
+small change. The 36 runs consumed 252.281 measured process seconds.
+
+`benchmark_random.rs` isolates preparation with an empty retrieval/prediction
+model, retaining all 100 seeded passes and MRR evaluation. It is a structural
+microbenchmark, not a recommender throughput claim. `random-preparation.json`
+contains all outputs and build hashes. Median seconds and allocation bytes:
+
+| Length / sessions / workers | Seconds before -> after | Speedup | Bytes before -> after |
+|---|---:|---:|---:|
+| 64 / 8 / 1 | 0.001357 -> 0.000601 | 2.26x | 721,120 -> 518,208 |
+| 256 / 8 / 4 | 0.003854 -> 0.000747 | 5.16x | 2,905,024 -> 2,087,712 |
+| 1024 / 1 / 1 | 0.025286 -> 0.001177 | 21.48x | 5,738,208 -> 5,330,292 |
+| 4096 / 1 / 4 | 0.104685 -> 0.005068 | 20.65x | 22,986,192 -> 21,349,476 |
+
+Peak extra live bytes for length 4096 fell from 676,408 to 578,252; scheduling
+makes parallel peaks variable. Two timing runs alternate revision order; one
+allocation run follows. Reproduce by building the harness with the existing
+build helper at `2956196` and the initialization commit, then invoking time and
+alloc executables with each three-number row above. Use the same pinned lock
+and Python DLL PATH setup documented below. OTTO uses the same six cases as
+`lazy/campaign.json`; labels `lazy-final` and `initialized-final` identify the
+snapshots in `initialization/campaign.json`. The former has the runtime code
+of `2956196`; metadata identifies its earlier object-safety correction timing.
+
+All 42 full-vector comparisons (revisions, repeats and instrumentation) are
+bit-for-bit identical. The expanded Rust fixture compares both random and
+bagging mean/stddev bit patterns against the original implementations for all
+nine metrics at one and four workers, including empty, singleton, repeated-item
+and unequal-length sessions. All 54 library tests pass. A captured seeded MRR
+result remains an additional independent oracle. Original routines are retained
+only under cfg(test). No statistical workload was reduced.
+
+An unmeasured draft converted the entire flattened corpus to scored items;
+it was discarded because it added corpus-sized scratch when session-local
+conversion suffices. Existing retrieval/prediction allocations and metric suffix
+scans remain the main initialization bottlenecks. Legacy owned API callers,
+including KLOO and public score-session helpers, still materialize owned queries.
+
 Independent follow-up to `e37a82c` on `feature/hardware-agnostic-performance`.
 Previous [OTTO/history evidence](../efficiency-results/README.md) and Yoochoose
 results remain unchanged. Raw datasets remain outside Git.

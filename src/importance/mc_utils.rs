@@ -3,6 +3,7 @@ use crate::importance::{Dataset, RetrievalBasedModel};
 use crate::metrics::{Metric, MetricFactory};
 use crate::sessrec::types::SessionId;
 use crate::sessrec::vmisknn::Scored;
+#[cfg(test)]
 use itertools::Itertools;
 use rand::rngs::StdRng;
 use rand::seq::SliceRandom;
@@ -41,6 +42,39 @@ pub fn mean_tolerance_score_dataset<R: RetrievalBasedModel, D: Dataset>(
             .collect();
         metric.reset();
         bag_idx.iter().for_each(|&key| {
+            test.for_each_sequence(key, |query, actual_next_items| {
+                let neighbors = model.retrieve_k(&query);
+                let recommended_items = model.predict(&query, &neighbors, how_many);
+                metric.add_slice(&recommended_items, actual_next_items);
+            });
+        });
+        scores.push(metric.result())
+    }
+    let (mean_score, stddev_score) = mean_stddev(&scores);
+    (mean_score, stddev_score)
+}
+
+#[cfg(test)]
+fn mean_tolerance_score_dataset_reference<R: RetrievalBasedModel, D: Dataset>(
+    model: &R,
+    metric_factory: &MetricFactory,
+    test: &D,
+) -> (f64, f64) {
+    // "Computes the average performance and its error using bagging."
+    let mut scores = Vec::new();
+    let keys = &test.collect_keys();
+    let seed = 1;
+    let mut rng = StdRng::seed_from_u64(seed);
+    let how_many = metric_factory.config.length;
+
+    let mut metric_binding = metric_factory.create_importance_metric();
+    let metric = metric_binding.as_mut();
+    for _ in 0..100 {
+        let bag_idx: Vec<_> = (0..keys.len())
+            .map(|_| keys[rng.gen_range(0..keys.len())])
+            .collect();
+        metric.reset();
+        bag_idx.iter().for_each(|&key| {
             let dataset_entry = test.__get_entry__(key);
             for sequence in dataset_entry.sequences {
                 let query = sequence.input;
@@ -57,6 +91,79 @@ pub fn mean_tolerance_score_dataset<R: RetrievalBasedModel, D: Dataset>(
 }
 
 pub fn random_score_dataset<R: RetrievalBasedModel + Sync, D: Dataset + Sync>(
+    model: &R,
+    metric_factory: &MetricFactory,
+    heldout: &D,
+) -> (f64, f64) {
+    let keys: Vec<u32> = {
+        let mut k = heldout.collect_keys();
+        k.sort();
+        k
+    };
+    // Give the value of on initial untrained model
+    // We permute the clicks in the `heldout` dataset.
+    // Then evaluate 100 times and take the average of those runs as a result.
+    // Capture lengths while reading each session once. Shuffled keys still
+    // consume exactly the original RNG stream before the item shuffle.
+    let mut lengths = HashMap::with_capacity(keys.len());
+    let mut all_heldout_values = Vec::new();
+    for &key in &keys {
+        let items = heldout.__get_items__(key);
+        lengths.insert(key, items.len());
+        all_heldout_values.extend(items);
+    }
+    all_heldout_values.sort();
+
+    let scores: Vec<f64> = (0..100)
+        .into_par_iter()
+        .enumerate()
+        .map(|(iteration, _)| {
+            let mut local_heldout_values = all_heldout_values.clone();
+            let mut local_keys = keys.clone();
+
+            let seed = (iteration as u64) + 1; // Unique seed for each iteration
+            let mut local_rng = StdRng::seed_from_u64(seed);
+            local_keys.shuffle(&mut local_rng);
+            local_heldout_values.shuffle(&mut local_rng);
+
+            let mut metric_binding: Box<dyn Metric + Send + Sync> =
+                metric_factory.create_importance_metric();
+            let metric = metric_binding.as_mut();
+
+            let mut idx = 0;
+            let mut query = Vec::new();
+            let mut scored_session = Vec::new();
+
+            local_keys.iter().for_each(|&key| {
+                let max = idx + lengths[&key];
+                scored_session.clear();
+                scored_session.extend(
+                    local_heldout_values[idx..max]
+                        .iter()
+                        .map(|&id| Scored::new(id, 1.0)),
+                );
+                let permuted_session_items = &scored_session;
+                idx = max;
+                query.clear();
+                for pos in 1..permuted_session_items.len() {
+                    query.push(permuted_session_items[pos - 1]);
+
+                    let neighbors = model.retrieve_k(&query);
+                    let recommended_items = model.predict(&query, &neighbors, 21);
+                    metric.add_slice(&recommended_items, &permuted_session_items[pos..]);
+                }
+            });
+            metric.result()
+        })
+        .collect();
+
+    let (mean_score, stddev_score) = mean_stddev(&scores);
+    (mean_score, stddev_score)
+}
+
+#[cfg(test)]
+// Allocating reference keeps the original RNG, suffix and metric semantics.
+fn random_score_dataset_reference<R: RetrievalBasedModel + Sync, D: Dataset + Sync>(
     model: &R,
     metric_factory: &MetricFactory,
     heldout: &D,
@@ -239,6 +346,52 @@ mod random_score_test {
             let actual = pool.install(|| random_score_dataset(&model, &factory, &heldout));
             assert_eq!(actual.0.to_bits(), 0x3fc25d6d84ecc9af);
             assert_eq!(actual.1.to_bits(), 0x3fb21953862cfbdb);
+        }
+        for metric_type in [
+            MetricType::F1score,
+            MetricType::HitRate,
+            MetricType::MRR,
+            MetricType::Precision,
+            MetricType::Recall,
+            MetricType::SustainableMrr,
+            MetricType::SustainableNdcg,
+            MetricType::SustainabilityCoverageTerm,
+            MetricType::Ndcg,
+        ] {
+            let config = MetricConfig {
+                importance_metric: metric_type,
+                ..config.clone()
+            };
+            let factory = MetricFactory::new(&config, ProductInfo::new(HashSet::from([2, 4, 8])));
+            for workers in [1, 4] {
+                let pool = rayon::ThreadPoolBuilder::new()
+                    .num_threads(workers)
+                    .build()
+                    .unwrap();
+                let (actual, expected) = pool.install(|| {
+                    (
+                        random_score_dataset(&model, &factory, &heldout),
+                        random_score_dataset_reference(&model, &factory, &heldout),
+                    )
+                });
+                let actual_bagged = mean_tolerance_score_dataset(&model, &factory, &heldout);
+                let expected_bagged =
+                    mean_tolerance_score_dataset_reference(&model, &factory, &heldout);
+                assert_eq!(actual_bagged.0.to_bits(), expected_bagged.0.to_bits());
+                assert_eq!(actual_bagged.1.to_bits(), expected_bagged.1.to_bits());
+                assert_eq!(
+                    actual.0.to_bits(),
+                    expected.0.to_bits(),
+                    "{:?} mean",
+                    config.importance_metric
+                );
+                assert_eq!(
+                    actual.1.to_bits(),
+                    expected.1.to_bits(),
+                    "{:?} deviation",
+                    config.importance_metric
+                );
+            }
         }
     }
 }
