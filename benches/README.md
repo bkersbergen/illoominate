@@ -2,7 +2,8 @@
 
 Run Criterion benchmarks in release mode on an otherwise idle machine. Keep the
 compiler, dependency resolution, inputs and Rayon worker counts identical between
-revisions. Benchmark fixtures are synthetic and require no downloaded datasets.
+revisions. The microbenchmarks use synthetic fixtures; the
+[Yoochoose validation](#yoochoose-real-workload-validation) below uses real sessions.
 
 ## Convergence
 
@@ -389,8 +390,9 @@ bit-for-bit across these fixtures and early stopping with one/four workers.
 
 Estimated cumulative runtime reductions range from 26% to 46% across these ten
 cases. This validates complete Shapley computations rather than extrapolating
-microbenchmark improvements. Longer measurement windows, longer sessions and
-representative real datasets remain needed for broader claims.
+microbenchmark improvements. The Yoochoose section below extends this evidence
+to real sessions; broader datasets and longer measurement windows are still
+needed for general speedup claims.
 
 ### Remaining opportunities and numerical constraints
 
@@ -426,7 +428,322 @@ interaction, and the initial random-score evaluation's repeated retrievals.
 Caching all materialized entries would trade allocation traffic for dataset-sized
 retained memory; a borrowed sequence interface or bounded worker-local storage
 needs evaluation first. Validation key collection and progress formatting also
-remain, with lower expected impact. The current benchmark covers four corpus
-sizes, two worker counts, bounded retrieval and longer histories; longer sessions
-and representative real datasets remain necessary before
-choosing the next optimization or making broader scalability claims.
+remain, with lower expected impact. These synthetic benchmarks cover four corpus
+sizes, two worker counts, bounded retrieval and longer histories. The real-session
+measurements below determine which remaining costs warrant further work.
+
+## Yoochoose real-workload validation
+
+This comparison measures the complete optimized library at `2503265` against
+`main` at `2def10f`, rather than an individual optimization. The new harness and
+scripts are common to both revisions. Measurements were made on 2026-11-27:
+Windows 11 Home build 26300, Intel Core i9-10900KF (10 cores / 20 logical CPUs),
+about 64 GiB RAM, Rust 1.100.0 (`0ef1bc386`), LLVM 23.1.5,
+`x86_64-pc-windows-msvc`, release defaults, no native-CPU flags or affinity pinning.
+These are measurements on one shared desktop, not hardware-independent speedup
+guarantees. No other benchmark, build or profiler ran alongside the runtime sweep.
+The project owner reports that earlier experiments with the same code scaled
+almost linearly on a Mac M3, while Rust parallel workloads scaled poorly on this
+PC. That earlier comparison was not rerun here. Treat this sweep's worker scaling
+as a property of this Windows/Intel environment, not evidence of an intrinsic
+algorithmic parallelism limit. The logical allocation and traversal counts below
+remain independent of that platform behavior.
+
+### Inputs and scientific controls
+
+The existing local `data/yoochoose/processed/clicks_quarter.tsv` contains
+8,250,335 clicks. Its local provenance manifest describes CRC32(session ID) mod
+4 == 0 sampling of the Yoochoose clicks archive, with source record
+`https://zenodo.org/records/7412233` and archive SHA256
+`0b7fe252a8fb9327d7063a43f0e993bcdaf130a81c52a188ccd19e99f9c9d839`.
+No data was downloaded, overwritten or committed for this comparison. The actual
+input TSV SHA256 is
+`8bec45068e6ad996480b18bebb50c9f9aa11b2f5a0c27e9fe9c2e5b29a30b4d0`.
+
+`prepare_yoochoose.py` retains complete sessions with at least two clicks, sorts
+events stably by timestamp, and preserves repeated items. Sessions ending before
+UTC 2014-09-25 form training; sessions ending on or after it form validation.
+The prepared training file contains the newest 262,144 eligible sessions
+(1,081,041 clicks); validation contains the earliest 512 eligible sessions
+(1,882 clicks). Smaller training workloads take suffixes of the training file;
+smaller validation workloads take prefixes of validation. Both dimensions are
+nested, with no session overlap across splits.
+
+Sessions receive a unique recency rank in `(last timestamp, original session ID)`
+order. This benchmark-only tie policy removes randomized fitting choices among
+equal timestamps. Dense training IDs and ordered `Dataset::collect_keys` fix
+permutations and reduction inputs across processes. This is a controlled
+real-session workload, rather than a replay of an uncontrolled HashMap order.
+The library's production ordering and mathematical operations are unchanged.
+
+Prepared train/validation SHA256 values are respectively
+`affcf700230337fbab9c8b0685b575ef5dee1c2d759bd77d78cb999f3ee1afc4`
+and `48d607331d322a55980c2d65b9408874ba2fe39691fc4a6c1573c554be98ca66`.
+The saved preparation manifest records these counts and hashes.
+
+Every case uses VMIS m=100, k=20, IDF weight=1; MRR@21, alpha=0.8, empty
+product metadata; KMC seed=42; convergence checks every 10 iterations from 100.
+Threshold zero forces the stated 120 or 500 iterations, including all convergence
+checks. Early-stop behavior is covered by the existing synthetic equivalence
+tests; the real sweep does not test decisions near a nonzero stopping threshold.
+
+### Measurement boundaries
+
+Each runtime case runs three fresh processes per revision, serially, alternating
+revision order each repeat. A private Rayon pool is initialized and warmed before
+timing. `compute_s` includes random-score initialization, permutations, all
+iterations, dense reductions, history, convergence and final importance output
+construction. `end_to_end_s` additionally includes prepared-file parsing, dataset
+construction, model fitting and metric setup; it excludes pool creation and
+writing the sorted bit-pattern file. Parsing reads the full prepared files even
+for a smaller case. It does not include extracting or preparing the raw archive,
+and is not the wall time of the complete command-line application. Filesystem
+caches were not flushed. Reported speedups use medians of three samples; raw
+samples retain the observed spread. No statistical-significance claim is made.
+The tested maximum is 262,144 training sessions, 512 validation sessions, 500
+iterations and eight workers, varied across the stated cases rather than as a
+full Cartesian product. This does not establish behavior at the full 33-million
+click archive scale, with very long sessions, or on another machine.
+
+Runtime binaries use the normal system allocator. Separate `yoochoose_alloc`
+builds measure successful allocation/reallocation calls, sum of requested bytes
+(full new size for reallocations), and peak additional live requested heap bytes
+during `compute_s`. These are logical allocator measurements, not RSS, physical
+DRAM bandwidth or bytes copied by the allocator. They exclude input/model memory
+already live when compute begins. Allocation timings are instrumentation-affected
+and must not be used for speedup claims. Parallel peak memory varies with Rayon
+scheduling; one instrumented sample per case is diagnostic rather than a stable
+statistical estimate.
+
+### Reproducing the comparison
+
+The scripts require Python 3.11+ and a Windows Rust/MSVC environment with Python's
+DLL directory on `PATH` (this crate links PyO3). Use a fresh temporary destination
+and the same preprocessed quarter sample identified above. Preparation refuses
+to overwrite existing prepared files. Neither snapshot changes the checkout,
+its root lockfile, or the input data.
+
+The checked-in root lockfile needs resolver updates with this Cargo version,
+and its `ethnum 1.5.0` does not compile with this Rust version.
+The benchmark-only [Cargo.lock](yoochoose-results/Cargo.lock) resolves `ethnum`
+to 1.5.3. Its exact bytes are copied to **both** snapshots; all builds use
+`--locked`. This is a reproducibility workaround, not a performance optimization
+or a root dependency update. The retained lock hash is
+`6fa78b2c8c7dc1af429cd649e0d422b48de39ed474682d868b80593358c5e615`.
+Previously built dependencies permit `--offline`; omit that flag on a machine
+that first needs to fetch the locked packages.
+
+From the repository root in PowerShell:
+
+```powershell
+$run = Join-Path $env:TEMP ('illoominate-yoochoose-' + [guid]::NewGuid())
+# Put the Python installation containing python311.dll on PATH for Rust binaries.
+$env:PATH = 'C:/path/to/Python311;' + $env:PATH
+python benches/prepare_yoochoose.py data/yoochoose/processed/clicks_quarter.tsv "$run/data"
+python benches/prepare_yoochoose_builds.py $run benches/yoochoose-results/Cargo.lock `
+  --main 2def10f --feature 2503265 --build --target-dir "$PWD/target" --offline
+python benches/run_yoochoose.py $run --mode time --repeats 3
+python benches/run_yoochoose.py $run --mode alloc --repeats 1
+```
+
+The build helper deliberately runs `cargo clean --release -p illoominate` before
+switching revisions in a shared target directory, retaining dependency caches.
+An initial allocation sweep without this step reused the wrong library artifact
+and was discarded. All reported measurements use clean package rebuilds. Exported
+executables live outside the target directory and are hashed in the build manifest.
+Do not build or profile alongside the timing sweep. The runner checks finite
+outputs, dense IDs and complete result lengths, saves sorted f64 bit patterns,
+and records cross-revision equivalence plus within-revision repeatability.
+
+For phase attribution, make a separate instrumented copy **after** the sweeps:
+
+```powershell
+python benches/profile_yoochoose.py prepare "$run/feature" "$run/profile"
+$env:CARGO_TARGET_DIR = "$PWD/target"
+cargo clean --release --manifest-path "$run/profile/Cargo.toml" -p illoominate
+cargo rustc --release --offline --locked --manifest-path "$run/profile/Cargo.toml" `
+  --bench benchmark_yoochoose -- -o "$run/profile.exe"
+$profileExe = (Get-ChildItem "$run/profile-*.exe").FullName
+python benches/profile_yoochoose.py measure $profileExe "$run/data" "$run/profile-results"
+```
+
+The profiler inserts timers only into the temporary source copy. It retains the
+original reduction expression and floating-point operation order. One-worker
+measurements avoid overlapping task durations; timer overhead and scheduling
+perturbation still apply. Phase results are diagnostic attribution, not the
+uninstrumented runtime comparison. Raw inputs, prepared data, binaries and full
+bit-pattern files remain outside Git. The small CSVs and manifests in
+[`yoochoose-results/`](yoochoose-results/) retain the numerical evidence.
+
+### Dense contribution accounting
+
+Let N be training sessions, V validation **sessions** (each may contain multiple
+prediction interactions), and I Monte Carlo iterations. The unchanged kernel
+creates V dense `Vec<f64>` contribution buffers of length N per iteration and
+performs V−1 elementwise reductions. Each buffer holds 8N bytes: 16 KiB at
+N=2,048, 512 KiB at 65,536 and 2 MiB at 262,144. Aggregate concurrent storage
+depends on the reduction tree and scheduling; it is not simply V live buffers
+or exactly one buffer per worker.
+
+The logical zero-initialization volume is 8NVI bytes. The reductions execute
+N(V−1)I additions, with nominal two reads and one write per element:
+24N(V−1)I bytes. At 65,536/512/120 this is 30 GiB of logical zeroing plus
+89.8 GiB of reduction traffic; at 262,144/128/120 it is 30 + 89.3 GiB. These
+counts are independent of hardware and exclude sparse contribution updates,
+normalization, histories and recommendation work. They are **not** measured
+physical traffic: demand-zero pages, cache reuse, vectorization and allocator
+behavior change actual memory transactions.
+
+The existing `left.into_iter().zip(right).map(...).collect()` reduction reuses
+the left vector on the tested toolchain (the earlier allocator probe above).
+Its main remaining cost is traversing dense zero-heavy arrays, rather than a
+new output allocation at every reduction. Replacing `collect()` alone therefore
+does not address the structural cost.
+
+### Runtime and memory results
+
+End-to-end seconds are medians of three uninstrumented runs. Reduction is
+`1 - feature/main`; all cases include the same fixed random-score initialization.
+
+| Training | Validation | Iterations | Workers | main (s) | Feature (s) | Time reduction |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2,048 | 32 | 120 | 1 | 0.991 | 0.786 | 20.7% |
+| 16,384 | 32 | 120 | 1 | 1.416 | 1.093 | 22.8% |
+| 65,536 | 32 | 120 | 1 | 2.489 | 2.020 | 18.8% |
+| 262,144 | 32 | 120 | 1 | 9.898 | 9.229 | 6.8% |
+| 65,536 | 128 | 120 | 1 | 4.527 | 3.776 | 16.6% |
+| 65,536 | 512 | 120 | 1 | 13.775 | 11.411 | 17.2% |
+| 65,536 | 32 | 500 | 1 | 26.756 | 9.836 | 63.2% |
+| 65,536 | 32 | 120 | 2 | 1.794 | 1.353 | 24.6% |
+| 65,536 | 32 | 120 | 4 | 1.596 | 1.191 | 25.4% |
+| 65,536 | 32 | 120 | 8 | 1.525 | 1.149 | 24.7% |
+| 262,144 | 128 | 120 | 4 | 10.817 | 9.611 | 11.1% |
+| 65,536 | 128 | 500 | 4 | 24.274 | 7.533 | 69.0% |
+
+Allocation builds: one sample per revision/case. Calls count allocations plus
+reallocations; requested GiB is cumulative traffic through the allocator API.
+Peak MiB is additional live requested heap during compute, excluding the model
+and loaded inputs. Arrows show main -> feature; these are not RSS measurements.
+
+| Training / validation / iterations / workers | Calls (million) | Requested GiB | Peak MiB |
+| --- | ---: | ---: | ---: |
+| 2,048 / 32 / 120 / 1 | 2.423 -> 0.215 | 1.69 -> 0.35 | 7.9 -> 1.9 |
+| 16,384 / 32 / 120 / 1 | 2.771 -> 0.239 | 2.53 -> 0.80 | 63.1 -> 15.1 |
+| 65,536 / 32 / 120 / 1 | 3.454 -> 0.290 | 5.04 -> 2.26 | 252.3 -> 60.3 |
+| 262,144 / 32 / 120 / 1 | 5.936 -> 0.488 | 14.91 -> 8.07 | 1009.0 -> 241.0 |
+| 65,536 / 128 / 120 / 1 | 7.595 -> 0.776 | 13.56 -> 8.66 | 252.3 -> 60.3 |
+| 65,536 / 512 / 120 / 1 | 26.107 -> 2.762 | 48.59 -> 34.32 | 252.3 -> 60.3 |
+| 65,536 / 32 / 500 / 1 | 16.748 -> 0.637 | 50.08 -> 8.77 | 1014.3 -> 60.3 |
+| 65,536 / 32 / 120 / 2 | 3.454 -> 0.290 | 5.04 -> 2.26 | 252.3 -> 62.2 |
+| 65,536 / 32 / 120 / 4 | 3.454 -> 0.290 | 5.04 -> 2.26 | 252.3 -> 65.8 |
+| 65,536 / 32 / 120 / 8 | 3.454 -> 0.290 | 5.04 -> 2.26 | 252.3 -> 71.0 |
+| 262,144 / 128 / 120 / 4 | 10.225 -> 0.976 | 40.39 -> 31.35 | 1009.0 -> 282.6 |
+| 65,536 / 128 / 500 / 4 | 33.046 -> 1.983 | 84.79 -> 34.62 | 1014.3 -> 71.8 |
+
+### Phase profile and remaining work
+
+Three serial feature runs per case; table entries are median fractions of
+instrumented compute time. Dense combines allocation/zeroing and dense reduction.
+Task includes entry materialization, retrieval, candidate maintenance, metrics
+and prediction. History and convergence are measured separately.
+
+| Training / validation / iterations | Compute (s) | Dense | Task | Random score | History push | Convergence | Shuffle |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2,048 / 32 / 120 | 0.695 | 0.5% | 79.8% | 17.9% | 0.7% | 0.4% | 0.2% |
+| 65,536 / 32 / 120 | 1.791 | 5.9% | 40.2% | 10.8% | 22.6% | 15.7% | 3.5% |
+| 262,144 / 32 / 120 | 8.819 | 21.3% | 10.3% | 2.3% | 38.2% | 22.8% | 3.5% |
+| 65,536 / 512 / 120 | 11.248 | 15.4% | 60.4% | 15.8% | 4.9% | 2.5% | 0.6% |
+| 65,536 / 32 / 500 | 9.750 | 4.6% | 31.2% | 2.0% | 17.9% | 40.9% | 2.7% |
+
+### Scientific equivalence
+
+All single-worker comparisons are bit-for-bit identical, including all three
+timing repeats and the separate allocation builds. Across 36 paired timing runs
+(3,201,024 final training-session values), six values differ between revisions:
+maximum absolute error 5.421010862427522e-20, maximum two ULPs. These occur only
+in the two larger four-worker cases. Within-revision timing repeat comparisons
+also contain six differing values, at most two ULPs, consistent with scheduling
+changing the existing parallel reduction grouping. This is evidence of numerical
+agreement on these workloads, not a guarantee of deterministic parallel output.
+The allocation sweep has one differing value (one ULP). All 15 instrumented
+one-worker profile outputs match their uninstrumented feature outputs exactly.
+The comparison CSVs retain every case and repeat, including exact matches;
+`output-sha256.json` identifies the uncommitted full timing/allocation outputs.
+
+Threshold zero forces the requested iteration budget, making work comparable.
+These runs do not establish identical early stopping near a nonzero threshold,
+nor universal equivalence across metrics, datasets or unordered production
+inputs. The existing library tests cover bounded-history/reference behavior;
+the benchmark does not change floating-point aggregation order.
+
+### Scalability conclusions and next targets
+
+The complete feature reduces end-to-end time in every measured case, by
+6.8–69.0%. The 500-iteration cases improve most (63.2% and 69.0%), consistent
+with eliminating repeated growth and scans of unbounded histories. Logical
+allocation calls fall by about 89–96%; additional peak live requested heap falls
+by about 72–94%. At 65,536/32/500/1, peak drops from 1,014 MiB to 60 MiB.
+At fixed N, feature peak stays essentially constant between 120 and 500
+iterations, while main grows approximately fourfold. This validates the bounded
+history structurally as well as through runtime measurements.
+
+Training size still matters strongly: increasing N fourfold from 65,536 to
+262,144 at V=32/I=120/one worker increases feature compute from 1.884 to
+8.913 seconds (4.73x) and peak from 60 to 241 MiB. Validation size increases
+compute from 1.884 to 11.279 seconds (5.99x) for 16x more sessions; interactions,
+retrieval difficulty and fixed history/convergence work prevent interpreting
+session counts as constant-cost units. Increasing iterations from 120 to 500
+(4.17x) increases compute 5.15x: convergence checks begin at iteration 100, so
+the longer run performs disproportionately more checks. None of these few
+points establishes an asymptotic exponent.
+
+On this PC, feature compute speedups at 2/4/8 workers relative to one worker
+are 1.54x/1.79x/1.86x for 65,536/32/120. End-to-end speedup at eight workers is
+1.76x. This supports the owner's prior observation of weak scaling on this
+machine. It does not explain the difference from the reported M3 behavior:
+cross-platform measurements and hardware counters would be required. Do not
+change parallel decomposition or aggregation order on this evidence alone.
+
+Dense accumulation warrants a focused follow-up at larger N and V, but not a
+wholesale sparse rewrite. At 65,536/512/120, dense contribution allocations alone
+request 30 GiB of the feature's 34.32 GiB cumulative requested bytes (87%). Yet
+allocation/zeroing plus reduction take only 15.4% of instrumented compute;
+even eliminating them entirely would cap serial compute speedup near 1.18x on
+this workload. At 262,144/32/120 they take 21.3% (ideal ceiling about 1.27x),
+versus just 5.9% at 65,536/32/120. These ceilings exclude secondary cache effects
+and are diagnostic bounds, not predicted improvements. Logical traffic volume
+alone overstates its runtime importance.
+
+The stronger next target for large training corpora is history layout and
+convergence traversal: at 262,144/32/120 they consume 38.2% + 22.8% of compute;
+at 65,536/32/500 convergence alone consumes 40.9%. Profile contiguous bounded
+history storage or fewer lookups while preserving sample order, means and error
+evaluation exactly. At V=512 the retrieval/prediction/metric task instead consumes
+60.4%; finer attribution inside that task should precede further workspace work.
+For dense buffers, evaluate ordered sparse update materialization or buffer
+reuse only with exact-output checks, measured allocation savings and a meaningful
+end-to-end win. Skipping/reordering floating-point additions, especially signed
+zero handling and parallel grouping, requires explicit scientific validation.
+The earlier synthetic sparse-accumulator experiment above already demonstrates
+that fewer allocations alone do not justify added complexity. No additional
+production algorithm change is justified by this validation alone.
+
+### Verification and scope
+
+The isolated feature release library suite passes all 53 tests with the common
+resolved lockfile. The preparation helper was checked for duplicate retention,
+stable event sorting, cutoff handling, singleton filtering, source preservation
+and refusing output overwrites. Signed ULP comparisons, Python syntax and Rust
+harness formatting were checked. The actual snapshot/build helper rebuilt both
+revisions in both modes; all snapshot Rust sources match the measured revisions
+and prepared corpus hashes were verified. Phase instrumentation's numerical
+outputs were checked separately as described above.
+
+These results cover real complete sessions from a quarter sample, training up
+to 262,144 sessions, validation up to 512, 120/500 iterations and 1/2/4/8 workers,
+not the Cartesian product or full Yoochoose archive. Three timing repeats on a
+shared desktop support directional comparisons, not confidence intervals or
+cross-machine guarantees. Peak heap excludes loaded inputs/model, allocator
+metadata, fragmentation and process RSS. No physical bandwidth, cache counters
+or energy measurements were collected. The root dependency resolution remains
+unchanged; its Rust 1.100 build issue is separate from these optimizations.

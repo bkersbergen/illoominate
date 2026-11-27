@@ -1,0 +1,2 @@
+# The manifest records the SHA256 of these exact bytes on every platform.
+Cargo.lock -text

@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-27",
+  "os": "Windows 11 Home build 26300",
+  "cpu": "Intel Core i9-10900KF, 10 cores / 20 logical CPUs",
+  "ram_bytes": 68630814720,
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-pc-windows-msvc\nrelease: 1.100.0\nLLVM version: 23.1.5\n",
+  "profile": "release defaults; no RUSTFLAGS, native CPU flags, affinity pinning or profile overrides",
+  "python": "3.11",
+  "revisions": {
+    "main": "2def10fd60f8e877d9ba406cb6c07386d1a53e26",
+    "feature": "25032655295ccad8ea3212ddb629caeefc71b1b2"
+  },
+  "lock_sha256": "6fa78b2c8c7dc1af429cd649e0d422b48de39ed474682d868b80593358c5e615",
+  "binaries": {
+    "main-time-02eb6413da2e52e2.exe": "a026764cd74d74dce43449aa675885b03285c8f8e68513f857d9878f69a899f6",
+    "main-alloc-84dccb9935147d60.exe": "7b1cdc542a1ce5f89d1b5c7ee38fd444d44510ce32f1ae900fa52a63265da997",
+    "feature-time-3cceffb9591fd77d.exe": "0b38bfd7ef5e7ae3316641b41f1a021525511e9f57ce9be888936678b4ac2711",
+    "feature-alloc-2c42f0e0ddcc72a7.exe": "96b93b2d3bccaca15e0e2750e988ce7ac987d2d4ef04933b978465aef1b54d20",
+    "profile": "9e32e780d00e71dea1ebc0447fb7c643d3440b09603d0f81ed300463131b2b80"
+  },
+  "build_control": "Common manifest, harness and lock; cargo clean --release -p illoominate before each revision; snapshots outside checkout; exports outside shared target",
+  "runtime_repeats": 3,
+  "allocation_repeats": 1,
+  "serial_profile_repeats": 3,
+  "seed": 42,
+  "prior_platform_observation": "Project owner reports nearly linear scaling of the same code on Mac M3; not reproduced in this sweep."
+}

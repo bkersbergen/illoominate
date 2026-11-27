@@ -1,0 +1,18 @@
+{
+  "source_sha256": "8bec45068e6ad996480b18bebb50c9f9aa11b2f5a0c27e9fe9c2e5b29a30b4d0",
+  "cutoff_unix": 1411603200,
+  "minimum_session_length": 2,
+  "recency": "unique rank of (last timestamp, original session ID)",
+  "files": {
+    "train": {
+      "sessions": 262144,
+      "clicks": 1081041,
+      "sha256": "affcf700230337fbab9c8b0685b575ef5dee1c2d759bd77d78cb999f3ee1afc4"
+    },
+    "valid": {
+      "sessions": 512,
+      "clicks": 1882,
+      "sha256": "48d607331d322a55980c2d65b9408874ba2fe39691fc4a6c1573c554be98ca66"
+    }
+  }
+}

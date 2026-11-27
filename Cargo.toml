@@ -71,6 +71,10 @@ harness = false
 name = "benchmark_kmc_end_to_end"
 harness = false
 
+[[bench]]
+name = "benchmark_yoochoose"
+harness = false
+
 #[[test]]
 #name = "unit-tests"
 #path = "tests/unit_tests/sessrec"
