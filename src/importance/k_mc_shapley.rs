@@ -269,17 +269,17 @@ fn one_iteration_with_permutation<R: RetrievalBasedModel + Send + Sync, D: Datas
 ) -> Vec<f64> {
     let qty_training_keys = training_keys_permuted.len();
     let validation_keys = valid.collect_keys();
-    // Bound dense zeroing and reduction work by the worker count, while leaving
-    // several tasks per worker for sessions with different query lengths.
-    let chunk_size = validation_keys
-        .len()
-        .div_ceil(current_num_threads() * 4)
-        .max(1);
-    let mut contributions = validation_keys
-        .par_chunks(chunk_size)
-        .map(|keys| {
+    // Each task owns one dense accumulator; at most P tasks claim sessions.
+    let next_session = std::sync::atomic::AtomicUsize::new(0);
+    let mut contributions = (0..current_num_threads().min(validation_keys.len()))
+        .into_par_iter()
+        .map(|_| {
             let mut local_contributions: Vec<f64> = vec![0.0; qty_training_keys];
-            for &key in keys {
+            loop {
+                let index = next_session.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                let Some(&key) = validation_keys.get(index) else {
+                    break;
+                };
                 let mut recommended_items = Vec::new();
                 let mut retrieval = model.retrieval_workspace();
                 let mut candidate_neighbors = CandidateNeighbors::new(model.k());
@@ -422,7 +422,7 @@ mod tests {
             alpha: 0.8,
         };
         let factory = MetricFactory::new(&config, ProductInfo::new(HashSet::new()));
-        for threads in [1, 4] {
+        for threads in [1, 2, 4, 8] {
             let pool = rayon::ThreadPoolBuilder::new()
                 .num_threads(threads)
                 .build()

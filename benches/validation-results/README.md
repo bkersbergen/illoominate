@@ -1,5 +1,86 @@
 # Validation and initialization overhead
 
+Independent follow-up to `e37a82c` on `feature/hardware-agnostic-performance`.
+Previous [OTTO/history evidence](../efficiency-results/README.md) and Yoochoose
+results remain unchanged. Raw datasets remain outside Git.
+
+## Dynamic bounded contribution accumulation
+
+The follow-up to `4a9191e` replaces up to four static batches per worker with
+at most min(P,V) accumulator tasks. Each task claims the next validation session
+through one relaxed atomic fetch-add. Unequal session costs can therefore be
+assigned as tasks finish. The atomic only assigns indices; it does not publish
+data or participate in floating-point arithmetic. No scheduling thresholds,
+fixed worker counts, CPU features or dependencies were added.
+
+Dense initialization/reduction and storage remain O(PN), with the maximum
+number of N-element dense vectors reduced from approximately 4P to P. Actual
+vector counts also depend on V. Retrieval/prediction workspaces remain scoped
+to each session, and there is no corpus-sized allocation per validation session.
+
+Independent iteration measurements (median of two uninstrumented runs; revision
+order alternates; one additional allocation run). N/V/P are training sessions,
+validation sessions and Rayon workers. All rows use the same prepared inputs,
+seed 42, iteration 1 and model parameters as earlier phases.
+
+| Case N / V / P | Seconds before -> after | Speedup | Requested bytes before -> after | Allocations before -> after |
+|---|---:|---:|---:|---:|
+| 65,536 / 128 / 4 | 0.045893 -> 0.037181 | 1.23x | 30,941,984 -> 24,650,528 | 2,717 -> 2,705 |
+| 1,048,576 / 128 / 4 | 0.142876 -> 0.122056 | 1.17x | 179,887,120 -> 79,223,824 | 3,152 -> 3,140 |
+| 262,144 / 512 / 4 | 0.736011 -> 0.566081 | 1.30x | 166,949,864 -> 141,784,040 | 12,719 -> 12,707 |
+| Long: 65,536 / 64 / 4 | 1.893042 -> 1.780322 | 1.06x | 63,053,928 -> 56,762,472 | 9,993 -> 9,981 |
+| Catalog 262,144: 32,768 / 128 / 4 | 0.001281 -> 0.000882 | 1.45x | 14,997,472 -> 11,851,744 | 1,666 -> 1,654 |
+| 65,536 / 128 / 1 | 0.136187 -> 0.136910 | 0.99x | 24,650,528 -> 23,077,664 | 2,705 -> 2,702 |
+| 262,144 / 512 / 8 | 0.450970 -> 0.304816 | 1.48x | 200,504,296 -> 150,172,648 | 12,735 -> 12,711 |
+| Long: 65,536 / 64 / 8 | 1.041678 -> 0.925282 | 1.13x | 71,442,536 -> 58,859,624 | 10,009 -> 9,985 |
+
+The one-worker case regresses 0.5%, and the catalog case is below two milliseconds;
+neither warrants a hardware-specific scheduling branch. The change is retained
+for its smaller dense bound and improvements across the measured larger parallel
+cases. The experiment changes both partitioning and accumulator count, so these
+results do not isolate their individual timing contributions. The 48 processes
+consumed 348.203 measured seconds; all three OTTO campaigns together consumed
+854.141 seconds, excluding builds, vector analysis, tests and small preparation
+microbenchmarks. No full convergence campaign was run.
+
+`scheduling/phases.csv` includes phase allocation/live-memory and whole-process
+peak working-set/commit observations. `scheduling/campaign.json` records the
+exact cases, input and executable/source hashes. Reproduce using the build/run/
+summarize commands below with baseline `4a9191e` and the scheduling commit.
+Use labels `initialized-final` and `dynamic`, the six initialization cases and
+additional copies of valid-512/length-long with P=8. The baseline snapshot was
+built before its commit but contains the same runtime code.
+
+These measurements are from a Windows PC known to have poor Rust parallel
+scaling. Compare revisions at the same worker count. Worker-count rows check
+bounded memory and numerical behavior; they do not establish general parallel
+scaling, an ideal worker count or portability of the observed speedups. Linux
+and other hardware replication remain outstanding. The allocation bound follows
+from the implementation independently of those timing limitations.
+
+At four workers and N=1,048,576, requested iteration bytes decrease by exactly
+100,663,296 (twelve removed N-element f64 vectors). Peak extra live memory in
+that run decreases from 89,368,924 to 47,415,304 bytes. These phase peaks vary
+with overlap; process peaks include data loading/index construction.
+
+Parallel grouping and within-accumulator session assignment change floating-point
+addition order, including repeat runs. The established absolute tolerance is
+1e-12; bit-for-bit reproducibility is not claimed for this optimization. The
+56 complete-vector checks across revisions, repeats and instrumentation all
+pass: maximum absolute error 3.469446951953614e-18 and maximum ULP distance 28.
+The larger ULP count occurs for tiny values; absolute error is the acceptance
+criterion. `scheduling/comparisons.json` retains every check. All 54 Rust tests
+and 15 Python infrastructure tests pass, as do scoped rustfmt and diff checks.
+The final source differs from the measured snapshot only in this explanatory
+accumulator comment. The
+independent-session Rust oracle covers 129 unequal-length sessions, two seeds
+and one/two/four/eight workers. The estimator, rankings, marginal computations,
+normalization and seeded permutation are unchanged. Convergence arithmetic and
+stopping criteria are unchanged, but a threshold within rounding distance can
+still change the stopping iteration. No full-until-convergence computation was
+benchmarked. The OTTO harness emits no history/convergence observations; its
+empty convergence comparison field is not evidence of convergence equivalence.
+
 ## Random-score initialization
 
 The follow-up to `2956196` captures each session length once instead of cloning
@@ -65,15 +146,11 @@ conversion suffices. Existing retrieval/prediction allocations and metric suffix
 scans remain the main initialization bottlenecks. Legacy owned API callers,
 including KLOO and public score-session helpers, still materialize owned queries.
 
-Independent follow-up to `e37a82c` on `feature/hardware-agnostic-performance`.
-Previous [OTTO/history evidence](../efficiency-results/README.md) and Yoochoose
-results remain unchanged. Raw datasets remain outside Git.
-
 ## Lazy validation sequences
 
 SessionDataset now converts a session to scored items once, grows one reusable
-prefix, and borrows its chronological suffix. Preparation changes from O(L?)
-copied items and live storage to O(L) for session length L. All L?1 queries are
+prefix, and borrows its chronological suffix. Preparation changes from O(L^2)
+copied items and live storage to O(L) for session length L. All L-1 queries are
 still evaluated. Existing owned DatasetEntry APIs remain available; external
 Dataset implementations use the original default path. The visitor requires
 Self: Sized so Dataset remains object safe. Metric slice methods have compatible
@@ -96,24 +173,24 @@ metadata. This isolates materialization, excludes retrieval/metrics, and checks
 equal query/target lengths and boundary-item observations through black_box.
 The regression test independently compares every prefix and suffix including
 repeats, narrowing u64 IDs, empty/singleton/missing sessions. A deliberate suffix
-start mutation pos?1 failed that test; the mutation was restored.
+start mutation pos-1 failed that test; the mutation was restored.
 
 End-to-end phase results on prepared temporal click-only OTTO:
 
 | Case (N / validation sessions / workers) | Iteration seconds before / after | Ratio before/after | Requested bytes before / after | Allocations before / after |
 |---|---:|---:|---:|---:|
-|65,536 / 128 / 4|0.040791 / 0.044371|0.92?|30,991,552 / 30,941,984|3,207 / 2,717|
-|1,048,576 / 128 / 4|0.147714 / 0.144945|1.02?|179,936,688 / 179,887,120|3,642 / 3,152|
-|262,144 / 512 / 4|0.826416 / 0.748483|1.10?|167,333,544 / 166,949,864|15,621 / 12,719|
-|long sessions: 65,536 / 64 / 4|1.971398 / 1.891350|1.04?|71,273,288 / 63,053,928|21,048 / 9,993|
-|262,144-item catalog: 32,768 / 128 / 4|0.001246 / 0.001352|0.92?|15,047,040 / 14,997,472|2,156 / 1,666|
-|65,536 / 128 / 1|0.138982 / 0.138808|1.00?|24,700,096 / 24,650,528|3,195 / 2,705|
+|65,536 / 128 / 4|0.040791 / 0.044371|0.92x|30,991,552 / 30,941,984|3,207 / 2,717|
+|1,048,576 / 128 / 4|0.147714 / 0.144945|1.02x|179,936,688 / 179,887,120|3,642 / 3,152|
+|262,144 / 512 / 4|0.826416 / 0.748483|1.10x|167,333,544 / 166,949,864|15,621 / 12,719|
+|long sessions: 65,536 / 64 / 4|1.971398 / 1.891350|1.04x|71,273,288 / 63,053,928|21,048 / 9,993|
+|262,144-item catalog: 32,768 / 128 / 4|0.001246 / 0.001352|0.92x|15,047,040 / 14,997,472|2,156 / 1,666|
+|65,536 / 128 / 1|0.138982 / 0.138808|1.00x|24,700,096 / 24,650,528|3,195 / 2,705|
 
 Two timing runs in opposite revision order and one allocation run per case,
 36 subprocesses, 253.7 seconds execution. Both revisions perform the original
 100-pass initialization. Load/index/initialization phases are controls; only
 iteration preparation changes here. Long-session requested bytes fell 11.5%,
-allocations 52.5%. Short cases regress 8?9%; no universal timing improvement is
+allocations 52.5%. Short cases regress 8-9%; no universal timing improvement is
 claimed. Some peak live measurements increase because concurrent dense batches
 overlap differently; the worker-bounded O(PN) accumulator remains unchanged.
 Process peaks include loading/index construction and do not isolate iteration
@@ -161,3 +238,22 @@ History/convergence/index algorithms are unchanged and not rebenchmarked here.
 Retrieval/scoring still dominate long-session runtime; borrowed targets do not
 eliminate metric-specific suffix scans or recommendation costs. Public legacy
 owned APIs intentionally retain their ownership/copying behavior.
+
+Validation commands for the isolated pinned-lock source snapshot (replace
+`dynamic` with the desired build label):
+
+```powershell
+$pythonBase = python -c "import sys; print(sys.base_prefix)"
+$env:PATH = "$pythonBase;$env:PATH"
+$env:CARGO_TARGET_DIR = 'D:/git/illoominate/target'
+cargo test --release --offline --locked --manifest-path $env:TEMP/validation-builds/dynamic/Cargo.toml --lib -- --test-threads=1
+python -m unittest discover -s benches -p 'test_*.py'
+$rustFiles = @(git diff e37a82c --name-only -- '*.rs')
+rustfmt --check --config skip_children=true @rustFiles
+git diff --check
+```
+
+The repository contains no Python API integration test suite; its 15 Python
+tests exercise the benchmark/data-preparation infrastructure. Rust tests link
+against the installed Python runtime through PyO3. Existing compiler warnings
+remain. Root dependencies and compiler settings are unchanged.

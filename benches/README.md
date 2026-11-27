@@ -770,5 +770,6 @@ commands. The measurement campaign took approximately 10.8 minutes and reached
 evidence and datasets are preserved.
 
 [Validation and initialization overhead](validation-results/README.md) records
-the independent lazy-sequence follow-up, preparation complexity measurements,
-OTTO phase results, exact equivalence checks and short-workload regressions.
+the independent lazy-sequence and seeded-initialization follow-ups, preparation
+complexity measurements, OTTO phase results, scientific equivalence checks and
+timing regressions. It also records the bounded dynamic scheduling experiment.

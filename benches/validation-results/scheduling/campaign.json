@@ -1,0 +1,284 @@
+{
+  "cases": [
+    {
+      "name": "train-65536",
+      "labels": [
+        "initialized-final",
+        "dynamic"
+      ],
+      "inputs": [
+        "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+        "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv"
+      ],
+      "args": [
+        65536,
+        128,
+        4
+      ]
+    },
+    {
+      "name": "train-1048576",
+      "labels": [
+        "initialized-final",
+        "dynamic"
+      ],
+      "inputs": [
+        "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+        "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv"
+      ],
+      "args": [
+        1048576,
+        128,
+        4
+      ]
+    },
+    {
+      "name": "valid-512",
+      "labels": [
+        "initialized-final",
+        "dynamic"
+      ],
+      "inputs": [
+        "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+        "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv"
+      ],
+      "args": [
+        262144,
+        512,
+        4
+      ]
+    },
+    {
+      "name": "length-long",
+      "labels": [
+        "initialized-final",
+        "dynamic"
+      ],
+      "inputs": [
+        "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+        "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\length-long.tsv"
+      ],
+      "args": [
+        65536,
+        64,
+        4
+      ]
+    },
+    {
+      "name": "catalog-262144",
+      "labels": [
+        "initialized-final",
+        "dynamic"
+      ],
+      "inputs": [
+        "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\catalog-262144.tsv",
+        "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv"
+      ],
+      "args": [
+        32768,
+        128,
+        4
+      ]
+    },
+    {
+      "name": "train-65536-one-worker",
+      "labels": [
+        "initialized-final",
+        "dynamic"
+      ],
+      "inputs": [
+        "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+        "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv"
+      ],
+      "args": [
+        65536,
+        128,
+        1
+      ]
+    },
+    {
+      "name": "valid-512-eight-workers",
+      "labels": [
+        "initialized-final",
+        "dynamic"
+      ],
+      "inputs": [
+        "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+        "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv"
+      ],
+      "args": [
+        262144,
+        512,
+        8
+      ]
+    },
+    {
+      "name": "length-long-eight-workers",
+      "labels": [
+        "initialized-final",
+        "dynamic"
+      ],
+      "inputs": [
+        "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+        "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\length-long.tsv"
+      ],
+      "args": [
+        65536,
+        64,
+        8
+      ]
+    }
+  ],
+  "budget_seconds": 900,
+  "builds": {
+    "initialized-final": {
+      "base_revision": "29561962d033f74696bd6f00c0f2fe600e7abac7",
+      "working_snapshot": true,
+      "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-pc-windows-msvc\nrelease: 1.100.0\nLLVM version: 23.1.5\n",
+      "files": {
+        "src\\baselines\\k_mc_shapley.rs": "787241b938c561a028839721a8458d43311a98fe44e8854cee9ef6738d13018b",
+        "src\\baselines\\k_mc_shapley_aggregate.rs": "43e2f2a387db3099228c58049d855ecb692a138b109c327ff8776a2e8563239e",
+        "src\\baselines\\loo.rs": "984b9bad356d36c109946113454081e48539d09c5bedae106aae592e6fdef1fe",
+        "src\\baselines\\mcshapley_sparse.rs": "d30442f23c7e50443858a312f30a7dd2d19d1720bcf127da5912115bc8586930",
+        "src\\baselines\\mod.rs": "0016605286139a45909e4c8d538ae28442f746d5b689bf4b2844d5f4dc7fce72",
+        "src\\baselines\\tmcshapley.rs": "0e91a1f3ce99632667af9846704cfb8818c3a5350dcec43c7fe29c01cb305487",
+        "src\\bin\\create_nbr_dataset.rs": "39d450148cd0b968276820ed1fe3d2654668da4aedcebfda130d3e11f0a1a2bc",
+        "src\\bin\\create_sbr_dataset.rs": "f8b08add9d8c1ef8640aa96d6be01b176e4eed4fd24357a952c50b83b2bfa224",
+        "src\\bin\\create_sustainability_predictions.rs": "e90d0cfd37e21effd20136703b710e7cb3195f3c095a12f93b44a1ed4c617d96",
+        "src\\bin\\kmc_shapley_vs_longest.rs": "30f1d5a274fab19b81e43f30889d58b27b30d3a497aa23037c29b4769209478f",
+        "src\\bin\\nbr.rs": "34df6aff9c5f2ed24aac3f25b26c5c62e87756f3edbd667a2fb01e0fe916d3bf",
+        "src\\bin\\nbr_removal_impact.rs": "a076bc1b9785a64be7771bce12b6cec56e4bc0df4bac7bae84b9c74ffc0b3aa9",
+        "src\\bin\\removal_impact.rs": "49c88a4db09ce7a6f9acc37f381f79855cb03c2ecb017411f5381d69e62dbf48",
+        "src\\bin\\sbr_removal_impact.rs": "0358449ba05ed275d19bcb00170882f6338099ac1f35ca968fdddac76594ccf6",
+        "src\\bin\\shapley_reproducibility.rs": "d3e8dac195e6984b334c0a73b8bf221ebeebdca098db28bb02c3de046c728bce",
+        "src\\conf\\illoominateconfig.rs": "c2158828b3410c70f56200e5b7afda072be050019a1400758e6e1ab867a03f76",
+        "src\\conf\\mod.rs": "bed62dedc67db8b274238c0a1047f17590c6588d89254dbe6165c073dffd638a",
+        "src\\importance\\candidate_neighbors.rs": "b29fef84f2f569c0b465524ae56a0c450d8b91b6242bc2969759847c99718f23",
+        "src\\importance\\k_loo.rs": "911ab63b83c244d5f1a08ba0a0511d4b6a029487cceb3734f890d7b5dbddcd44",
+        "src\\importance\\k_mc_shapley.rs": "529233aa822596e31e951384ea5bb0b70700de1c69976c8197a5bc375ea1386f",
+        "src\\importance\\mc_history.rs": "4a1e4621aa4813c162e8bfb2b85b4dace733cee759717071920e1a59273bbd3b",
+        "src\\importance\\mc_utils.rs": "b41c0c0e9f9668cd3683416fa2d63c8890c19435564198c29ac981e7c545c4b4",
+        "src\\importance\\mod.rs": "51166b4bf27a5eab07c129f587127a9a5f3401e54fd50402f2df3d1c004904ea",
+        "src\\lib.rs": "78536c515dca1b37ab56b55e309905a6b9bfadd3918287db61a19553453be39f",
+        "src\\metrics\\f1metric.rs": "b0d93bcedc43f253b9e7ffd5d5449812949f0f6afb2ea26554a637e95f056cdf",
+        "src\\metrics\\hitrate.rs": "fac36007b488baef2353657f5c53af91a308cd9b930643c335f5367e54579218",
+        "src\\metrics\\mod.rs": "4437b42b2b8ab6909747d56df9e08e143afb6d1c3901cac3ca9955d62012d88f",
+        "src\\metrics\\mrr.rs": "7003119509f120e92988c005fca9f78e30cc18c8ae11f06d325ad1d78d55ba05",
+        "src\\metrics\\ndcg.rs": "21c8a33572e3c6810e7f9522321f794d49b769bcb99a0d898feb233a10252ed1",
+        "src\\metrics\\precision.rs": "3d6898896358252a3bedc0a2ab6550e36fb962fbebcaeef6f25adf1daaf897ff",
+        "src\\metrics\\product_info.rs": "66223ca3fc45022ad9cb841a117c7d160167925782d4304ea1b64588c86cfde5",
+        "src\\metrics\\recall.rs": "0bf2060b816daebb1b3c974027c66f757ae49ea5d569fb23fc5b02eac4f992c9",
+        "src\\metrics\\st.rs": "97d7492371a09f12d780ec4ce5f127e1c183b7e8fa8abaee5ee7a70d2b2723f7",
+        "src\\metrics\\sustainable_mrr.rs": "4a2d99f3f05457c2f9a8d5f30d916af1b6c7835ff29ca495f6956f404a573f99",
+        "src\\metrics\\sustainable_ndcg.rs": "c69465725aaa8eaac417dcad0fb89241e966f5103a0a340e194211703f389ca3",
+        "src\\nbr\\caboose\\mod.rs": "968e46d423b41bf8616cec0d7af3be08e611ab3f37e610a3d8ab3edfde9fc4e9",
+        "src\\nbr\\caboose\\row_accumulator.rs": "fe76ec07f2e178688d1fff3fb5c0cfe2938a2b9356f530c948c6e92ad03dc3ce",
+        "src\\nbr\\caboose\\serialize.rs": "d4215704f63bde653e1648e67817059a3e23f983abc6f3500ad4201f4c738498",
+        "src\\nbr\\caboose\\similarity.rs": "43652b44e4c8acad99aa6f54dd5d45a2823517f54fbce52cc26fa60b6761124b",
+        "src\\nbr\\caboose\\sparse_topk_index.rs": "60043ee407335622d8a53738a2b5052c16d372c336cc8ebb318d1de93bf6607b",
+        "src\\nbr\\caboose\\topk.rs": "292f8daa279813a3c21782bc8ff2861214b98967390ba89bca7c40608fec9d47",
+        "src\\nbr\\caboose\\types.rs": "e08c2e6fdf5c86774e23bd6b5650829f0a2464ea7a1fc9116dddac00005b1c0c",
+        "src\\nbr\\mod.rs": "1bbd05816b808e5fdf2c360fe9cd91c36856dd47b47f5a056e43bc1ed42bc79d",
+        "src\\nbr\\removal_impact.rs": "d3185f16359ac7d40202eab7d33e67aa2ed76a8294ba47c4714b2d1ccac4fb36",
+        "src\\nbr\\tifuknn\\hyperparams.rs": "078ac90e3abdc0fa0cb555dbc4c97b1835908f596ac4ace938d13cbdb151e6d4",
+        "src\\nbr\\tifuknn\\io.rs": "f3dfb34ce9f12f058fa9274198cc88c967f5f6ee494bd0e6ad567737d3116daf",
+        "src\\nbr\\tifuknn\\mod.rs": "c694efe52b25656a0d18d62b1c46b3fb8c982e8b6d76e0c71f1dd19884979221",
+        "src\\nbr\\tifuknn\\types.rs": "9c79170cc1301822b28bbc661c1db607dc726128eb9c8f5d28cf10748f723d32",
+        "src\\nbr\\types.rs": "2decc6ed6e6d16ed2ea2554f8efad8d5e3a4789c80513146dcc94a3b9f246f5a",
+        "src\\sessrec\\io.rs": "53cea8302d9644b904fddb788bd9b7ac193e1d81a96451eb43cdc16d91543c4a",
+        "src\\sessrec\\mod.rs": "1190322fa01708a3f2916d494bd6a8670d1b6052eaeda79d2f0722b84a4d25cc",
+        "src\\sessrec\\removal_impact.rs": "4e6d9522f38fa73807b4a4d5a3977a6a4ff286b2e082fa3980fd8a4904a75e23",
+        "src\\sessrec\\types.rs": "925848807869d5edfd58ba2ea33141658de76a8c09d47a3d305bd46a1b05c01e",
+        "src\\sessrec\\vmisknn\\mod.rs": "0d309e8e852079dc761b65b76a040cc32219b9f966dbfd52df197e762bf3cf2f",
+        "src\\sessrec\\vmisknn\\topk.rs": "c7216bdbc7cf70f95580cc8ef57557bbaef7ac7dfce18677632a53a3ffe69015",
+        "src\\utils.rs": "5aa23f529a152d8812e41c83cf14dbfea378312f5b8134177281f3a908af8f01",
+        "benches\\benchmark_otto.rs": "a407255375faa36247a8c0f7591806f5a7f7bd1a31e2f8b10f51d387f0801e02",
+        "benches\\scalability_support.rs": "d81deb52bdcd632f746736a176542f13a06515321cc756ceddaac1cffa3ba3ac"
+      },
+      "lock_sha256": "6fa78b2c8c7dc1af429cd649e0d422b48de39ed474682d868b80593358c5e615",
+      "manifest_sha256": "d98d42a5dcfb1f0b87af8bf1dbd070e90657ece46a2a94ff793a4b15dde21443",
+      "binaries": {
+        "alloc-21591d160f1b3db2.exe": "ed4dbac91e55cf67d1d926bc73d97f1c3c224f3c15c18c15a1768e4196528c29",
+        "time-36128ba0f7902a22.exe": "536df992d823c15c0d165ec158907a9e34ceb34aeec3db9ca1b3fde74eed90d6"
+      }
+    },
+    "dynamic": {
+      "base_revision": "29561962d033f74696bd6f00c0f2fe600e7abac7",
+      "working_snapshot": true,
+      "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-pc-windows-msvc\nrelease: 1.100.0\nLLVM version: 23.1.5\n",
+      "files": {
+        "src\\baselines\\k_mc_shapley.rs": "787241b938c561a028839721a8458d43311a98fe44e8854cee9ef6738d13018b",
+        "src\\baselines\\k_mc_shapley_aggregate.rs": "43e2f2a387db3099228c58049d855ecb692a138b109c327ff8776a2e8563239e",
+        "src\\baselines\\loo.rs": "984b9bad356d36c109946113454081e48539d09c5bedae106aae592e6fdef1fe",
+        "src\\baselines\\mcshapley_sparse.rs": "d30442f23c7e50443858a312f30a7dd2d19d1720bcf127da5912115bc8586930",
+        "src\\baselines\\mod.rs": "0016605286139a45909e4c8d538ae28442f746d5b689bf4b2844d5f4dc7fce72",
+        "src\\baselines\\tmcshapley.rs": "0e91a1f3ce99632667af9846704cfb8818c3a5350dcec43c7fe29c01cb305487",
+        "src\\bin\\create_nbr_dataset.rs": "39d450148cd0b968276820ed1fe3d2654668da4aedcebfda130d3e11f0a1a2bc",
+        "src\\bin\\create_sbr_dataset.rs": "f8b08add9d8c1ef8640aa96d6be01b176e4eed4fd24357a952c50b83b2bfa224",
+        "src\\bin\\create_sustainability_predictions.rs": "e90d0cfd37e21effd20136703b710e7cb3195f3c095a12f93b44a1ed4c617d96",
+        "src\\bin\\kmc_shapley_vs_longest.rs": "30f1d5a274fab19b81e43f30889d58b27b30d3a497aa23037c29b4769209478f",
+        "src\\bin\\nbr.rs": "34df6aff9c5f2ed24aac3f25b26c5c62e87756f3edbd667a2fb01e0fe916d3bf",
+        "src\\bin\\nbr_removal_impact.rs": "a076bc1b9785a64be7771bce12b6cec56e4bc0df4bac7bae84b9c74ffc0b3aa9",
+        "src\\bin\\removal_impact.rs": "49c88a4db09ce7a6f9acc37f381f79855cb03c2ecb017411f5381d69e62dbf48",
+        "src\\bin\\sbr_removal_impact.rs": "0358449ba05ed275d19bcb00170882f6338099ac1f35ca968fdddac76594ccf6",
+        "src\\bin\\shapley_reproducibility.rs": "d3e8dac195e6984b334c0a73b8bf221ebeebdca098db28bb02c3de046c728bce",
+        "src\\conf\\illoominateconfig.rs": "c2158828b3410c70f56200e5b7afda072be050019a1400758e6e1ab867a03f76",
+        "src\\conf\\mod.rs": "bed62dedc67db8b274238c0a1047f17590c6588d89254dbe6165c073dffd638a",
+        "src\\importance\\candidate_neighbors.rs": "b29fef84f2f569c0b465524ae56a0c450d8b91b6242bc2969759847c99718f23",
+        "src\\importance\\k_loo.rs": "911ab63b83c244d5f1a08ba0a0511d4b6a029487cceb3734f890d7b5dbddcd44",
+        "src\\importance\\k_mc_shapley.rs": "ff1920917103aee9a36316bf299b94ef04221333ec19028595125f9f483aa2ae",
+        "src\\importance\\mc_history.rs": "4a1e4621aa4813c162e8bfb2b85b4dace733cee759717071920e1a59273bbd3b",
+        "src\\importance\\mc_utils.rs": "b41c0c0e9f9668cd3683416fa2d63c8890c19435564198c29ac981e7c545c4b4",
+        "src\\importance\\mod.rs": "51166b4bf27a5eab07c129f587127a9a5f3401e54fd50402f2df3d1c004904ea",
+        "src\\lib.rs": "78536c515dca1b37ab56b55e309905a6b9bfadd3918287db61a19553453be39f",
+        "src\\metrics\\f1metric.rs": "b0d93bcedc43f253b9e7ffd5d5449812949f0f6afb2ea26554a637e95f056cdf",
+        "src\\metrics\\hitrate.rs": "fac36007b488baef2353657f5c53af91a308cd9b930643c335f5367e54579218",
+        "src\\metrics\\mod.rs": "4437b42b2b8ab6909747d56df9e08e143afb6d1c3901cac3ca9955d62012d88f",
+        "src\\metrics\\mrr.rs": "7003119509f120e92988c005fca9f78e30cc18c8ae11f06d325ad1d78d55ba05",
+        "src\\metrics\\ndcg.rs": "21c8a33572e3c6810e7f9522321f794d49b769bcb99a0d898feb233a10252ed1",
+        "src\\metrics\\precision.rs": "3d6898896358252a3bedc0a2ab6550e36fb962fbebcaeef6f25adf1daaf897ff",
+        "src\\metrics\\product_info.rs": "66223ca3fc45022ad9cb841a117c7d160167925782d4304ea1b64588c86cfde5",
+        "src\\metrics\\recall.rs": "0bf2060b816daebb1b3c974027c66f757ae49ea5d569fb23fc5b02eac4f992c9",
+        "src\\metrics\\st.rs": "97d7492371a09f12d780ec4ce5f127e1c183b7e8fa8abaee5ee7a70d2b2723f7",
+        "src\\metrics\\sustainable_mrr.rs": "4a2d99f3f05457c2f9a8d5f30d916af1b6c7835ff29ca495f6956f404a573f99",
+        "src\\metrics\\sustainable_ndcg.rs": "c69465725aaa8eaac417dcad0fb89241e966f5103a0a340e194211703f389ca3",
+        "src\\nbr\\caboose\\mod.rs": "968e46d423b41bf8616cec0d7af3be08e611ab3f37e610a3d8ab3edfde9fc4e9",
+        "src\\nbr\\caboose\\row_accumulator.rs": "fe76ec07f2e178688d1fff3fb5c0cfe2938a2b9356f530c948c6e92ad03dc3ce",
+        "src\\nbr\\caboose\\serialize.rs": "d4215704f63bde653e1648e67817059a3e23f983abc6f3500ad4201f4c738498",
+        "src\\nbr\\caboose\\similarity.rs": "43652b44e4c8acad99aa6f54dd5d45a2823517f54fbce52cc26fa60b6761124b",
+        "src\\nbr\\caboose\\sparse_topk_index.rs": "60043ee407335622d8a53738a2b5052c16d372c336cc8ebb318d1de93bf6607b",
+        "src\\nbr\\caboose\\topk.rs": "292f8daa279813a3c21782bc8ff2861214b98967390ba89bca7c40608fec9d47",
+        "src\\nbr\\caboose\\types.rs": "e08c2e6fdf5c86774e23bd6b5650829f0a2464ea7a1fc9116dddac00005b1c0c",
+        "src\\nbr\\mod.rs": "1bbd05816b808e5fdf2c360fe9cd91c36856dd47b47f5a056e43bc1ed42bc79d",
+        "src\\nbr\\removal_impact.rs": "d3185f16359ac7d40202eab7d33e67aa2ed76a8294ba47c4714b2d1ccac4fb36",
+        "src\\nbr\\tifuknn\\hyperparams.rs": "078ac90e3abdc0fa0cb555dbc4c97b1835908f596ac4ace938d13cbdb151e6d4",
+        "src\\nbr\\tifuknn\\io.rs": "f3dfb34ce9f12f058fa9274198cc88c967f5f6ee494bd0e6ad567737d3116daf",
+        "src\\nbr\\tifuknn\\mod.rs": "c694efe52b25656a0d18d62b1c46b3fb8c982e8b6d76e0c71f1dd19884979221",
+        "src\\nbr\\tifuknn\\types.rs": "9c79170cc1301822b28bbc661c1db607dc726128eb9c8f5d28cf10748f723d32",
+        "src\\nbr\\types.rs": "2decc6ed6e6d16ed2ea2554f8efad8d5e3a4789c80513146dcc94a3b9f246f5a",
+        "src\\sessrec\\io.rs": "53cea8302d9644b904fddb788bd9b7ac193e1d81a96451eb43cdc16d91543c4a",
+        "src\\sessrec\\mod.rs": "1190322fa01708a3f2916d494bd6a8670d1b6052eaeda79d2f0722b84a4d25cc",
+        "src\\sessrec\\removal_impact.rs": "4e6d9522f38fa73807b4a4d5a3977a6a4ff286b2e082fa3980fd8a4904a75e23",
+        "src\\sessrec\\types.rs": "925848807869d5edfd58ba2ea33141658de76a8c09d47a3d305bd46a1b05c01e",
+        "src\\sessrec\\vmisknn\\mod.rs": "0d309e8e852079dc761b65b76a040cc32219b9f966dbfd52df197e762bf3cf2f",
+        "src\\sessrec\\vmisknn\\topk.rs": "c7216bdbc7cf70f95580cc8ef57557bbaef7ac7dfce18677632a53a3ffe69015",
+        "src\\utils.rs": "5aa23f529a152d8812e41c83cf14dbfea378312f5b8134177281f3a908af8f01",
+        "benches\\benchmark_otto.rs": "a407255375faa36247a8c0f7591806f5a7f7bd1a31e2f8b10f51d387f0801e02",
+        "benches\\scalability_support.rs": "d81deb52bdcd632f746736a176542f13a06515321cc756ceddaac1cffa3ba3ac"
+      },
+      "lock_sha256": "6fa78b2c8c7dc1af429cd649e0d422b48de39ed474682d868b80593358c5e615",
+      "manifest_sha256": "d98d42a5dcfb1f0b87af8bf1dbd070e90657ece46a2a94ff793a4b15dde21443",
+      "binaries": {
+        "alloc-61fa94281806efeb.exe": "ab96e26991569b8606b9c771489ad16870482a36399c168258e0903d7cb638bf",
+        "time-830bdcc43f41aa2c.exe": "091eb5c114675a1f276c6a7e6afc3e0cabe1efdab9dc1d91d006f97a50a70580"
+      }
+    }
+  },
+  "inputs": {
+    "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv": "e64a2553168b0607ec49fa21493126970d5be084997aa0a7a75f177df8659097",
+    "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv": "c9aa809dc539c2e47109babb218079ed463c7a827e4a100f28094940c3deded8",
+    "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\length-long.tsv": "99cdcd326dc24ac9438f0f93dca6d9679e7a4227f0b2df585718e0226bb91acb",
+    "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\catalog-262144.tsv": "79895d0e131959986e910afe153bcf87c916abb681d43a325e23225b68d4160c"
+  },
+  "started_at": "2026-11-27T23:42:47+0100"
+}
