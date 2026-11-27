@@ -92,26 +92,28 @@ pub fn random_score_dataset<R: RetrievalBasedModel + Sync, D: Dataset + Sync>(
             let metric = metric_binding.as_mut();
 
             let mut idx = 0;
+            let mut query = Vec::new();
+            let mut actual_next_items = Vec::new();
 
             local_keys.iter().for_each(|&key| {
                 let items = heldout.__get_items__(key);
                 let max = idx + items.len();
-                let permuted_session_items = local_heldout_values[idx..max].to_vec();
+                let permuted_session_items = &local_heldout_values[idx..max];
                 idx = max;
+                query.clear();
                 for pos in 1..permuted_session_items.len() {
-                    let query = &permuted_session_items[0..pos]
-                        .iter()
-                        .map(|&id| Scored::new(id, 1.0))
-                        .collect_vec();
+                    query.push(Scored::new(permuted_session_items[pos - 1], 1.0));
 
-                    let neighbors = model.retrieve_k(query);
-                    let recommended_items = model.predict(query, &neighbors, 21);
-                    let actual_next_items = &permuted_session_items[pos..]
-                        .iter()
-                        .map(|&id| Scored::new(id, 1.0))
-                        .collect_vec();
+                    let neighbors = model.retrieve_k(&query);
+                    let recommended_items = model.predict(&query, &neighbors, 21);
+                    actual_next_items.clear();
+                    actual_next_items.extend(
+                        permuted_session_items[pos..]
+                            .iter()
+                            .map(|&id| Scored::new(id, 1.0)),
+                    );
 
-                    metric.add(&recommended_items, actual_next_items);
+                    metric.add(&recommended_items, &actual_next_items);
                 }
             });
             metric.result()
@@ -185,6 +187,60 @@ pub fn error_dataset(mem: &HashMap<SessionId, Vec<f64>>, qty_minimal_mc_iteratio
         })
         .max_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal))
         .unwrap_or(0.0)
+}
+
+#[cfg(test)]
+mod random_score_test {
+    use super::*;
+    use crate::metrics::{product_info::ProductInfo, MetricConfig, MetricType};
+    use crate::sessrec::{types::SessionDataset, vmisknn::VMISKNN};
+    use std::collections::HashSet;
+
+    #[test]
+    fn reusable_random_score_inputs_preserve_mean_and_deviation() {
+        let train = SessionDataset {
+            sessions: (0..16)
+                .map(|id| {
+                    let items = (0..8).map(|pos| (id as u64 * 7 + pos * 3) % 16).collect();
+                    (id, (items, id as usize))
+                })
+                .collect(),
+        };
+        let heldout = SessionDataset {
+            sessions: [
+                vec![],
+                vec![1],
+                vec![2, 3, 2],
+                vec![4, 5, 6, 7, 8, 9, 10, 11],
+                vec![12, 13],
+                vec![2, 4, 6, 8, 10],
+            ]
+            .into_iter()
+            .enumerate()
+            .map(|(id, items)| (id as u32, (items, id)))
+            .collect(),
+        };
+        let model = VMISKNN::fit_dataset(&train, 16, 4, 1.0);
+        // Captured from the allocating implementation before input reuse.
+        // Unequal lengths, empty/singleton sessions and repeated items expose
+        // stale prefixes/targets; both statistics must preserve their rounding.
+        let config = MetricConfig {
+            importance_metric: MetricType::MRR,
+            evaluation_metrics: vec![],
+            length: 5,
+            alpha: 0.8,
+        };
+        let factory = MetricFactory::new(&config, ProductInfo::new(HashSet::new()));
+        for workers in [1, 4] {
+            let pool = rayon::ThreadPoolBuilder::new()
+                .num_threads(workers)
+                .build()
+                .unwrap();
+            let actual = pool.install(|| random_score_dataset(&model, &factory, &heldout));
+            assert_eq!(actual.0.to_bits(), 0x3fc25d6d84ecc9af);
+            assert_eq!(actual.1.to_bits(), 0x3fb21953862cfbdb);
+        }
+    }
 }
 
 #[cfg(test)]

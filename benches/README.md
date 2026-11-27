@@ -332,6 +332,66 @@ iterations and inverse indices against independently generated permutations.
 These measurements use the compiler, dependency workaround and short Criterion
 settings described above.
 
+### Random-score input reuse
+
+Random-score initialization now borrows each shuffled session from its existing
+item buffer, grows the query one item at a time, and reuses query/target vectors
+across sessions within each parallel trial. This removes session copies and
+repeated prefix construction without changing shuffle order, retrieval, prediction
+or metric calls. Query construction changes from O(length?) to O(length) per
+session; target construction remains O(length?) under the existing metric API.
+Scratch capacity is bounded by the longest session in a trial. No new public API,
+cache policy or shared state is required.
+
+Against `27a2407`, instrumented one-worker full computations removed 23,700
+allocation calls and 1,454,400 requested bytes with 16 validation sessions, or
+95,700 calls and 5,908,800 bytes with 64 validation sessions. These savings occur
+once per Shapley computation, independently of its Monte Carlo iteration count;
+peak extra live bytes in these fixtures were unchanged. They are structural
+allocation reductions, not a claim of equivalent runtime gains.
+
+A regression test compares the mean and standard deviation against bit patterns
+captured from the previous implementation, using repeated items and unequal,
+empty and singleton sessions with one/four workers. The independent full-computation
+comparison again matched all 83,712 final values bit-for-bit.
+
+Full-computation Criterion estimates before/after this change (one/four workers)
+were 144.56/38.603 ? 144.02/38.480 ms (128/16/120),
+1,403.1/393.83 ? 1,407.8/394.28 ms (512/64/120),
+769.08/210.08 ? 761.26/223.67 ms (128/16/1,000),
+1,001.2/296.75 ? 1,002.3/291.91 ms (8,192/64/120), and
+2,069.3/790.67 ? 2,112.9/755.03 ms (32,768/64/120).
+Only the 8,192-session four-worker case showed a significant improvement
+(1.6%, `p < 0.05`); the other comparisons were within noise. The short measurement
+window and outliers limit conclusions about small runtime differences.
+
+### Fresh cumulative full-computation comparison
+
+The following fresh main (`2def10f`) versus final feature comparison uses the
+current fixture with precomputed ordered keys on both revisions. It includes
+random-score initialization, all Monte Carlo iterations, contribution reduction,
+history and convergence checks. Setup/model fitting remain outside timing.
+The compiler, temporary dependency workaround and Criterion settings are the same
+as described above. These are local point estimates, not hardware-independent
+speedup guarantees; the final run was statistically compared against `27a2407`
+as reported above, rather than against main.
+
+| Training / validation / iterations | Main, one/four workers | Final feature, one/four workers |
+| --- | --- | --- |
+| 128 / 16 / 120 | 199.14 / 54.802 ms | 144.02 / 38.480 ms |
+| 512 / 64 / 120 | 1,951.6 / 554.86 ms | 1,407.8 / 394.28 ms |
+| 128 / 16 / 1,000 | 1,260.2 / 412.60 ms | 761.26 / 223.67 ms |
+| 8,192 / 64 / 120 | 1,435.2 / 461.81 ms | 1,002.3 / 291.91 ms |
+| 32,768 / 64 / 120 | 2,920.9 / 1,026.0 ms | 2,112.9 / 755.03 ms |
+
+An independent main/final comparison matched all 83,712 final Shapley values
+bit-for-bit across these fixtures and early stopping with one/four workers.
+
+Estimated cumulative runtime reductions range from 26% to 46% across these ten
+cases. This validates complete Shapley computations rather than extrapolating
+microbenchmark improvements. Longer measurement windows, longer sessions and
+representative real datasets remain needed for broader claims.
+
 ### Remaining opportunities and numerical constraints
 
 The parallel contribution reduction still uses the original Rayon reduction tree
