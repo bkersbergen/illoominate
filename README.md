@@ -50,23 +50,44 @@ By leveraging the KMC-Shapley algorithm, <span style="font-variant: small-caps;"
 - Improve recommendation quality by identifying the most impactful data points
 - Prune training data for sustainable and efficient recommendation systems
 
-## Measured backend performance
+## Performance and scalability
 
-A [Yoochoose benchmark campaign](benches/yoochoose-large-results/README.md)
-compares this performance branch with `main` using identical real-session
-corpora, compiler settings, seed and four compute workers. With 2,048 validation
-sessions and 120 fixed Monte Carlo iterations, median backend end-to-end time
-falls from **112.2 to 103.2 seconds** at 262,144 training sessions (8.0%) and
-**365.5 to 356.5 seconds** at 1,048,576 sessions (2.5%). Peak process working set
-falls from 1.07 to 0.39 GiB and 4.24 to 1.53 GiB, respectively; computation
-allocation calls fall about 96.5%. All attribution comparisons pass a declared
-1e-12 absolute tolerance (observed maximum difference 2.17e-19).
+The published KMC-Shapley algorithm exploits neighborhood sparsity. Subsequent
+Rust implementation improvements reduce allocation, copying and retained state
+while preserving its scientific semantics and Python API. Session preparation
+now copies O(L) rather than O(L^2) elements for L clicks; dense contribution
+zeroing/reduction is bounded by O(min(P,V)N) rather than O(VN) work for N training
+sessions, V validation sessions and P workers. Monte Carlo history retains
+O(N min(T,100)) values rather than O(NT) for T iterations. Retrieval, prediction
+and permutation buffers are reused. These structural bounds require no specific
+CPU; observed runtimes depend on the workload and hardware.
 
-These are three timing repeats on one Windows/i9-10900KF host, measuring TSV
-loading, model fit and Rust computation. Python DataFrame conversion is excluded.
-The campaign was stopped for runtime budget: full-corpus, longer-iteration and
-convergence cases remain unmeasured. The linked report retains both completed
-workloads, the original matrix, raw measurement records, methodology and limits.
+A [cumulative comparison against main](benches/cumulative-results/README.md)
+uses identical temporal, click-only OTTO inputs, seeds, pinned release builds
+and four workers on one Windows/i9-10900KF host:
+
+| Training / validation sessions | One Monte Carlo iteration, main -> feature | Index construction, main -> feature |
+|---|---:|---:|
+| 65,536 / 128 | 49.4 -> 36.9 ms (1.34x) | 0.427 -> 0.436 s |
+| 262,144 / 128 | 123 -> 75.2 ms (1.64x) | 1.531 -> 1.528 s |
+| 1,048,576 / 128 | 358 -> 121 ms (2.97x) | 5.549 -> 5.623 s |
+| 262,144 / 2,048 | 4.207 -> 3.311 s (1.27x) | 1.531 -> 1.561 s |
+
+At one million sessions, iteration allocation calls fall from 187,592 to 3,140,
+requested allocation bytes from 2.721 GB to 79.2 MB, and peak extra live requested
+heap from 164 to 45.2 MiB. Whole-process peak working set remains about 1.02 GiB
+because data/index storage dominates. Initialization shows no consistent runtime
+improvement, including a 7.8% slowdown at one million sessions. The report includes
+short/medium/long sessions, separate history/convergence measurements, absolute
+results for every phase, numerical equivalence checks and reproducible commands.
+
+These are two timing repeats per revision plus separate allocation measurements,
+not an end-to-end Shapley speedup or a prediction of time to convergence. Earlier
+[fixed-iteration Yoochoose end-to-end results](benches/yoochoose-large-results/README.md)
+use an earlier feature snapshot and remain separate evidence. The report documents
+the unchanged root-lockfile build limitation and the identical isolated dependency
+resolution used for both revisions. Replication on other hardware/platforms and
+full current-branch computations remain outstanding.
 
 ## Getting Started
 ### Quick Installation

@@ -44,6 +44,28 @@ class EfficiencyExportTests(unittest.TestCase):
             self.assertTrue(all(row['max_abs'] == 0 for row in comparisons))
             self.assertTrue((source / 'export/raw-logs.json.gz').is_file())
 
+    def test_separate_history_phases_require_convergence_result(self):
+        for errors, accepted in [([0.01], True), ([], False)]:
+            with tempfile.TemporaryDirectory() as folder:
+                source = Path(folder)
+                records = self.fixture(source)
+                for row in records:
+                    row.pop('update_seconds')
+                    row.pop('check_seconds')
+                    phase = row['phases'][0]
+                    row['phases'] = [dict(phase, phase=name) for name in ('history', 'convergence')]
+                    row['errors'] = errors
+                    prefix = source / f"history-{row['mode']}-{row['repeat']}-{row['label']}"
+                    prefix.with_suffix('.json').write_text(json.dumps(row))
+                (source / 'records.json').write_text(json.dumps(records))
+                if accepted:
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        export(source, source / 'export')
+                else:
+                    with self.assertRaises(AssertionError):
+                        export(source, source / 'export')
+                    self.assertFalse((source / 'export').exists())
+
     def test_changed_vector_is_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder)

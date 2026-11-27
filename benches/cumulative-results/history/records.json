@@ -1,0 +1,866 @@
+[
+  {
+    "case": "n65536-h100",
+    "label": "main",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\main\\time-ecaa297108929082.exe",
+      "65536",
+      "100",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n65536-h100-time-0-main.bits"
+    ],
+    "process_wall_s": 0.8779760999968858,
+    "peak_working_set_bytes": 297951232,
+    "peak_commit_bytes": 302149632,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 0.1947876,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.4041858,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      0.04976938918474162
+    ],
+    "output_sha256": "d1c9d6f94467ee27f56d5858a3cddd6eab3dd361a132952f8309997048671c28"
+  },
+  {
+    "case": "n65536-h100",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\feature\\time-7224fb8d25092e47.exe",
+      "65536",
+      "100",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n65536-h100-time-0-feature.bits"
+    ],
+    "process_wall_s": 0.2873725000026752,
+    "peak_working_set_bytes": 117030912,
+    "peak_commit_bytes": 114487296,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 0.0448467,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0092039,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      0.04976938918474172
+    ],
+    "output_sha256": "d1c9d6f94467ee27f56d5858a3cddd6eab3dd361a132952f8309997048671c28"
+  },
+  {
+    "case": "n65536-h100",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\feature\\time-7224fb8d25092e47.exe",
+      "65536",
+      "100",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n65536-h100-time-1-feature.bits"
+    ],
+    "process_wall_s": 0.2076173999957973,
+    "peak_working_set_bytes": 116649984,
+    "peak_commit_bytes": 114466816,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 0.0422665,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0096246,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      0.04976938918474196
+    ],
+    "output_sha256": "d1c9d6f94467ee27f56d5858a3cddd6eab3dd361a132952f8309997048671c28"
+  },
+  {
+    "case": "n65536-h100",
+    "label": "main",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\main\\time-ecaa297108929082.exe",
+      "65536",
+      "100",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n65536-h100-time-1-main.bits"
+    ],
+    "process_wall_s": 0.7157965000005788,
+    "peak_working_set_bytes": 297406464,
+    "peak_commit_bytes": 301887488,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 0.1780722,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.4108873,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      0.049769389184741934
+    ],
+    "output_sha256": "d1c9d6f94467ee27f56d5858a3cddd6eab3dd361a132952f8309997048671c28"
+  },
+  {
+    "case": "n65536-h100",
+    "label": "main",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\main\\alloc-bbf485df7ab239ec.exe",
+      "65536",
+      "100",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n65536-h100-alloc-0-main.bits"
+    ],
+    "process_wall_s": 0.8704155999948853,
+    "peak_working_set_bytes": 297664512,
+    "peak_commit_bytes": 304021504,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 0.1832093,
+        "allocations": 393217,
+        "allocated_bytes": 136445968,
+        "peak_extra_live_bytes": 71434256
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.4119187,
+        "allocations": 402495,
+        "allocated_bytes": 1117129200,
+        "peak_extra_live_bytes": 161092304
+      }
+    ],
+    "errors": [
+      0.04976938918474171
+    ],
+    "output_sha256": "d1c9d6f94467ee27f56d5858a3cddd6eab3dd361a132952f8309997048671c28"
+  },
+  {
+    "case": "n65536-h100",
+    "label": "feature",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\feature\\alloc-8f473880e813ca91.exe",
+      "65536",
+      "100",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n65536-h100-alloc-0-feature.bits"
+    ],
+    "process_wall_s": 0.2635140999991563,
+    "peak_working_set_bytes": 117075968,
+    "peak_commit_bytes": 114462720,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 0.0481635,
+        "allocations": 105,
+        "allocated_bytes": 54397296,
+        "peak_extra_live_bytes": 54397296
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0086094,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      0.04976938918474168
+    ],
+    "output_sha256": "d1c9d6f94467ee27f56d5858a3cddd6eab3dd361a132952f8309997048671c28"
+  },
+  {
+    "case": "n65536-h1000",
+    "label": "main",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\main\\time-ecaa297108929082.exe",
+      "65536",
+      "1000",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n65536-h1000-time-0-main.bits"
+    ],
+    "process_wall_s": 6.531682799999544,
+    "peak_working_set_bytes": 2213990400,
+    "peak_commit_bytes": 2298404864,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 1.8277548,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 4.4021036,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      8.56513322631801e-05
+    ],
+    "output_sha256": "3b0f36fc98264c791aa80a2e42a6095049e03d6ad4474337683adc20d012eaab"
+  },
+  {
+    "case": "n65536-h1000",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\feature\\time-7224fb8d25092e47.exe",
+      "65536",
+      "1000",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n65536-h1000-time-0-feature.bits"
+    ],
+    "process_wall_s": 0.5132928000020911,
+    "peak_working_set_bytes": 116621312,
+    "peak_commit_bytes": 114450432,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 0.3580124,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0088598,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      8.565133226318011e-05
+    ],
+    "output_sha256": "3b0f36fc98264c791aa80a2e42a6095049e03d6ad4474337683adc20d012eaab"
+  },
+  {
+    "case": "n65536-h1000",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\feature\\time-7224fb8d25092e47.exe",
+      "65536",
+      "1000",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n65536-h1000-time-1-feature.bits"
+    ],
+    "process_wall_s": 0.5120144000029541,
+    "peak_working_set_bytes": 116613120,
+    "peak_commit_bytes": 114413568,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 0.3412166,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0088411,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      8.56513322631801e-05
+    ],
+    "output_sha256": "3b0f36fc98264c791aa80a2e42a6095049e03d6ad4474337683adc20d012eaab"
+  },
+  {
+    "case": "n65536-h1000",
+    "label": "main",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\main\\time-ecaa297108929082.exe",
+      "65536",
+      "1000",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n65536-h1000-time-1-main.bits"
+    ],
+    "process_wall_s": 6.535736300000281,
+    "peak_working_set_bytes": 2214047744,
+    "peak_commit_bytes": 2286120960,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 1.9023106,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 4.328229,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      8.565133226318017e-05
+    ],
+    "output_sha256": "3b0f36fc98264c791aa80a2e42a6095049e03d6ad4474337683adc20d012eaab"
+  },
+  {
+    "case": "n65536-h1000",
+    "label": "main",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\main\\alloc-bbf485df7ab239ec.exe",
+      "65536",
+      "1000",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n65536-h1000-alloc-0-main.bits"
+    ],
+    "process_wall_s": 6.331315900002664,
+    "peak_working_set_bytes": 2213994496,
+    "peak_commit_bytes": 2282434560,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 1.7987475,
+        "allocations": 589825,
+        "allocated_bytes": 1075970064,
+        "peak_extra_live_bytes": 541196304
+      },
+      {
+        "phase": "convergence",
+        "seconds": 4.3035332,
+        "allocations": 445695,
+        "allocated_bytes": 8195125200,
+        "peak_extra_live_bytes": 1576713104
+      }
+    ],
+    "errors": [
+      8.565133226318013e-05
+    ],
+    "output_sha256": "3b0f36fc98264c791aa80a2e42a6095049e03d6ad4474337683adc20d012eaab"
+  },
+  {
+    "case": "n65536-h1000",
+    "label": "feature",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\feature\\alloc-8f473880e813ca91.exe",
+      "65536",
+      "1000",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n65536-h1000-alloc-0-feature.bits"
+    ],
+    "process_wall_s": 0.5142867000031401,
+    "peak_working_set_bytes": 116641792,
+    "peak_commit_bytes": 114450432,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 0.3417716,
+        "allocations": 105,
+        "allocated_bytes": 54397296,
+        "peak_extra_live_bytes": 54397296
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0086841,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      8.565133226317984e-05
+    ],
+    "output_sha256": "3b0f36fc98264c791aa80a2e42a6095049e03d6ad4474337683adc20d012eaab"
+  },
+  {
+    "case": "n262144-h100",
+    "label": "main",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\main\\time-ecaa297108929082.exe",
+      "262144",
+      "100",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n262144-h100-time-0-main.bits"
+    ],
+    "process_wall_s": 4.028187700001581,
+    "peak_working_set_bytes": 1163362304,
+    "peak_commit_bytes": 1182314496,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 1.7256365,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 2.0400263,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      0.049769847035830095
+    ],
+    "output_sha256": "2a7148e56bef050e0e892e6f7aedff64ae1bf080542a808bded20df53a825f71"
+  },
+  {
+    "case": "n262144-h100",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\feature\\time-7224fb8d25092e47.exe",
+      "262144",
+      "100",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n262144-h100-time-0-feature.bits"
+    ],
+    "process_wall_s": 0.411613700001908,
+    "peak_working_set_bytes": 446889984,
+    "peak_commit_bytes": 444600320,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 0.1816704,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0366445,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      0.04976984703583217
+    ],
+    "output_sha256": "2a7148e56bef050e0e892e6f7aedff64ae1bf080542a808bded20df53a825f71"
+  },
+  {
+    "case": "n262144-h100",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\feature\\time-7224fb8d25092e47.exe",
+      "262144",
+      "100",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n262144-h100-time-1-feature.bits"
+    ],
+    "process_wall_s": 0.40866250000544824,
+    "peak_working_set_bytes": 446889984,
+    "peak_commit_bytes": 444604416,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 0.181811,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0369038,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      0.04976984703583154
+    ],
+    "output_sha256": "2a7148e56bef050e0e892e6f7aedff64ae1bf080542a808bded20df53a825f71"
+  },
+  {
+    "case": "n262144-h100",
+    "label": "main",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\main\\time-ecaa297108929082.exe",
+      "262144",
+      "100",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n262144-h100-time-1-main.bits"
+    ],
+    "process_wall_s": 4.024158600004739,
+    "peak_working_set_bytes": 1163272192,
+    "peak_commit_bytes": 1182314496,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 1.7334098,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 2.0050729,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      0.049769847035831254
+    ],
+    "output_sha256": "2a7148e56bef050e0e892e6f7aedff64ae1bf080542a808bded20df53a825f71"
+  },
+  {
+    "case": "n262144-h100",
+    "label": "main",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\main\\alloc-bbf485df7ab239ec.exe",
+      "262144",
+      "100",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n262144-h100-alloc-0-main.bits"
+    ],
+    "process_wall_s": 4.123738000002049,
+    "peak_working_set_bytes": 1163255808,
+    "peak_commit_bytes": 1183469568,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 1.7558722,
+        "allocations": 1572865,
+        "allocated_bytes": 545783824,
+        "peak_extra_live_bytes": 285736976
+      },
+      {
+        "phase": "convergence",
+        "seconds": 2.0754637,
+        "allocations": 1583337,
+        "allocated_bytes": 4468509168,
+        "peak_extra_live_bytes": 644354768
+      }
+    ],
+    "errors": [
+      0.049769847035830456
+    ],
+    "output_sha256": "2a7148e56bef050e0e892e6f7aedff64ae1bf080542a808bded20df53a825f71"
+  },
+  {
+    "case": "n262144-h100",
+    "label": "feature",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\feature\\alloc-8f473880e813ca91.exe",
+      "262144",
+      "100",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n262144-h100-alloc-0-feature.bits"
+    ],
+    "process_wall_s": 0.40784039999562083,
+    "peak_working_set_bytes": 446914560,
+    "peak_commit_bytes": 444608512,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 0.1972062,
+        "allocations": 105,
+        "allocated_bytes": 217581936,
+        "peak_extra_live_bytes": 217581936
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0351755,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      0.04976984703583057
+    ],
+    "output_sha256": "2a7148e56bef050e0e892e6f7aedff64ae1bf080542a808bded20df53a825f71"
+  },
+  {
+    "case": "n262144-h1000",
+    "label": "main",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\main\\time-ecaa297108929082.exe",
+      "262144",
+      "1000",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n262144-h1000-time-0-main.bits"
+    ],
+    "process_wall_s": 40.05475630000001,
+    "peak_working_set_bytes": 8831148032,
+    "peak_commit_bytes": 9031311360,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 16.5660249,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 22.4865216,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      8.564867391564e-05
+    ],
+    "output_sha256": "58f6a219bae3028b152aba9d06f284bb19c459af27647c00c2c4736960f232ae"
+  },
+  {
+    "case": "n262144-h1000",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\feature\\time-7224fb8d25092e47.exe",
+      "262144",
+      "1000",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n262144-h1000-time-0-feature.bits"
+    ],
+    "process_wall_s": 1.8154682000022149,
+    "peak_working_set_bytes": 446889984,
+    "peak_commit_bytes": 444588032,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 1.5846482,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0361504,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      8.564867391564177e-05
+    ],
+    "output_sha256": "58f6a219bae3028b152aba9d06f284bb19c459af27647c00c2c4736960f232ae"
+  },
+  {
+    "case": "n262144-h1000",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\feature\\time-7224fb8d25092e47.exe",
+      "262144",
+      "1000",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n262144-h1000-time-1-feature.bits"
+    ],
+    "process_wall_s": 1.8153218000006746,
+    "peak_working_set_bytes": 446885888,
+    "peak_commit_bytes": 444551168,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 1.5563565,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0348919,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      8.564867391563882e-05
+    ],
+    "output_sha256": "58f6a219bae3028b152aba9d06f284bb19c459af27647c00c2c4736960f232ae"
+  },
+  {
+    "case": "n262144-h1000",
+    "label": "main",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\main\\time-ecaa297108929082.exe",
+      "262144",
+      "1000",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n262144-h1000-time-1-main.bits"
+    ],
+    "process_wall_s": 39.25195239999448,
+    "peak_working_set_bytes": 8831479808,
+    "peak_commit_bytes": 9029230592,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 16.7995031,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 21.4264197,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      8.56486739156399e-05
+    ],
+    "output_sha256": "58f6a219bae3028b152aba9d06f284bb19c459af27647c00c2c4736960f232ae"
+  },
+  {
+    "case": "n262144-h1000",
+    "label": "main",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\main\\alloc-bbf485df7ab239ec.exe",
+      "262144",
+      "1000",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n262144-h1000-alloc-0-main.bits"
+    ],
+    "process_wall_s": 39.15159240000503,
+    "peak_working_set_bytes": 8831717376,
+    "peak_commit_bytes": 9050447872,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 16.9306285,
+        "allocations": 2359297,
+        "allocated_bytes": 4303880208,
+        "peak_extra_live_bytes": 2164785168
+      },
+      {
+        "phase": "convergence",
+        "seconds": 21.2661378,
+        "allocations": 1631937,
+        "allocated_bytes": 32780169168,
+        "peak_extra_live_bytes": 6306708368
+      }
+    ],
+    "errors": [
+      8.564867391564084e-05
+    ],
+    "output_sha256": "58f6a219bae3028b152aba9d06f284bb19c459af27647c00c2c4736960f232ae"
+  },
+  {
+    "case": "n262144-h1000",
+    "label": "feature",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\separate-history-builds\\feature\\alloc-8f473880e813ca91.exe",
+      "262144",
+      "1000",
+      "3",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\history-runs\\n262144-h1000-alloc-0-feature.bits"
+    ],
+    "process_wall_s": 1.8139286000005086,
+    "peak_working_set_bytes": 446914560,
+    "peak_commit_bytes": 444563456,
+    "phases": [
+      {
+        "phase": "history",
+        "seconds": 1.5495175,
+        "allocations": 105,
+        "allocated_bytes": 217581936,
+        "peak_extra_live_bytes": 217581936
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0353634,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      8.564867391564152e-05
+    ],
+    "output_sha256": "58f6a219bae3028b152aba9d06f284bb19c459af27647c00c2c4736960f232ae"
+  }
+]

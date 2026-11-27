@@ -1,5 +1,12 @@
 # Structural performance benchmarks
 
+The [final cumulative campaign](cumulative-results/README.md) compares committed
+`main` directly with the complete performance feature through `2b93123`. It reuses
+temporal OTTO cohorts up to 1,048,576 training sessions, separates preparation,
+index, initialization, one iteration, history updates and convergence checks,
+and records timings, allocations, requested bytes and peak memory. This is the
+current cumulative evidence; the reports below retain their original baselines.
+
 Run Criterion benchmarks in release mode on an otherwise idle machine. Keep the
 compiler, dependency resolution, inputs and Rayon worker counts identical between
 revisions. The microbenchmarks use synthetic fixtures; the

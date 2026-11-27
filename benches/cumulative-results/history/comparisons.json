@@ -1,0 +1,282 @@
+[
+  {
+    "case": "n65536-h100",
+    "comparison": "between revisions",
+    "mode": "time",
+    "repeat": 0,
+    "convergence_max_abs": 9.71445146547012e-17,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n65536-h100",
+    "comparison": "between revisions",
+    "mode": "time",
+    "repeat": 1,
+    "convergence_max_abs": 2.7755575615628914e-17,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n65536-h100",
+    "comparison": "between revisions",
+    "mode": "alloc",
+    "repeat": 0,
+    "convergence_max_abs": 3.469446951953614e-17,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n65536-h100",
+    "comparison": "main repeat/instrumentation",
+    "mode": "time",
+    "repeat": 1,
+    "convergence_max_abs": 3.122502256758253e-16,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n65536-h100",
+    "comparison": "main repeat/instrumentation",
+    "mode": "alloc",
+    "repeat": 0,
+    "convergence_max_abs": 9.020562075079397e-17,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n65536-h100",
+    "comparison": "feature repeat/instrumentation",
+    "mode": "time",
+    "repeat": 1,
+    "convergence_max_abs": 2.42861286636753e-16,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n65536-h100",
+    "comparison": "feature repeat/instrumentation",
+    "mode": "alloc",
+    "repeat": 0,
+    "convergence_max_abs": 4.163336342344337e-17,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n65536-h1000",
+    "comparison": "between revisions",
+    "mode": "time",
+    "repeat": 0,
+    "convergence_max_abs": 1.3552527156068805e-20,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n65536-h1000",
+    "comparison": "between revisions",
+    "mode": "time",
+    "repeat": 1,
+    "convergence_max_abs": 6.776263578034403e-20,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n65536-h1000",
+    "comparison": "between revisions",
+    "mode": "alloc",
+    "repeat": 0,
+    "convergence_max_abs": 2.846030702774449e-19,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n65536-h1000",
+    "comparison": "main repeat/instrumentation",
+    "mode": "time",
+    "repeat": 1,
+    "convergence_max_abs": 6.776263578034403e-20,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n65536-h1000",
+    "comparison": "main repeat/instrumentation",
+    "mode": "alloc",
+    "repeat": 0,
+    "convergence_max_abs": 2.710505431213761e-20,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n65536-h1000",
+    "comparison": "feature repeat/instrumentation",
+    "mode": "time",
+    "repeat": 1,
+    "convergence_max_abs": 1.3552527156068805e-20,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n65536-h1000",
+    "comparison": "feature repeat/instrumentation",
+    "mode": "alloc",
+    "repeat": 0,
+    "convergence_max_abs": 2.710505431213761e-19,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n262144-h100",
+    "comparison": "between revisions",
+    "mode": "time",
+    "repeat": 0,
+    "convergence_max_abs": 2.0747292772682613e-15,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n262144-h100",
+    "comparison": "between revisions",
+    "mode": "time",
+    "repeat": 1,
+    "convergence_max_abs": 2.8449465006019636e-16,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n262144-h100",
+    "comparison": "between revisions",
+    "mode": "alloc",
+    "repeat": 0,
+    "convergence_max_abs": 1.1102230246251565e-16,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n262144-h100",
+    "comparison": "main repeat/instrumentation",
+    "mode": "time",
+    "repeat": 1,
+    "convergence_max_abs": 1.1587952819525071e-15,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n262144-h100",
+    "comparison": "main repeat/instrumentation",
+    "mode": "alloc",
+    "repeat": 0,
+    "convergence_max_abs": 3.608224830031759e-16,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n262144-h100",
+    "comparison": "feature repeat/instrumentation",
+    "mode": "time",
+    "repeat": 1,
+    "convergence_max_abs": 6.314393452555578e-16,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n262144-h100",
+    "comparison": "feature repeat/instrumentation",
+    "mode": "alloc",
+    "repeat": 0,
+    "convergence_max_abs": 1.6028844918025698e-15,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n262144-h1000",
+    "comparison": "between revisions",
+    "mode": "time",
+    "repeat": 0,
+    "convergence_max_abs": 1.7753810574450135e-18,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n262144-h1000",
+    "comparison": "between revisions",
+    "mode": "time",
+    "repeat": 1,
+    "convergence_max_abs": 1.0842021724855044e-18,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n262144-h1000",
+    "comparison": "between revisions",
+    "mode": "alloc",
+    "repeat": 0,
+    "convergence_max_abs": 6.776263578034403e-19,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n262144-h1000",
+    "comparison": "main repeat/instrumentation",
+    "mode": "time",
+    "repeat": 1,
+    "convergence_max_abs": 9.486769009248164e-20,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n262144-h1000",
+    "comparison": "main repeat/instrumentation",
+    "mode": "alloc",
+    "repeat": 0,
+    "convergence_max_abs": 8.402566836762659e-19,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n262144-h1000",
+    "comparison": "feature repeat/instrumentation",
+    "mode": "time",
+    "repeat": 1,
+    "convergence_max_abs": 2.9544509200229996e-18,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  },
+  {
+    "case": "n262144-h1000",
+    "comparison": "feature repeat/instrumentation",
+    "mode": "alloc",
+    "repeat": 0,
+    "convergence_max_abs": 2.574980159653073e-19,
+    "unequal": 0,
+    "max_abs": 0.0,
+    "max_ulp": 0
+  }
+]

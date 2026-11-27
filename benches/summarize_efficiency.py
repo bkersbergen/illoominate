@@ -23,8 +23,12 @@ def export(source, destination):
         assert json.loads(prefix.with_suffix('.json').read_text()) == row
         assert sha256(prefix.with_suffix('.bits')) == row['output_sha256']
         expected = ['combined'] if 'update_seconds' in row else ['load', 'index', 'initialization', 'iteration']
+        if [p['phase'] for p in row['phases']] == ['history', 'convergence']:
+            expected = ['history', 'convergence']
+        if any(p['phase'] == 'preparation' for p in row['phases']):
+            expected.insert(1, 'preparation')
         assert [p['phase'] for p in row['phases']] == expected
-        assert len(row['errors']) == (1 if expected == ['combined'] else 0)
+        assert len(row['errors']) == (1 if expected in (['combined'], ['history', 'convergence']) else 0)
         assert all(map(math.isfinite, row['errors']))
         assert all(math.isfinite(p['seconds']) and p['seconds'] >= 0 for p in row['phases'])
         indexed[key] = (row, prefix.with_suffix('.bits'))

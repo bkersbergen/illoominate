@@ -32,6 +32,8 @@ def build(root, label, revision, harness, target):
     subprocess.run(['cargo', 'clean', '--release', '--manifest-path', str(destination / 'Cargo.toml'), '-p', 'illoominate'], env=env, check=True, capture_output=True)
     for mode in ('time', 'alloc'):
         command = ['cargo', 'rustc', '--release', '--offline', '--locked', '--manifest-path', str(destination / 'Cargo.toml'), '--bench', 'efficiency', '--']
+        if harness in ('benchmark_cumulative.rs', 'benchmark_cumulative_history.rs') and (destination / 'src/importance/mc_history.rs').exists():
+            command += ['--cfg', 'cumulative_feature']
         if mode == 'alloc':
             command += ['--cfg', 'yoochoose_alloc']
         command += ['-o', str(destination / (mode + '.exe'))]

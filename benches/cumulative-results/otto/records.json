@@ -1,0 +1,3122 @@
+[
+  {
+    "case": "train-64k",
+    "label": "main",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\time-3f6717f00982617f.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "65536",
+      "128",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\train-64k-time-0-main.bits"
+    ],
+    "process_wall_s": 1.79444119999971,
+    "peak_working_set_bytes": 136441856,
+    "peak_commit_bytes": 135045120,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.7371922,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 7.88e-05,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.4305818,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.3328665,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.0503269,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      128,
+      2004072,
+      299,
+      425050,
+      329
+    ],
+    "output_sha256": "dfd97002b23c24f176c3c45af982e45078eff6c020f8efdbe45acf2bc8678c59"
+  },
+  {
+    "case": "train-64k",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\time-66792b39772759aa.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "65536",
+      "128",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\train-64k-time-0-feature.bits"
+    ],
+    "process_wall_s": 1.7671607000011136,
+    "peak_working_set_bytes": 136384512,
+    "peak_commit_bytes": 134914048,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.7360136,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 2.28e-05,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.4424893,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.3196487,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.0370099,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      128,
+      2004072,
+      299,
+      425050,
+      329
+    ],
+    "output_sha256": "dfd97002b23c24f176c3c45af982e45078eff6c020f8efdbe45acf2bc8678c59"
+  },
+  {
+    "case": "train-64k",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\time-66792b39772759aa.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "65536",
+      "128",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\train-64k-time-1-feature.bits"
+    ],
+    "process_wall_s": 1.7128230000016629,
+    "peak_working_set_bytes": 136175616,
+    "peak_commit_bytes": 135102464,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.7391288,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 2.34e-05,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.4301583,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.3174224,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.036832,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      128,
+      2004072,
+      299,
+      425050,
+      329
+    ],
+    "output_sha256": "87c93ee34fac1c8f65d8fd0050923a6a616e9caad8053b50976d3d64fe021aa7"
+  },
+  {
+    "case": "train-64k",
+    "label": "main",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\time-3f6717f00982617f.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "65536",
+      "128",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\train-64k-time-1-main.bits"
+    ],
+    "process_wall_s": 1.7121690999993007,
+    "peak_working_set_bytes": 136335360,
+    "peak_commit_bytes": 135258112,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.7351907,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 8.03e-05,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.4243397,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.3246187,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.0484188,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      128,
+      2004072,
+      299,
+      425050,
+      329
+    ],
+    "output_sha256": "dfd97002b23c24f176c3c45af982e45078eff6c020f8efdbe45acf2bc8678c59"
+  },
+  {
+    "case": "train-64k",
+    "label": "main",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\alloc-0052bbbfc1557ba0.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "65536",
+      "128",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\train-64k-alloc-0-main.bits"
+    ],
+    "process_wall_s": 1.9828466000035405,
+    "peak_working_set_bytes": 136429568,
+    "peak_commit_bytes": 134955008,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.8632792,
+        "allocations": 2359938,
+        "allocated_bytes": 500984304,
+        "peak_extra_live_bytes": 29315776
+      },
+      {
+        "phase": "preparation",
+        "seconds": 0.0001027,
+        "allocations": 1345,
+        "allocated_bytes": 89088,
+        "peak_extra_live_bytes": 4880
+      },
+      {
+        "phase": "index",
+        "seconds": 0.4418388,
+        "allocations": 1272402,
+        "allocated_bytes": 215081752,
+        "peak_extra_live_bytes": 65183992
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.3279983,
+        "allocations": 441922,
+        "allocated_bytes": 3273205540,
+        "peak_extra_live_bytes": 542848
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.0451599,
+        "allocations": 98342,
+        "allocated_bytes": 744357712,
+        "peak_extra_live_bytes": 10543760
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      128,
+      2004072,
+      299,
+      425050,
+      329
+    ],
+    "output_sha256": "dfd97002b23c24f176c3c45af982e45078eff6c020f8efdbe45acf2bc8678c59"
+  },
+  {
+    "case": "train-64k",
+    "label": "feature",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\alloc-b56f6fd838d3d6fc.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "65536",
+      "128",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\train-64k-alloc-0-feature.bits"
+    ],
+    "process_wall_s": 1.7694848000028287,
+    "peak_working_set_bytes": 136536064,
+    "peak_commit_bytes": 135122944,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.757698,
+        "allocations": 2359940,
+        "allocated_bytes": 500988128,
+        "peak_extra_live_bytes": 29319576
+      },
+      {
+        "phase": "preparation",
+        "seconds": 2.64e-05,
+        "allocations": 257,
+        "allocated_bytes": 12128,
+        "peak_extra_live_bytes": 976
+      },
+      {
+        "phase": "index",
+        "seconds": 0.4345148,
+        "allocations": 1272402,
+        "allocated_bytes": 215081752,
+        "peak_extra_live_bytes": 65128896
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.3228101,
+        "allocations": 318108,
+        "allocated_bytes": 3469535740,
+        "peak_extra_live_bytes": 578496
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.0370713,
+        "allocations": 2705,
+        "allocated_bytes": 24650528,
+        "peak_extra_live_bytes": 4156080
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      128,
+      2004072,
+      299,
+      425050,
+      329
+    ],
+    "output_sha256": "d8b5914f5f3e16c9c14f0505a07c3075db59521723e82f86ec1d7c5266f64185"
+  },
+  {
+    "case": "train-256k",
+    "label": "main",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\time-3f6717f00982617f.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "262144",
+      "128",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\train-256k-time-0-main.bits"
+    ],
+    "process_wall_s": 3.518618599999172,
+    "peak_working_set_bytes": 366993408,
+    "peak_commit_bytes": 370790400,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.9215692,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 9.01e-05,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 1.5560415,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.4665011,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.1229735,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      262144,
+      128,
+      7257153,
+      299,
+      878085,
+      329
+    ],
+    "output_sha256": "fad10f7c80c204848336eb1689834e51e8a2dceb0b5e006f8ca3cae00e7ac5ee"
+  },
+  {
+    "case": "train-256k",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\time-66792b39772759aa.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "262144",
+      "128",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\train-256k-time-0-feature.bits"
+    ],
+    "process_wall_s": 3.620881000002555,
+    "peak_working_set_bytes": 366870528,
+    "peak_commit_bytes": 370651136,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.9257948,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 2.23e-05,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 1.5375406,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.5478859,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.0747321,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      262144,
+      128,
+      7257153,
+      299,
+      878085,
+      329
+    ],
+    "output_sha256": "fad10f7c80c204848336eb1689834e51e8a2dceb0b5e006f8ca3cae00e7ac5ee"
+  },
+  {
+    "case": "train-256k",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\time-66792b39772759aa.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "262144",
+      "128",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\train-256k-time-1-feature.bits"
+    ],
+    "process_wall_s": 3.4251999000043725,
+    "peak_working_set_bytes": 367009792,
+    "peak_commit_bytes": 370778112,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.9155506,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 2.81e-05,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 1.518127,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.4580648,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.07563,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      262144,
+      128,
+      7257153,
+      299,
+      878085,
+      329
+    ],
+    "output_sha256": "fad10f7c80c204848336eb1689834e51e8a2dceb0b5e006f8ca3cae00e7ac5ee"
+  },
+  {
+    "case": "train-256k",
+    "label": "main",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\time-3f6717f00982617f.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "262144",
+      "128",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\train-256k-time-1-main.bits"
+    ],
+    "process_wall_s": 3.518581999996968,
+    "peak_working_set_bytes": 366616576,
+    "peak_commit_bytes": 370454528,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.9208417,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 8.04e-05,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 1.5055626,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.4835427,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.1234965,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      262144,
+      128,
+      7257153,
+      299,
+      878085,
+      329
+    ],
+    "output_sha256": "fad10f7c80c204848336eb1689834e51e8a2dceb0b5e006f8ca3cae00e7ac5ee"
+  },
+  {
+    "case": "train-256k",
+    "label": "main",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\alloc-0052bbbfc1557ba0.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "262144",
+      "128",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\train-256k-alloc-0-main.bits"
+    ],
+    "process_wall_s": 3.7202808000001824,
+    "peak_working_set_bytes": 366428160,
+    "peak_commit_bytes": 370331648,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 1.0394425,
+        "allocations": 2962733,
+        "allocated_bytes": 651988672,
+        "peak_extra_live_bytes": 108358776
+      },
+      {
+        "phase": "preparation",
+        "seconds": 0.0001048,
+        "allocations": 1345,
+        "allocated_bytes": 89088,
+        "peak_extra_live_bytes": 4880
+      },
+      {
+        "phase": "index",
+        "seconds": 1.5579872,
+        "allocations": 3412143,
+        "allocated_bytes": 679569100,
+        "peak_extra_live_bytes": 164764032
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.4701407,
+        "allocations": 446549,
+        "allocated_bytes": 3999930340,
+        "peak_extra_live_bytes": 483992
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.1258596,
+        "allocations": 152794,
+        "allocated_bytes": 1503442256,
+        "peak_extra_live_bytes": 43414936
+      }
+    ],
+    "errors": [],
+    "workload": [
+      262144,
+      128,
+      7257153,
+      299,
+      878085,
+      329
+    ],
+    "output_sha256": "fad10f7c80c204848336eb1689834e51e8a2dceb0b5e006f8ca3cae00e7ac5ee"
+  },
+  {
+    "case": "train-256k",
+    "label": "feature",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\alloc-b56f6fd838d3d6fc.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "262144",
+      "128",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\train-256k-alloc-0-feature.bits"
+    ],
+    "process_wall_s": 3.5231903999956558,
+    "peak_working_set_bytes": 367104000,
+    "peak_commit_bytes": 370917376,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.9602586,
+        "allocations": 2962731,
+        "allocated_bytes": 651984848,
+        "peak_extra_live_bytes": 108354976
+      },
+      {
+        "phase": "preparation",
+        "seconds": 3.18e-05,
+        "allocations": 257,
+        "allocated_bytes": 12128,
+        "peak_extra_live_bytes": 976
+      },
+      {
+        "phase": "index",
+        "seconds": 1.5481359,
+        "allocations": 3412143,
+        "allocated_bytes": 679569100,
+        "peak_extra_live_bytes": 164755216
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.4616032,
+        "allocations": 320821,
+        "allocated_bytes": 4134043820,
+        "peak_extra_live_bytes": 553200
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.0752236,
+        "allocations": 2939,
+        "allocated_bytes": 39026784,
+        "peak_extra_live_bytes": 12810632
+      }
+    ],
+    "errors": [],
+    "workload": [
+      262144,
+      128,
+      7257153,
+      299,
+      878085,
+      329
+    ],
+    "output_sha256": "fad10f7c80c204848336eb1689834e51e8a2dceb0b5e006f8ca3cae00e7ac5ee"
+  },
+  {
+    "case": "train-1m",
+    "label": "main",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\time-3f6717f00982617f.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "1048576",
+      "128",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\train-1m-time-0-main.bits"
+    ],
+    "process_wall_s": 10.047172500002489,
+    "peak_working_set_bytes": 1096511488,
+    "peak_commit_bytes": 1118990336,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 1.6248044,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 0.0001553,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 5.5995732,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.7068767,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.3157367,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      1048576,
+      128,
+      25889923,
+      299,
+      1442652,
+      329
+    ],
+    "output_sha256": "8aebe0dafa2a7872c5dd2614d467cc246422a1957bd33de713e1d1d934ac1ee4"
+  },
+  {
+    "case": "train-1m",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\time-66792b39772759aa.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "1048576",
+      "128",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\train-1m-time-0-feature.bits"
+    ],
+    "process_wall_s": 10.044068800001696,
+    "peak_working_set_bytes": 1095405568,
+    "peak_commit_bytes": 1117835264,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 1.6202427,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 4.9e-05,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 5.6091794,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.726072,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.1194775,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      1048576,
+      128,
+      25889923,
+      299,
+      1442652,
+      329
+    ],
+    "output_sha256": "8aebe0dafa2a7872c5dd2614d467cc246422a1957bd33de713e1d1d934ac1ee4"
+  },
+  {
+    "case": "train-1m",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\time-66792b39772759aa.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "1048576",
+      "128",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\train-1m-time-1-feature.bits"
+    ],
+    "process_wall_s": 9.941100399999414,
+    "peak_working_set_bytes": 1094873088,
+    "peak_commit_bytes": 1117392896,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 1.6150145,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 2.53e-05,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 5.6364219,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.8224053,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.1218537,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      1048576,
+      128,
+      25889923,
+      299,
+      1442652,
+      329
+    ],
+    "output_sha256": "8aebe0dafa2a7872c5dd2614d467cc246422a1957bd33de713e1d1d934ac1ee4"
+  },
+  {
+    "case": "train-1m",
+    "label": "main",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\time-3f6717f00982617f.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "1048576",
+      "128",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\train-1m-time-1-main.bits"
+    ],
+    "process_wall_s": 10.04278389999672,
+    "peak_working_set_bytes": 1095094272,
+    "peak_commit_bytes": 1117093888,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 1.6296024,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 7.79e-05,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 5.4980649,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.7289409,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.4008409,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      1048576,
+      128,
+      25889923,
+      299,
+      1442652,
+      329
+    ],
+    "output_sha256": "8aebe0dafa2a7872c5dd2614d467cc246422a1957bd33de713e1d1d934ac1ee4"
+  },
+  {
+    "case": "train-1m",
+    "label": "main",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\alloc-0052bbbfc1557ba0.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "1048576",
+      "128",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\train-1m-alloc-0-main.bits"
+    ],
+    "process_wall_s": 10.148181199998362,
+    "peak_working_set_bytes": 1094508544,
+    "peak_commit_bytes": 1116565504,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 1.6724187,
+        "allocations": 5262167,
+        "allocated_bytes": 1201763872,
+        "peak_extra_live_bytes": 397402136
+      },
+      {
+        "phase": "preparation",
+        "seconds": 0.000108,
+        "allocations": 1345,
+        "allocated_bytes": 89088,
+        "peak_extra_live_bytes": 4880
+      },
+      {
+        "phase": "index",
+        "seconds": 5.6925649,
+        "allocations": 9030161,
+        "allocated_bytes": 2285928312,
+        "peak_extra_live_bytes": 491756376
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.707102,
+        "allocations": 450866,
+        "allocated_bytes": 4475078116,
+        "peak_extra_live_bytes": 505352
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.3215296,
+        "allocations": 187592,
+        "allocated_bytes": 2720635264,
+        "peak_extra_live_bytes": 172007032
+      }
+    ],
+    "errors": [],
+    "workload": [
+      1048576,
+      128,
+      25889923,
+      299,
+      1442652,
+      329
+    ],
+    "output_sha256": "8aebe0dafa2a7872c5dd2614d467cc246422a1957bd33de713e1d1d934ac1ee4"
+  },
+  {
+    "case": "train-1m",
+    "label": "feature",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\alloc-b56f6fd838d3d6fc.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "1048576",
+      "128",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\train-1m-alloc-0-feature.bits"
+    ],
+    "process_wall_s": 10.04605449999508,
+    "peak_working_set_bytes": 1094885376,
+    "peak_commit_bytes": 1117384704,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 1.6787047,
+        "allocations": 5262167,
+        "allocated_bytes": 1201763872,
+        "peak_extra_live_bytes": 397402136
+      },
+      {
+        "phase": "preparation",
+        "seconds": 3.03e-05,
+        "allocations": 257,
+        "allocated_bytes": 12128,
+        "peak_extra_live_bytes": 976
+      },
+      {
+        "phase": "index",
+        "seconds": 5.7369187,
+        "allocations": 9030161,
+        "allocated_bytes": 2285928312,
+        "peak_extra_live_bytes": 491774448
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.7059467,
+        "allocations": 324208,
+        "allocated_bytes": 4553475964,
+        "peak_extra_live_bytes": 488320
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.1203933,
+        "allocations": 3140,
+        "allocated_bytes": 79223824,
+        "peak_extra_live_bytes": 47421300
+      }
+    ],
+    "errors": [],
+    "workload": [
+      1048576,
+      128,
+      25889923,
+      299,
+      1442652,
+      329
+    ],
+    "output_sha256": "8aebe0dafa2a7872c5dd2614d467cc246422a1957bd33de713e1d1d934ac1ee4"
+  },
+  {
+    "case": "validation-512",
+    "label": "main",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\time-3f6717f00982617f.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "262144",
+      "512",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\validation-512-time-0-main.bits"
+    ],
+    "process_wall_s": 6.92747860000236,
+    "peak_working_set_bytes": 367120384,
+    "peak_commit_bytes": 370966528,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.9239402,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 0.0003772,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 1.6320086,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 3.1112153,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.7526431,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      262144,
+      512,
+      7257153,
+      1633,
+      878085,
+      1545
+    ],
+    "output_sha256": "9b0197a3ee0d635350d78a165af9180830854da31926b546e2cf41fd7a5ed141"
+  },
+  {
+    "case": "validation-512",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\time-66792b39772759aa.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "262144",
+      "512",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\validation-512-time-0-feature.bits"
+    ],
+    "process_wall_s": 6.7291551000016625,
+    "peak_working_set_bytes": 367370240,
+    "peak_commit_bytes": 371220480,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.9306147,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 8.58e-05,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 1.5233237,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 3.1817909,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.5606988,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      262144,
+      512,
+      7257153,
+      1633,
+      878085,
+      1545
+    ],
+    "output_sha256": "d7f84fa24a66bb54dab4c9b9a7c1b3249f67354360440b1432e2f53783bd8522"
+  },
+  {
+    "case": "validation-512",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\time-66792b39772759aa.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "262144",
+      "512",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\validation-512-time-1-feature.bits"
+    ],
+    "process_wall_s": 6.634446600000956,
+    "peak_working_set_bytes": 366825472,
+    "peak_commit_bytes": 370651136,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.9296506,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 8.08e-05,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 1.5021323,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 3.0966359,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.5608698,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      262144,
+      512,
+      7257153,
+      1633,
+      878085,
+      1545
+    ],
+    "output_sha256": "308cbbe4e45a6437b9c55fd947594b704de9f734059dc10b1b061527f7234c1a"
+  },
+  {
+    "case": "validation-512",
+    "label": "main",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\time-3f6717f00982617f.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "262144",
+      "512",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\validation-512-time-1-main.bits"
+    ],
+    "process_wall_s": 6.936639199993806,
+    "peak_working_set_bytes": 366612480,
+    "peak_commit_bytes": 370528256,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 1.0241975,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 0.0003823,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 1.5442084,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 3.108484,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.7345218,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      262144,
+      512,
+      7257153,
+      1633,
+      878085,
+      1545
+    ],
+    "output_sha256": "9b0197a3ee0d635350d78a165af9180830854da31926b546e2cf41fd7a5ed141"
+  },
+  {
+    "case": "validation-512",
+    "label": "main",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\alloc-0052bbbfc1557ba0.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "262144",
+      "512",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\validation-512-alloc-0-main.bits"
+    ],
+    "process_wall_s": 7.037155999998504,
+    "peak_working_set_bytes": 366870528,
+    "peak_commit_bytes": 370688000,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.9304755,
+        "allocations": 2963667,
+        "allocated_bytes": 652095374,
+        "peak_extra_live_bytes": 108422520
+      },
+      {
+        "phase": "preparation",
+        "seconds": 0.0005052,
+        "allocations": 7193,
+        "allocated_bytes": 704448,
+        "peak_extra_live_bytes": 45120
+      },
+      {
+        "phase": "index",
+        "seconds": 1.6537815,
+        "allocations": 3412143,
+        "allocated_bytes": 679569100,
+        "peak_extra_live_bytes": 164756712
+      },
+      {
+        "phase": "initialization",
+        "seconds": 3.1392472,
+        "allocations": 2425671,
+        "allocated_bytes": 24666715508,
+        "peak_extra_live_bytes": 671568
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.7631046,
+        "allocations": 1022361,
+        "allocated_bytes": 10399578440,
+        "peak_extra_live_bytes": 52446208
+      }
+    ],
+    "errors": [],
+    "workload": [
+      262144,
+      512,
+      7257153,
+      1633,
+      878085,
+      1545
+    ],
+    "output_sha256": "9b0197a3ee0d635350d78a165af9180830854da31926b546e2cf41fd7a5ed141"
+  },
+  {
+    "case": "validation-512",
+    "label": "feature",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\alloc-b56f6fd838d3d6fc.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "262144",
+      "512",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\validation-512-alloc-0-feature.bits"
+    ],
+    "process_wall_s": 6.732082499998796,
+    "peak_working_set_bytes": 366944256,
+    "peak_commit_bytes": 370745344,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.9415006,
+        "allocations": 2963667,
+        "allocated_bytes": 652095374,
+        "peak_extra_live_bytes": 108422520
+      },
+      {
+        "phase": "preparation",
+        "seconds": 9.53e-05,
+        "allocations": 1025,
+        "allocated_bytes": 62496,
+        "peak_extra_live_bytes": 3632
+      },
+      {
+        "phase": "index",
+        "seconds": 1.5367869,
+        "allocations": 3412143,
+        "allocated_bytes": 679569100,
+        "peak_extra_live_bytes": 164761856
+      },
+      {
+        "phase": "initialization",
+        "seconds": 3.1707893,
+        "allocations": 1790243,
+        "allocated_bytes": 25274583464,
+        "peak_extra_live_bytes": 622528
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.565691,
+        "allocations": 12707,
+        "allocated_bytes": 141784040,
+        "peak_extra_live_bytes": 13223560
+      }
+    ],
+    "errors": [],
+    "workload": [
+      262144,
+      512,
+      7257153,
+      1633,
+      878085,
+      1545
+    ],
+    "output_sha256": "bfc5699d495a1629dd9447b67b9ba174f7b8e8947ad6927f8289a8a45c260554"
+  },
+  {
+    "case": "validation-2048",
+    "label": "main",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\time-3f6717f00982617f.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "262144",
+      "2048",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\validation-2048-time-0-main.bits"
+    ],
+    "process_wall_s": 26.903627299994696,
+    "peak_working_set_bytes": 367398912,
+    "peak_commit_bytes": 371163136,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.9306938,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 0.0020719,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 1.4950652,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 19.8218836,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 4.203185,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      262144,
+      2048,
+      7257153,
+      9171,
+      878085,
+      7621
+    ],
+    "output_sha256": "a8f06634be83ab9a371835e2adc3ae5934c8821d217f07f9161ad3c17319d0d8"
+  },
+  {
+    "case": "validation-2048",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\time-66792b39772759aa.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "262144",
+      "2048",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\validation-2048-time-0-feature.bits"
+    ],
+    "process_wall_s": 26.00099390000105,
+    "peak_working_set_bytes": 366927872,
+    "peak_commit_bytes": 370745344,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.9086801,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 0.000332,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 1.6289299,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 19.6949043,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 3.2660533,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      262144,
+      2048,
+      7257153,
+      9171,
+      878085,
+      7621
+    ],
+    "output_sha256": "1eb60d692811f442f972f8b113c43e6d161b18195782d8af9f50dbca3d8eaf95"
+  },
+  {
+    "case": "validation-2048",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\time-66792b39772759aa.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "262144",
+      "2048",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\validation-2048-time-1-feature.bits"
+    ],
+    "process_wall_s": 25.996588899994094,
+    "peak_working_set_bytes": 367222784,
+    "peak_commit_bytes": 371007488,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.9266178,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 0.0003073,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 1.4938269,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 19.7032906,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 3.3564631,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      262144,
+      2048,
+      7257153,
+      9171,
+      878085,
+      7621
+    ],
+    "output_sha256": "e20b1b4d8d7438dc69c09039d423dc6c56da5a5b7591f3334008f9c24eac86fa"
+  },
+  {
+    "case": "validation-2048",
+    "label": "main",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\time-3f6717f00982617f.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "262144",
+      "2048",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\validation-2048-time-1-main.bits"
+    ],
+    "process_wall_s": 27.099774099995557,
+    "peak_working_set_bytes": 366874624,
+    "peak_commit_bytes": 370696192,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.9437868,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 0.002146,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 1.5676706,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 19.8704753,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 4.2109305,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      262144,
+      2048,
+      7257153,
+      9171,
+      878085,
+      7621
+    ],
+    "output_sha256": "a8f06634be83ab9a371835e2adc3ae5934c8821d217f07f9161ad3c17319d0d8"
+  },
+  {
+    "case": "validation-2048",
+    "label": "main",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\alloc-0052bbbfc1557ba0.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "262144",
+      "2048",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\validation-2048-alloc-0-main.bits"
+    ],
+    "process_wall_s": 27.509829599999648,
+    "peak_working_set_bytes": 367329280,
+    "peak_commit_bytes": 371105792,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 1.0308476,
+        "allocations": 2967710,
+        "allocated_bytes": 652584060,
+        "peak_extra_live_bytes": 108696128
+      },
+      {
+        "phase": "preparation",
+        "seconds": 0.0029552,
+        "allocations": 39673,
+        "allocated_bytes": 5708288,
+        "peak_extra_live_bytes": 149760
+      },
+      {
+        "phase": "index",
+        "seconds": 1.5772661,
+        "allocations": 3412143,
+        "allocated_bytes": 679569100,
+        "peak_extra_live_bytes": 164756080
+      },
+      {
+        "phase": "initialization",
+        "seconds": 19.9418764,
+        "allocations": 13431574,
+        "allocated_bytes": 144874301248,
+        "peak_extra_live_bytes": 929360
+      },
+      {
+        "phase": "iteration",
+        "seconds": 4.4236579,
+        "allocations": 6389608,
+        "allocated_bytes": 63503978040,
+        "peak_extra_live_bytes": 52384104
+      }
+    ],
+    "errors": [],
+    "workload": [
+      262144,
+      2048,
+      7257153,
+      9171,
+      878085,
+      7621
+    ],
+    "output_sha256": "a8f06634be83ab9a371835e2adc3ae5934c8821d217f07f9161ad3c17319d0d8"
+  },
+  {
+    "case": "validation-2048",
+    "label": "feature",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\alloc-b56f6fd838d3d6fc.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\valid.tsv",
+      "262144",
+      "2048",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\validation-2048-alloc-0-feature.bits"
+    ],
+    "process_wall_s": 26.2983693999995,
+    "peak_working_set_bytes": 367177728,
+    "peak_commit_bytes": 370970624,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.9806067,
+        "allocations": 2967712,
+        "allocated_bytes": 652587884,
+        "peak_extra_live_bytes": 108699928
+      },
+      {
+        "phase": "preparation",
+        "seconds": 0.0003842,
+        "allocations": 4097,
+        "allocated_bytes": 334432,
+        "peak_extra_live_bytes": 11120
+      },
+      {
+        "phase": "index",
+        "seconds": 1.6415105,
+        "allocations": 3412143,
+        "allocated_bytes": 679569100,
+        "peak_extra_live_bytes": 164756396
+      },
+      {
+        "phase": "initialization",
+        "seconds": 19.8137523,
+        "allocations": 10099867,
+        "allocated_bytes": 147633014568,
+        "peak_extra_live_bytes": 984176
+      },
+      {
+        "phase": "iteration",
+        "seconds": 3.3555961,
+        "allocations": 56317,
+        "allocated_bytes": 602287024,
+        "peak_extra_live_bytes": 13773080
+      }
+    ],
+    "errors": [],
+    "workload": [
+      262144,
+      2048,
+      7257153,
+      9171,
+      878085,
+      7621
+    ],
+    "output_sha256": "6400117bdb05feb413b8fbe4c1cec470317ace47d9911dea075340e5aaa8e847"
+  },
+  {
+    "case": "length-short",
+    "label": "main",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\time-3f6717f00982617f.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\length-short.tsv",
+      "65536",
+      "64",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\length-short-time-0-main.bits"
+    ],
+    "process_wall_s": 1.4125334999989718,
+    "peak_working_set_bytes": 136208384,
+    "peak_commit_bytes": 135147520,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.7431479,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 2.47e-05,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.4330884,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.0791431,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.0100139,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      64,
+      2004072,
+      91,
+      425050,
+      127
+    ],
+    "output_sha256": "fd9b0f707c08aeca37c12d92c7b378b13d12de7ed98ef717ab7b4bb3ebcaf906"
+  },
+  {
+    "case": "length-short",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\time-66792b39772759aa.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\length-short.tsv",
+      "65536",
+      "64",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\length-short-time-0-feature.bits"
+    ],
+    "process_wall_s": 1.4116684000036912,
+    "peak_working_set_bytes": 136073216,
+    "peak_commit_bytes": 135020544,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.7305413,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 1.19e-05,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.417594,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.0760449,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.0079277,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      64,
+      2004072,
+      91,
+      425050,
+      127
+    ],
+    "output_sha256": "fd9b0f707c08aeca37c12d92c7b378b13d12de7ed98ef717ab7b4bb3ebcaf906"
+  },
+  {
+    "case": "length-short",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\time-66792b39772759aa.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\length-short.tsv",
+      "65536",
+      "64",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\length-short-time-1-feature.bits"
+    ],
+    "process_wall_s": 1.4119479000000865,
+    "peak_working_set_bytes": 136232960,
+    "peak_commit_bytes": 135184384,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.7361568,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 1.11e-05,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.4251095,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.077519,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.0080135,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      64,
+      2004072,
+      91,
+      425050,
+      127
+    ],
+    "output_sha256": "fd9b0f707c08aeca37c12d92c7b378b13d12de7ed98ef717ab7b4bb3ebcaf906"
+  },
+  {
+    "case": "length-short",
+    "label": "main",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\time-3f6717f00982617f.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\length-short.tsv",
+      "65536",
+      "64",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\length-short-time-1-main.bits"
+    ],
+    "process_wall_s": 1.4120594000050914,
+    "peak_working_set_bytes": 136269824,
+    "peak_commit_bytes": 135245824,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.7508314,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 2.55e-05,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.4179674,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.0772927,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.0102041,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      64,
+      2004072,
+      91,
+      425050,
+      127
+    ],
+    "output_sha256": "fd9b0f707c08aeca37c12d92c7b378b13d12de7ed98ef717ab7b4bb3ebcaf906"
+  },
+  {
+    "case": "length-short",
+    "label": "main",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\alloc-0052bbbfc1557ba0.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\length-short.tsv",
+      "65536",
+      "64",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\length-short-alloc-0-main.bits"
+    ],
+    "process_wall_s": 1.6139236999952118,
+    "peak_working_set_bytes": 136212480,
+    "peak_commit_bytes": 135184384,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.8489088,
+        "allocations": 2357787,
+        "allocated_bytes": 500879512,
+        "peak_extra_live_bytes": 29308984
+      },
+      {
+        "phase": "preparation",
+        "seconds": 3.76e-05,
+        "allocations": 429,
+        "allocated_bytes": 20608,
+        "peak_extra_live_bytes": 848
+      },
+      {
+        "phase": "index",
+        "seconds": 0.4415957,
+        "allocations": 1272402,
+        "allocated_bytes": 215081752,
+        "peak_extra_live_bytes": 65209204
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.0796094,
+        "allocations": 140454,
+        "allocated_bytes": 856060456,
+        "peak_extra_live_bytes": 477752
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.0105317,
+        "allocations": 24111,
+        "allocated_bytes": 165779068,
+        "peak_extra_live_bytes": 10057536
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      64,
+      2004072,
+      91,
+      425050,
+      127
+    ],
+    "output_sha256": "fd9b0f707c08aeca37c12d92c7b378b13d12de7ed98ef717ab7b4bb3ebcaf906"
+  },
+  {
+    "case": "length-short",
+    "label": "feature",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\alloc-b56f6fd838d3d6fc.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\length-short.tsv",
+      "65536",
+      "64",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\length-short-alloc-0-feature.bits"
+    ],
+    "process_wall_s": 1.512627899996005,
+    "peak_working_set_bytes": 136048640,
+    "peak_commit_bytes": 134991872,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.760233,
+        "allocations": 2357785,
+        "allocated_bytes": 500875688,
+        "peak_extra_live_bytes": 29305208
+      },
+      {
+        "phase": "preparation",
+        "seconds": 1.37e-05,
+        "allocations": 129,
+        "allocated_bytes": 4192,
+        "peak_extra_live_bytes": 400
+      },
+      {
+        "phase": "index",
+        "seconds": 0.443816,
+        "allocations": 1272402,
+        "allocated_bytes": 215081752,
+        "peak_extra_live_bytes": 65241888
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.0774743,
+        "allocations": 95657,
+        "allocated_bytes": 921941372,
+        "peak_extra_live_bytes": 501904
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.0079719,
+        "allocations": 1260,
+        "allocated_bytes": 12874272,
+        "peak_extra_live_bytes": 3681792
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      64,
+      2004072,
+      91,
+      425050,
+      127
+    ],
+    "output_sha256": "fd9b0f707c08aeca37c12d92c7b378b13d12de7ed98ef717ab7b4bb3ebcaf906"
+  },
+  {
+    "case": "length-medium",
+    "label": "main",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\time-3f6717f00982617f.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\length-medium.tsv",
+      "65536",
+      "64",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\length-medium-time-0-main.bits"
+    ],
+    "process_wall_s": 4.825691800004279,
+    "peak_working_set_bytes": 135868416,
+    "peak_commit_bytes": 134819840,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.7410757,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 0.000325,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.4248424,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 2.8853375,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.5371845,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      64,
+      2004072,
+      1322,
+      425050,
+      965
+    ],
+    "output_sha256": "6231fa55abb094baa7c4d4ad72bfbb61e2c59498cf047d7bc9ae55b0d4b31b68"
+  },
+  {
+    "case": "length-medium",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\time-66792b39772759aa.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\length-medium.tsv",
+      "65536",
+      "64",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\length-medium-time-0-feature.bits"
+    ],
+    "process_wall_s": 4.727107299993804,
+    "peak_working_set_bytes": 136257536,
+    "peak_commit_bytes": 135192576,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.7558839,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 2.45e-05,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.4166323,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 2.9315042,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.4564651,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      64,
+      2004072,
+      1322,
+      425050,
+      965
+    ],
+    "output_sha256": "10a0b38bb9e0a178531a6d655ebd1af8d1f7b4efedc2c948522fb7f3d135199c"
+  },
+  {
+    "case": "length-medium",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\time-66792b39772759aa.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\length-medium.tsv",
+      "65536",
+      "64",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\length-medium-time-1-feature.bits"
+    ],
+    "process_wall_s": 4.727506499999436,
+    "peak_working_set_bytes": 135942144,
+    "peak_commit_bytes": 134905856,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.7581808,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 2.48e-05,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.4351035,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 2.8438888,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.458452,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      64,
+      2004072,
+      1322,
+      425050,
+      965
+    ],
+    "output_sha256": "1ff2230cdda8ce2faa02f53e3e3e2e7387758b8116582b9c6fe9d9ba7011cbf5"
+  },
+  {
+    "case": "length-medium",
+    "label": "main",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\time-3f6717f00982617f.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\length-medium.tsv",
+      "65536",
+      "64",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\length-medium-time-1-main.bits"
+    ],
+    "process_wall_s": 4.923113199998625,
+    "peak_working_set_bytes": 136441856,
+    "peak_commit_bytes": 135372800,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.7563647,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 0.0003146,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.424216,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 2.9794791,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.6259652,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      64,
+      2004072,
+      1322,
+      425050,
+      965
+    ],
+    "output_sha256": "6231fa55abb094baa7c4d4ad72bfbb61e2c59498cf047d7bc9ae55b0d4b31b68"
+  },
+  {
+    "case": "length-medium",
+    "label": "main",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\alloc-0052bbbfc1557ba0.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\length-medium.tsv",
+      "65536",
+      "64",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\length-medium-alloc-0-main.bits"
+    ],
+    "process_wall_s": 4.824092299997574,
+    "peak_working_set_bytes": 136048640,
+    "peak_commit_bytes": 134987776,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.7783535,
+        "allocations": 2357972,
+        "allocated_bytes": 500921524,
+        "peak_extra_live_bytes": 29317184
+      },
+      {
+        "phase": "preparation",
+        "seconds": 0.0004477,
+        "allocations": 5533,
+        "allocated_bytes": 1123328,
+        "peak_extra_live_bytes": 18176
+      },
+      {
+        "phase": "index",
+        "seconds": 0.444455,
+        "allocations": 1272402,
+        "allocated_bytes": 215081752,
+        "peak_extra_live_bytes": 65278712
+      },
+      {
+        "phase": "initialization",
+        "seconds": 2.9059096,
+        "allocations": 1901145,
+        "allocated_bytes": 24728339396,
+        "peak_extra_live_bytes": 640080
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.5308354,
+        "allocations": 863479,
+        "allocated_bytes": 7927413156,
+        "peak_extra_live_bytes": 13028176
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      64,
+      2004072,
+      1322,
+      425050,
+      965
+    ],
+    "output_sha256": "6231fa55abb094baa7c4d4ad72bfbb61e2c59498cf047d7bc9ae55b0d4b31b68"
+  },
+  {
+    "case": "length-medium",
+    "label": "feature",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\alloc-b56f6fd838d3d6fc.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\length-medium.tsv",
+      "65536",
+      "64",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\length-medium-alloc-0-feature.bits"
+    ],
+    "process_wall_s": 4.727981300005922,
+    "peak_working_set_bytes": 136040448,
+    "peak_commit_bytes": 135004160,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.7568394,
+        "allocations": 2357972,
+        "allocated_bytes": 500921524,
+        "peak_extra_live_bytes": 29317184
+      },
+      {
+        "phase": "preparation",
+        "seconds": 2.57e-05,
+        "allocations": 129,
+        "allocated_bytes": 43584,
+        "peak_extra_live_bytes": 1264
+      },
+      {
+        "phase": "index",
+        "seconds": 0.4313392,
+        "allocations": 1272402,
+        "allocated_bytes": 215081752,
+        "peak_extra_live_bytes": 65200192
+      },
+      {
+        "phase": "initialization",
+        "seconds": 2.9395004,
+        "allocations": 1488886,
+        "allocated_bytes": 25190545456,
+        "peak_extra_live_bytes": 644320
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.4578917,
+        "allocations": 3307,
+        "allocated_bytes": 33525088,
+        "peak_extra_live_bytes": 4571336
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      64,
+      2004072,
+      1322,
+      425050,
+      965
+    ],
+    "output_sha256": "1626ad4b9c94230be2882b41d98a0600b5b6df7ccb301752a46bf62174f5b7ad"
+  },
+  {
+    "case": "length-long",
+    "label": "main",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\time-3f6717f00982617f.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\length-long.tsv",
+      "65536",
+      "64",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\length-long-time-0-main.bits"
+    ],
+    "process_wall_s": 18.37491140000202,
+    "peak_working_set_bytes": 136577024,
+    "peak_commit_bytes": 135532544,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.7571557,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 0.0022964,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.4232005,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 14.9449229,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 2.0592318,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      64,
+      2004072,
+      5403,
+      425050,
+      3951
+    ],
+    "output_sha256": "63fd50249540f1ea0a31e0528ad2e48c1fc0a1f58fa97a9141a751632328d72f"
+  },
+  {
+    "case": "length-long",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\time-66792b39772759aa.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\length-long.tsv",
+      "65536",
+      "64",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\length-long-time-0-feature.bits"
+    ],
+    "process_wall_s": 17.875205199998163,
+    "peak_working_set_bytes": 136253440,
+    "peak_commit_bytes": 135208960,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.7233017,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 3.71e-05,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.4221347,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 14.7605955,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 1.740966,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      64,
+      2004072,
+      5403,
+      425050,
+      3951
+    ],
+    "output_sha256": "862cb6ba0af20a9dc9d27a8516f7f43752b711c8be8cd83d5be6670d01b8cfca"
+  },
+  {
+    "case": "length-long",
+    "label": "feature",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\time-66792b39772759aa.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\length-long.tsv",
+      "65536",
+      "64",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\length-long-time-1-feature.bits"
+    ],
+    "process_wall_s": 17.97448859999713,
+    "peak_working_set_bytes": 136257536,
+    "peak_commit_bytes": 135229440,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.7320173,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 3.99e-05,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.4935464,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 14.8372852,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 1.7321469,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      64,
+      2004072,
+      5403,
+      425050,
+      3951
+    ],
+    "output_sha256": "40f53fa1e46a2e37c5a1ae6ae94d4ff7c011358d069f50fab6d36d8cefa8873a"
+  },
+  {
+    "case": "length-long",
+    "label": "main",
+    "mode": "time",
+    "repeat": 1,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\time-3f6717f00982617f.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\length-long.tsv",
+      "65536",
+      "64",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\length-long-time-1-main.bits"
+    ],
+    "process_wall_s": 18.269201600000088,
+    "peak_working_set_bytes": 136323072,
+    "peak_commit_bytes": 135372800,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.7388257,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "preparation",
+        "seconds": 0.002258,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.4206333,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 15.036861,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 1.8996542,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      64,
+      2004072,
+      5403,
+      425050,
+      3951
+    ],
+    "output_sha256": "63fd50249540f1ea0a31e0528ad2e48c1fc0a1f58fa97a9141a751632328d72f"
+  },
+  {
+    "case": "length-long",
+    "label": "main",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\main\\alloc-0052bbbfc1557ba0.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\length-long.tsv",
+      "65536",
+      "64",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\length-long-alloc-0-main.bits"
+    ],
+    "process_wall_s": 18.473543200001586,
+    "peak_working_set_bytes": 136380416,
+    "peak_commit_bytes": 135286784,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.7565337,
+        "allocations": 2358107,
+        "allocated_bytes": 501078796,
+        "peak_extra_live_bytes": 29364421
+      },
+      {
+        "phase": "preparation",
+        "seconds": 0.0026466,
+        "allocations": 21990,
+        "allocated_bytes": 16055680,
+        "peak_extra_live_bytes": 260416
+      },
+      {
+        "phase": "index",
+        "seconds": 0.4442231,
+        "allocations": 1272402,
+        "allocated_bytes": 215081752,
+        "peak_extra_live_bytes": 65285064
+      },
+      {
+        "phase": "initialization",
+        "seconds": 15.0890934,
+        "allocations": 7599080,
+        "allocated_bytes": 98631087664,
+        "peak_extra_live_bytes": 759792
+      },
+      {
+        "phase": "iteration",
+        "seconds": 1.9948932,
+        "allocations": 4484028,
+        "allocated_bytes": 30363816880,
+        "peak_extra_live_bytes": 13910832
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      64,
+      2004072,
+      5403,
+      425050,
+      3951
+    ],
+    "output_sha256": "63fd50249540f1ea0a31e0528ad2e48c1fc0a1f58fa97a9141a751632328d72f"
+  },
+  {
+    "case": "length-long",
+    "label": "feature",
+    "mode": "alloc",
+    "repeat": 0,
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\builds\\feature\\alloc-b56f6fd838d3d6fc.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-otto-20261127\\cohorts\\length-long.tsv",
+      "65536",
+      "64",
+      "4",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-cumulative-20261128\\otto-runs\\length-long-alloc-0-feature.bits"
+    ],
+    "process_wall_s": 17.973997399996733,
+    "peak_working_set_bytes": 136290304,
+    "peak_commit_bytes": 135335936,
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.7648969,
+        "allocations": 2358109,
+        "allocated_bytes": 501082620,
+        "peak_extra_live_bytes": 29368245
+      },
+      {
+        "phase": "preparation",
+        "seconds": 4.88e-05,
+        "allocations": 129,
+        "allocated_bytes": 174176,
+        "peak_extra_live_bytes": 4272
+      },
+      {
+        "phase": "index",
+        "seconds": 0.4476249,
+        "allocations": 1272402,
+        "allocated_bytes": 215081752,
+        "peak_extra_live_bytes": 65245308
+      },
+      {
+        "phase": "initialization",
+        "seconds": 14.7978389,
+        "allocations": 5964119,
+        "allocated_bytes": 98509382872,
+        "peak_extra_live_bytes": 758272
+      },
+      {
+        "phase": "iteration",
+        "seconds": 1.8151151,
+        "allocations": 9981,
+        "allocated_bytes": 56762472,
+        "peak_extra_live_bytes": 4854032
+      }
+    ],
+    "errors": [],
+    "workload": [
+      65536,
+      64,
+      2004072,
+      5403,
+      425050,
+      3951
+    ],
+    "output_sha256": "824dd4aac05c19d9b216f54e50d8096f71e865aafac908a4ddddc8d07df63a2f"
+  }
+]
