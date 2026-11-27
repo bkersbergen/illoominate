@@ -280,17 +280,12 @@ fn one_iteration_with_permutation<R: RetrievalBasedModel + Send + Sync, D: Datas
         .map(|keys| {
             let mut local_contributions: Vec<f64> = vec![0.0; qty_training_keys];
             for &key in keys {
-                let entry = valid.__get_entry__(key);
-                if entry.sequences.is_empty() {
-                    continue;
-                }
                 let mut recommended_items = Vec::new();
                 let mut retrieval = model.retrieval_workspace();
                 let mut candidate_neighbors = CandidateNeighbors::new(model.k());
                 let mut agg = model.create_preaggregate();
-                for (sequence_index, sequence) in entry.sequences.into_iter().enumerate() {
-                    let input = &sequence.input;
-                    let target = sequence.target;
+                let mut sequence_index = 0;
+                valid.for_each_sequence(key, |input, target| {
                     let N_q = retrieval.retrieve_all(input);
                     N_q.sort_by_key(|session_score| permutation_index[session_score.id as usize]);
 
@@ -322,14 +317,15 @@ fn one_iteration_with_permutation<R: RetrievalBasedModel + Send + Sync, D: Datas
                                 &agg,
                                 &mut recommended_items,
                             );
-                            let metric_result = metric.compute(&recommended_items, &target);
+                            let metric_result = metric.compute_slice(&recommended_items, target);
 
                             let new_score = metric_result - prev_score;
                             prev_score = metric_result;
                             local_contributions[neighbor.id as usize] += new_score
                         }
                     }
-                }
+                    sequence_index += 1;
+                });
             }
             local_contributions
         })

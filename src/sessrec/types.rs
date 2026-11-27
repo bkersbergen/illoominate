@@ -15,6 +15,20 @@ pub struct SessionDataset {
 }
 
 impl Dataset for SessionDataset {
+    fn for_each_sequence(&self, key: u32, mut visitor: impl FnMut(&Vec<Scored>, &[Scored])) {
+        if let Some((items, _)) = self.sessions.get(&key) {
+            let scored: Vec<_> = items
+                .iter()
+                .map(|&id| Scored::new(id as u32, 1.0))
+                .collect();
+            let mut query = Vec::with_capacity(scored.len().saturating_sub(1));
+            for pos in 1..scored.len() {
+                query.push(scored[pos - 1]);
+                visitor(&query, &scored[pos..]);
+            }
+        }
+    }
+
     fn collect_keys(&self) -> Vec<u32> {
         self.sessions.keys().cloned().collect_vec()
     }
@@ -77,6 +91,9 @@ mod tests {
             ]),
         };
         let scored = |ids: &[u32]| ids.iter().map(|&id| Scored::new(id, 1.0)).collect();
+        // Adding the visitor must preserve the existing object-safe API.
+        let erased: &dyn Dataset = &dataset;
+        assert_eq!(erased.len(), 3);
         let expected = DatasetEntry {
             key: 7,
             max_timestamp: 123,
@@ -95,6 +112,16 @@ mod tests {
                 },
             ],
         };
+        for key in [7, 8, 9, 10] {
+            let mut visited = Vec::new();
+            dataset.for_each_sequence(key, |input, target| {
+                visited.push(Sequence {
+                    input: input.clone(),
+                    target: target.to_vec(),
+                });
+            });
+            assert_eq!(visited, dataset.__get_entry__(key).sequences);
+        }
         assert_eq!(dataset.__get_entry__(7), expected);
         assert_eq!(dataset.__get_items__(7), vec![4, 4, 1, 9]);
         for (key, timestamp) in [(8, 456), (9, 789), (10, 0)] {

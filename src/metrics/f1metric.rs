@@ -35,8 +35,15 @@ impl F1score {
 
 impl Metric for F1score {
     fn add(&mut self, recommendations: &Vec<Scored>, next_items: &Vec<Scored>) {
-        self.precision.add(recommendations, next_items);
-        self.recall.add(recommendations, next_items);
+        self.add_slice(recommendations, next_items);
+    }
+    fn compute(&self, recommendations: &Vec<Scored>, next_items: &Vec<Scored>) -> f64 {
+        self.compute_slice(recommendations, next_items)
+    }
+
+    fn add_slice(&mut self, recommendations: &Vec<Scored>, next_items: &[Scored]) {
+        self.precision.add_slice(recommendations, next_items);
+        self.recall.add_slice(recommendations, next_items);
     }
 
     fn result(&self) -> f64 {
@@ -64,9 +71,9 @@ impl Metric for F1score {
         self.recall.reset();
     }
 
-    fn compute(&self, recommendations: &Vec<Scored>, next_items: &Vec<Scored>) -> f64 {
-        let precision_score = self.precision.compute(recommendations, next_items);
-        let recall_score = self.recall.compute(recommendations, next_items);
+    fn compute_slice(&self, recommendations: &Vec<Scored>, next_items: &[Scored]) -> f64 {
+        let precision_score = self.precision.compute_slice(recommendations, next_items);
+        let recall_score = self.recall.compute_slice(recommendations, next_items);
         let f1score = if precision_score.abs() < f64::EPSILON || recall_score.abs() < f64::EPSILON {
             0.0
         } else {

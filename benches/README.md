@@ -768,3 +768,7 @@ and memory evidence, numerical equivalence, timing regressions and reproducible
 commands. The measurement campaign took approximately 10.8 minutes and reached
 1,048,576 real training sessions with 1.44 million items. Earlier benchmark
 evidence and datasets are preserved.
+
+[Validation and initialization overhead](validation-results/README.md) records
+the independent lazy-sequence follow-up, preparation complexity measurements,
+OTTO phase results, exact equivalence checks and short-workload regressions.

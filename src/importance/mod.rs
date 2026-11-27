@@ -94,6 +94,16 @@ pub trait RetrievalBasedModel {
 }
 
 pub trait Dataset {
+    /// Visit chronological query/target pairs without requiring owned sequences.
+    fn for_each_sequence(&self, key: u32, mut visitor: impl FnMut(&Vec<Scored>, &[Scored]))
+    where
+        Self: Sized,
+    {
+        for sequence in self.__get_entry__(key).sequences {
+            visitor(&sequence.input, &sequence.target);
+        }
+    }
+
     fn collect_keys(&self) -> Vec<u32>;
 
     fn num_interactions(&self) -> usize;
