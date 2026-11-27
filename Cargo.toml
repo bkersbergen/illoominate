@@ -51,6 +51,10 @@ harness = false
 name = "benchmark_shapley"
 harness = false
 
+[[bench]]
+name = "benchmark_convergence"
+harness = false
+
 #[[test]]
 #name = "unit-tests"
 #path = "tests/unit_tests/sessrec"

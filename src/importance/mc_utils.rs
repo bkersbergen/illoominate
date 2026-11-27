@@ -130,21 +130,73 @@ pub fn mean_stddev(data: &[f64]) -> (f64, f64) {
     (meanval, variance.sqrt())
 }
 
+/// Calculates convergence from equally long per-session contribution histories.
+/// Only the last 100 running means are needed, so scratch space is bounded by
+/// the number of sessions times 100, independently of the history length.
 pub fn error_dataset(mem: &HashMap<SessionId, Vec<f64>>, qty_minimal_mc_iterations: usize) -> f64 {
-    // The Rust equivalent for this code. Note in python mem are numpy arrays like Datapoint:
-    // def error(mem):
-    //     if len(mem) < 100:
-    //         return 1.0
-    //     all_vals = (np.cumsum(mem, 0)/np.reshape(np.arange(1, len(mem)+1), (-1,1)))[-100:]
-    //     errors = np.mean(np.abs(all_vals[-100:] - all_vals[-1:])/(np.abs(all_vals[-1:]) + 1e-12), -1)
-    //     return np.max(errors)
-    //
+    if qty_minimal_mc_iterations < 100 {
+        log::warn!("Warning: `qty_minimal_mc_iterations` should be 100 for real experiments.");
+    }
+    let num_iterations = mem.values().next().map_or(0, Vec::len);
+    if num_iterations < qty_minimal_mc_iterations {
+        return 1.0;
+    }
+    assert!(
+        num_iterations > 0,
+        "convergence requires a nonempty history"
+    );
 
-    let (mem_as_datapoints, _idx_to_key_mapping) = convert_session_hashmap_to_datapoints(mem);
-    error(&mem_as_datapoints, qty_minimal_mc_iterations)
+    let window = num_iterations.min(100);
+    let start = num_iterations - window;
+    // Keep HashMap iteration order: the mean error must sum sessions in the same
+    // order as the full-history implementation, including floating-point rounding.
+    let histories: Vec<_> = mem.values().collect();
+    let mut trailing_means = vec![0.0; histories.len() * window];
+    trailing_means
+        .par_chunks_mut(window)
+        .zip(histories.par_iter())
+        .for_each(|(means, history)| {
+            assert_eq!(
+                history.len(),
+                num_iterations,
+                "histories must have equal lengths"
+            );
+            let mut sum = 0.0;
+            for (iteration, value) in history.iter().enumerate() {
+                sum += value;
+                if iteration >= start {
+                    means[iteration - start] = sum / (iteration + 1) as f64;
+                }
+            }
+        });
+
+    (0..window)
+        .into_par_iter()
+        .filter_map(|iteration| {
+            let mut sum = 0.0;
+            let mut count = 0;
+            for means in trailing_means.chunks_exact(window) {
+                let last = means[window - 1];
+                let divisor = if last.abs() < 1e-12 {
+                    1e-12
+                } else {
+                    last.abs()
+                };
+                let value = ((means[iteration] - last) / divisor + 1e-12).abs();
+                if !value.is_nan() {
+                    sum += value;
+                    count += 1;
+                }
+            }
+            (count > 0).then(|| sum / count as f64)
+        })
+        .max_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal))
+        .unwrap_or(0.0)
 }
 
-pub(crate) fn error(mem: &Vec<Vec<f64>>, qty_minimal_mc_iterations: usize) -> f64 {
+#[cfg(test)]
+// Full-matrix reference retained to check rounding and scientific equivalence.
+fn error(mem: &Vec<Vec<f64>>, qty_minimal_mc_iterations: usize) -> f64 {
     if qty_minimal_mc_iterations < 100 {
         log::warn!("Warning: `qty_minimal_mc_iterations` should be 100 for real experiments.");
     }
@@ -222,6 +274,7 @@ pub(crate) fn error(mem: &Vec<Vec<f64>>, qty_minimal_mc_iterations: usize) -> f6
 
     max_value
 }
+#[cfg(test)]
 fn cumsum(v: &Vec<Vec<f64>>) -> Vec<Vec<f64>> {
     let num_columns = v[0].len();
     let num_rows = v.len();
@@ -251,42 +304,58 @@ fn cumsum(v: &Vec<Vec<f64>>) -> Vec<Vec<f64>> {
     cumulative_sums
 }
 
-pub(crate) fn convert_session_hashmap_to_datapoints(
-    a: &HashMap<SessionId, Vec<f64>>,
-) -> (Vec<Vec<f64>>, HashMap<usize, SessionId>) {
-    // Determine the length of each vector (assuming all vectors in `a` have the same length)
-    let inner_len = a.values().next().map_or(0, |v| v.len());
-    let outer_len = a.len();
-
-    // Create the `idx_to_key_mapping` in parallel
-    let idx_to_key_mapping: HashMap<usize, SessionId> =
-        a.keys().enumerate().map(|(idx, &key)| (idx, key)).collect();
-
-    // Initialize the `result` vector with the required size and capacity
-    let mut result: Vec<Vec<f64>> = vec![Vec::with_capacity(outer_len); inner_len];
-
-    // Collect intermediate results in parallel
-    let intermediate: Vec<Vec<f64>> = (0..outer_len)
-        .into_par_iter()
-        .map(|idx| {
-            let key = idx_to_key_mapping.get(&idx).unwrap();
-            a.get(key).unwrap().clone()
-        })
-        .collect();
-
-    // Merge intermediate results into `result`
-    for values in intermediate {
-        for (i, value) in values.into_iter().enumerate() {
-            result[i].push(value);
-        }
-    }
-
-    (result, idx_to_key_mapping)
-}
-
 #[cfg(test)]
 mod error_test {
     use super::*;
+
+    #[test]
+    fn bounded_convergence_matches_full_history_bit_for_bit() {
+        for threads in [1, 4] {
+            let pool = rayon::ThreadPoolBuilder::new()
+                .num_threads(threads)
+                .build()
+                .unwrap();
+            pool.install(|| {
+                for iterations in [1, 99, 100, 101, 237, 1000] {
+                    let mut histories: HashMap<SessionId, Vec<f64>> = (0..17)
+                        .map(|key| {
+                            let values = (0..iterations)
+                                .map(|i| ((i * 37 + key * 17) % 101) as f64 / 101.0 - 0.5)
+                                .collect();
+                            (key as SessionId, values)
+                        })
+                        .collect();
+                    histories.insert(17, vec![0.0; iterations]);
+                    histories.insert(18, vec![1e-20; iterations]);
+                    histories.insert(19, vec![f64::NAN; iterations]);
+                    histories.insert(20, vec![f64::INFINITY; iterations]);
+                    // Transpose in the same session order as the production call.
+                    let rows: Vec<Vec<f64>> = (0..iterations)
+                        .map(|i| histories.values().map(|values| values[i]).collect())
+                        .collect();
+                    for minimum in [1, 100, iterations + 1] {
+                        assert_eq!(
+                            error_dataset(&histories, minimum).to_bits(),
+                            error(&rows, minimum).to_bits(),
+                            "iterations={iterations}, minimum={minimum}, threads={threads}"
+                        );
+                    }
+                }
+            });
+        }
+    }
+
+    #[test]
+    fn empty_history_below_minimum_is_not_converged() {
+        assert_eq!(error_dataset(&HashMap::new(), 100), 1.0);
+        assert_eq!(error_dataset(&HashMap::from([(1, Vec::new())]), 100), 1.0);
+    }
+
+    #[test]
+    fn histories_without_valid_normalized_errors_return_zero() {
+        let histories = HashMap::from([(1, vec![f64::NAN; 101]), (2, vec![f64::INFINITY; 101])]);
+        assert_eq!(error_dataset(&histories, 100), 0.0);
+    }
 
     #[test]
     fn should_datapoint_cumsum() {
