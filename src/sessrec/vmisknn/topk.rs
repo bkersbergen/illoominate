@@ -15,6 +15,10 @@ impl TopK {
         }
     }
 
+    pub(crate) fn clear(&mut self) {
+        self.closest_neighbors.clear();
+    }
+
     pub(crate) fn add(&mut self, scored_session: Scored, session_id_to_max_time_stamp: &Vec<u32>) {
         if self.closest_neighbors.len() < self.k {
             self.closest_neighbors.push(scored_session);

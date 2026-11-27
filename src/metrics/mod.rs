@@ -24,6 +24,14 @@ pub mod sustainable_mrr;
 pub mod sustainable_ndcg;
 
 pub trait Metric {
+    /// Borrow targets without materializing a suffix. Existing implementations
+    /// retain their behavior through the allocating compatibility defaults.
+    fn add_slice(&mut self, recommendations: &Vec<Scored>, next_items: &[Scored]) {
+        self.add(recommendations, &next_items.to_vec());
+    }
+    fn compute_slice(&self, recommendations: &Vec<Scored>, next_items: &[Scored]) -> f64 {
+        self.compute(recommendations, &next_items.to_vec())
+    }
     fn add(&mut self, recommendations: &Vec<Scored>, next_items: &Vec<Scored>);
     fn result(&self) -> f64;
     fn get_name(&self) -> String;

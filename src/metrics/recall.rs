@@ -32,9 +32,16 @@ impl Recall {
 
 impl Metric for Recall {
     fn add(&mut self, recommendations: &Vec<Scored>, next_items: &Vec<Scored>) {
+        self.add_slice(recommendations, next_items);
+    }
+    fn compute(&self, recommendations: &Vec<Scored>, next_items: &Vec<Scored>) -> f64 {
+        self.compute_slice(recommendations, next_items)
+    }
+
+    fn add_slice(&mut self, recommendations: &Vec<Scored>, next_items: &[Scored]) {
         self.qty += 1;
 
-        self.sum_of_scores += self.compute(recommendations, next_items);
+        self.sum_of_scores += self.compute_slice(recommendations, next_items);
     }
 
     fn result(&self) -> f64 {
@@ -54,7 +61,7 @@ impl Metric for Recall {
         self.qty = 0;
     }
 
-    fn compute(&self, recommendations: &Vec<Scored>, next_items: &Vec<Scored>) -> f64 {
+    fn compute_slice(&self, recommendations: &Vec<Scored>, next_items: &[Scored]) -> f64 {
         if recommendations.is_empty() || next_items.is_empty() {
             return 0.0;
         }
