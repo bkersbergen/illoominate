@@ -12,6 +12,33 @@ use crate::importance::mc_utils::random_score_dataset;
 use crate::importance::{mc_utils, Dataset, Importance, RetrievalBasedModel, RetrievalWorkspace};
 
 use crate::metrics::MetricFactory;
+
+struct IterationWorkspace {
+    training_keys: Vec<u32>,
+    permuted_keys: Vec<u32>,
+    permutation_index: Vec<usize>,
+}
+
+impl IterationWorkspace {
+    fn new(training_keys: Vec<u32>) -> Self {
+        Self {
+            permuted_keys: training_keys.clone(),
+            permutation_index: vec![0; training_keys.len()],
+            training_keys,
+        }
+    }
+
+    fn shuffle(&mut self, seed: usize, iteration: usize) {
+        // Restart from the dataset's original order for each independently seeded
+        // permutation. Training IDs use the existing dense 0..len contract.
+        self.permuted_keys.copy_from_slice(&self.training_keys);
+        mc_utils::shuffle_permutation(&mut self.permuted_keys, seed, iteration);
+        for (position, &key) in self.permuted_keys.iter().enumerate() {
+            self.permutation_index[key as usize] = position;
+        }
+    }
+}
+
 enum ProgressReporter {
     Bar(ProgressBar),
     Log {
@@ -155,22 +182,23 @@ fn importance_kmc_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + Syn
     let mut progress = ProgressReporter::new(max_shapley_num_iterations);
     let mut last_message: String = String::new();
     let mut mc_error = f64::INFINITY;
+    let mut workspace = IterationWorkspace::new(train.collect_keys());
     while qty_actual_iterations < max_shapley_num_iterations {
         let iter_start = Instant::now();
         qty_actual_iterations += 1;
-        let marginal_contribs = one_iteration_dataset(
+        workspace.shuffle(seed, qty_actual_iterations);
+        let marginal_contribs = one_iteration_with_permutation(
             model,
             metric_factory,
-            train,
             valid,
             random_score,
-            seed,
-            qty_actual_iterations,
+            &workspace.permuted_keys,
+            &workspace.permutation_index,
         );
 
         let performance: f64 = marginal_contribs.par_iter().sum();
 
-        mem_tmc.push(&train.collect_keys(), &marginal_contribs);
+        mem_tmc.push(&workspace.training_keys, &marginal_contribs);
         let duration = iter_start.elapsed().as_secs_f64();
         let current_message: String = format!(
             "Time/iter: {:.1}s | Metric Score: {:.3} | MC error: {:.1} (goal: {:.1})",
@@ -216,11 +244,30 @@ pub fn one_iteration_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + 
     iteration: usize,
 ) -> Vec<f64> {
     let training_keys_permuted = mc_utils::permutation(train, seed, iteration);
-    let qty_training_keys = train.collect_keys().len();
-    let mut permutation_index = vec![0; qty_training_keys];
-    for (idx, &key) in training_keys_permuted.iter().enumerate() {
-        permutation_index[key as usize] = idx;
+    let mut permutation_index = vec![0; training_keys_permuted.len()];
+    for (position, &key) in training_keys_permuted.iter().enumerate() {
+        permutation_index[key as usize] = position;
     }
+    one_iteration_with_permutation(
+        model,
+        metric_factory,
+        valid,
+        random_score,
+        &training_keys_permuted,
+        &permutation_index,
+    )
+}
+
+#[allow(non_snake_case)]
+fn one_iteration_with_permutation<R: RetrievalBasedModel + Send + Sync, D: Dataset + Sync>(
+    model: &R,
+    metric_factory: &MetricFactory,
+    valid: &D,
+    random_score: f64,
+    training_keys_permuted: &[u32],
+    permutation_index: &[usize],
+) -> Vec<f64> {
+    let qty_training_keys = training_keys_permuted.len();
     let mut contributions = valid
         .collect_keys()
         .into_par_iter()
@@ -298,6 +345,31 @@ mod tests {
     use crate::sessrec::{types::SessionDataset, vmisknn::VMISKNN};
     use std::collections::HashSet;
     use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[test]
+    fn reused_permutations_restart_from_dataset_order() {
+        let dataset = SessionDataset {
+            sessions: (0..32).map(|id| (id, (vec![1, 2], 0))).collect(),
+        };
+        let mut workspace = IterationWorkspace::new(dataset.collect_keys());
+        // Nonconsecutive and repeated iterations catch accidentally shuffling
+        // the preceding permutation instead of the original dataset order.
+        for seed in [0, 42] {
+            for iteration in [1, 2, 120, 1] {
+                workspace.shuffle(seed, iteration);
+                assert_eq!(
+                    workspace.permuted_keys,
+                    mc_utils::permutation(&dataset, seed, iteration)
+                );
+                for key in 0..32 {
+                    assert_eq!(
+                        workspace.permuted_keys[workspace.permutation_index[key]],
+                        key as u32
+                    );
+                }
+            }
+        }
+    }
 
     // Deliberately use the trait's allocating retrieval, prediction and reset
     // fallbacks to exercise compatibility with models that have no workspace.

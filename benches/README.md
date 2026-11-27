@@ -287,6 +287,51 @@ ranking vector until the entry finishes, and reserves capacity from `m`; this
 can increase local storage for sparse queries. Whole-computation heap reductions
 here do not imply that each individual workspace uses less peak memory.
 
+### Reusable permutation storage and corpus scaling
+
+KMC now collects the training keys once per complete computation and retains the
+permutation and inverse-index buffers between iterations. Each shuffle starts
+from the original key order and uses the original seed; the inverse index is
+fully overwritten. This removes four corpus-sized allocations per iteration,
+replacing them with three initial allocations. On a 64-bit target the buffers
+occupy `16 * training` bytes; retaining the original keys adds `4 * training`
+bytes while an iteration runs. Copying and shuffling the keys and populating the
+inverse index still take O(training) time. There is no unsafe uninitialized
+storage, shared mutable state or change to contribution arithmetic.
+
+The end-to-end fixture now prepares its ordered keys during setup instead of
+sorting them on each `collect_keys` call. Both revisions in the following fresh
+comparison use that fixture; do not compare these timings directly with earlier
+tables. Two additional cases use 8,192 / 32,768 training sessions, 64 validation
+sessions, 120 iterations, vocabulary 4,096 and retrieval cap `m = 64` (`k = 20`).
+They expose corpus-scaled overhead while keeping retrieval bounded.
+
+Compared with `e8a62e6`, full-computation estimates with one/four workers were:
+
+| Training / validation / iterations | Before | Reused permutation storage |
+| --- | --- | --- |
+| 128 / 16 / 120 | 154 / 38.9 ms | 150 / 39.1 ms |
+| 512 / 64 / 120 | 1,424 / 399 ms | 1,416 / 391 ms |
+| 128 / 16 / 1,000 | 781 / 217 ms | 769 / 232 ms |
+| 8,192 / 64 / 120 | 1,015 / 314 ms | 1,007 / 305 ms |
+| 32,768 / 64 / 120 | 2,115 / 797 ms | 2,113 / 793 ms |
+
+Only the 8,192-session four-worker case showed a significant improvement (about
+3%, `p = 0.01`); the other cases were within noise, including an outlier in the
+1,000-iteration four-worker run. This change primarily reduces allocation traffic.
+Instrumented one-worker runs removed 477 allocation calls at 120 iterations and
+3,997 at 1,000. At 32,768 sessions, requested allocation bytes fell from
+2,893,877,427 to 2,815,758,515; peak extra live bytes rose from 31,172,542 to
+31,588,514. Peak measurements also include unrelated scratch overlap and hash
+table allocation variation. The buffer storage bound above is deterministic.
+
+An independent before/after harness checked all 83,712 final values from the five
+benchmark fixtures plus the convergence-stopped fixture, with one/four workers:
+all matched bit-for-bit. A regression test also checks nonconsecutive/repeated
+iterations and inverse indices against independently generated permutations.
+These measurements use the compiler, dependency workaround and short Criterion
+settings described above.
+
 ### Remaining opportunities and numerical constraints
 
 The parallel contribution reduction still uses the original Rayon reduction tree
@@ -303,13 +348,25 @@ one worker buffer could reduce this traffic, but changes floating-point addition
 grouping and may affect convergence near a threshold. It needs a separately
 justified numerical contract and representative measurements before adoption.
 
+A temporary sparse `HashMap<session, contribution>` prototype retained per-entry
+updates and the reduction's left/right grouping, materializing a dense result
+only at the end. Against `e8a62e6` with the current fixture, 128/16/120 measured
+157 / 41.9 ms (one/four workers), and 32,768/64/120 measured 2,153 / 679 ms.
+The large four-worker case improved about 15%, but the small four-worker case
+regressed about 8%; neither one-worker case improved significantly. It was not
+adopted. Hashing and larger per-element storage penalize dense workloads, while
+an adaptive dense/sparse representation would add conversion policy and multiple
+reduction cases. The evidence does not yet justify that added complexity or a
+changed floating-point grouping. These are exploratory timings of a rejected
+prototype, not correctness validation or shipped performance gains.
+
 Other candidates are materializing validation prefixes/targets on every iteration,
 recreating entry workspaces between iterations, allocating metric objects for each
 interaction, and the initial random-score evaluation's repeated retrievals.
 Caching all materialized entries would trade allocation traffic for dataset-sized
 retained memory; a borrowed sequence interface or bounded worker-local storage
-needs evaluation first. Dataset key collection and progress formatting also
-remain, with lower expected impact. The current benchmark covers two dataset
-sizes, two worker counts and longer histories; longer sessions, sparse retrieval,
-larger vocabularies and representative real datasets remain necessary before
+needs evaluation first. Validation key collection and progress formatting also
+remain, with lower expected impact. The current benchmark covers four corpus
+sizes, two worker counts, bounded retrieval and longer histories; longer sessions
+and representative real datasets remain necessary before
 choosing the next optimization or making broader scalability claims.

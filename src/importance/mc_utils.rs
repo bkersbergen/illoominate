@@ -12,10 +12,13 @@ use std::collections::HashMap;
 
 pub fn permutation<D: Dataset>(dataset: &D, seed: usize, iteration: usize) -> Vec<u32> {
     let mut ids: Vec<u32> = dataset.collect_keys();
-    let mut rng = StdRng::seed_from_u64((seed + iteration) as u64);
-
-    ids.shuffle(&mut rng);
+    shuffle_permutation(&mut ids, seed, iteration);
     ids
+}
+
+pub(crate) fn shuffle_permutation(ids: &mut [u32], seed: usize, iteration: usize) {
+    let mut rng = StdRng::seed_from_u64((seed + iteration) as u64);
+    ids.shuffle(&mut rng);
 }
 
 pub fn mean_tolerance_score_dataset<R: RetrievalBasedModel, D: Dataset>(

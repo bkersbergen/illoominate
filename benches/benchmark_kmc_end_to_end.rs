@@ -6,13 +6,11 @@ use std::collections::HashSet;
 
 // SessionDataset uses a randomized HashMap. Fix key order so each revision
 // evaluates identical seeded permutations and the same reduction inputs.
-struct OrderedDataset(SessionDataset);
+struct OrderedDataset(SessionDataset, Vec<u32>);
 
 impl Dataset for OrderedDataset {
     fn collect_keys(&self) -> Vec<u32> {
-        let mut keys = self.0.collect_keys();
-        keys.sort_unstable();
-        keys
+        self.1.clone()
     }
     fn num_interactions(&self) -> usize {
         self.0.num_interactions()
@@ -29,11 +27,11 @@ impl Dataset for OrderedDataset {
 }
 
 fn kmc_end_to_end(c: &mut Criterion) {
-    let dataset = |sessions: u32, offset: u64| SessionDataset {
+    let dataset = |sessions: u32, offset: u64, vocabulary: u64| SessionDataset {
         sessions: (0..sessions)
             .map(|id| {
                 let items = (0..8)
-                    .map(|pos| (id as u64 * 7 + pos * 3 + offset) % 128)
+                    .map(|pos| (id as u64 * 7 + pos * 3 + offset) % vocabulary)
                     .collect();
                 (id, (items, id as usize))
             })
@@ -47,10 +45,19 @@ fn kmc_end_to_end(c: &mut Criterion) {
     };
     let factory = MetricFactory::new(&config, ProductInfo::new(HashSet::new()));
     let mut group = c.benchmark_group("kmc_end_to_end");
-    for (training, validation, iterations) in [(128, 16, 120), (512, 64, 120), (128, 16, 1000)] {
-        let train = OrderedDataset(dataset(training, 0));
-        let valid = OrderedDataset(dataset(validation, 1));
-        let model = VMISKNN::fit_dataset(&train.0, training as usize, 20, 1.0);
+    for (training, validation, iterations, m, vocabulary) in [
+        (128, 16, 120, 128, 128),
+        (512, 64, 120, 512, 128),
+        (128, 16, 1000, 128, 128),
+        (8192, 64, 120, 64, 4096),
+        (32768, 64, 120, 64, 4096),
+    ] {
+        let train = OrderedDataset(dataset(training, 0, vocabulary), (0..training).collect());
+        let valid = OrderedDataset(
+            dataset(validation, 1, vocabulary),
+            (0..validation).collect(),
+        );
+        let model = VMISKNN::fit_dataset(&train.0, m, 20, 1.0);
         // A zero threshold forces the same number of complete iterations.
         let algorithm = KMcShapley::with_convergence(0.0, iterations, 10, 100, 42);
         for threads in [1, 4] {
