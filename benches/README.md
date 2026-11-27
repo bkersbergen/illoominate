@@ -211,3 +211,16 @@ Criterion reported improvements in all six cases. Some measurements had outliers
 these are synthetic local results, not production dataset or multi-machine claims.
 Structurally, prediction storage grows only when a larger candidate set is seen,
 instead of being allocated for every accepted neighbor.
+
+Retrieval storage is also retained within each validation entry: the deduplication
+set, recency heap, similarity map, ranking buffer and neighbor output are cleared
+between queries while retaining capacity. Storage remains local to parallel tasks;
+there is no shared cache or lock. Similarities and ranking insertion order are
+unchanged. Explicit retrieval expectations cover repeated items, positional decay,
+recency cutoffs, ties, empty queries and successive unrelated queries.
+
+An additional run against prediction reuse alone measured 152 ms / 42.5 ms
+(128/16, 120 iterations, one/four workers), 1.45 s / 399 ms (512/64, 120),
+and 848 ms / 261 ms (128/16, 1,000). Criterion detected improvements in the
+first five cases; the last case had outliers and no significant change.
+These are additional full-computation measurements, not isolated retrieval timings.

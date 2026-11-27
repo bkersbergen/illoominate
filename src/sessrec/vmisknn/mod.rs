@@ -1,7 +1,7 @@
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 
-use crate::importance::RetrievalBasedModel;
+use crate::importance::{RetrievalBasedModel, RetrievalWorkspace};
 use dary_heap::OctonaryHeap;
 use itertools::Itertools;
 
@@ -14,6 +14,43 @@ pub mod topk;
 #[cfg(test)]
 mod workspace_tests {
     use super::*;
+
+    #[test]
+    fn retrieval_workspace_preserves_decay_recency_ties_and_query_isolation() {
+        let train = SessionDataset {
+            sessions: [
+                (0, (vec![1, 2], 10)),
+                (1, (vec![1, 3], 20)),
+                (2, (vec![2, 3], 30)),
+                (3, (vec![1, 2, 3], 40)),
+            ]
+            .into_iter()
+            .collect(),
+        };
+        let model = VMISKNN::fit_dataset(&train, 2, 1, 1.0);
+        let mut workspace = model.retrieval_workspace();
+        // Explicit heap-order expectations: repeated query items retain their
+        // original positions in decay, and the two most recent sessions win.
+        for (items, expected) in [
+            (vec![1, 2, 1], vec![(2, 1.0), (3, 2.5)]),
+            (vec![2], vec![(3, 1.0), (2, 1.0)]),
+            (vec![], vec![]),
+            (vec![99], vec![]),
+            (vec![1], vec![(3, 1.0), (1, 1.0)]),
+            (vec![3, 1], vec![(2, 0.5), (3, 1.5)]),
+        ] {
+            let query = items.into_iter().map(|id| Scored::new(id, 1.0)).collect();
+            let expected: Vec<_> = expected
+                .into_iter()
+                .map(|(id, score)| Scored::new(id, score))
+                .collect();
+            assert_eq!(model.retrieve_all(&query), expected);
+            let actual = workspace.retrieve_all(&query);
+            assert_eq!(*actual, expected);
+            // Consumers may reorder output; the next query must not depend on it.
+            actual.reverse();
+        }
+    }
 
     #[test]
     fn reused_predictions_match_full_sort_with_ties_and_exclusions() {
@@ -184,6 +221,14 @@ impl RetrievalBasedModel for VMISKNN {
 
     fn retrieve_all(&self, query_session: &Vec<Scored>) -> Vec<Scored> {
         self.index.find_neighbors(query_session, self.m, self.m)
+    }
+
+    fn retrieval_workspace(&self) -> impl RetrievalWorkspace {
+        VMISRetrieval {
+            index: &self.index,
+            m: self.m,
+            storage: NeighborStorage::new(self.m, self.m),
+        }
     }
 
     // fn generate<T: AsRef<Scored>>(&self, session: &Vec<Scored>, neighbors: &[T]) -> Vec<Scored> {
@@ -358,6 +403,41 @@ pub fn profile_find_neighbors(
     ProfiledNeighbors { neighbors, stats }
 }
 
+struct NeighborStorage {
+    seen_items: HashSet<u64>,
+    heap_timestamps: OctonaryHeap<SessionTime>,
+    session_similarities: HashMap<u32, f64>,
+    similarity_entries: Vec<(u32, f64)>,
+    topk: TopK,
+    neighbors: Vec<Scored>,
+}
+
+impl NeighborStorage {
+    fn new(k: usize, m: usize) -> Self {
+        Self {
+            seen_items: HashSet::new(),
+            heap_timestamps: OctonaryHeap::with_capacity(m),
+            session_similarities: HashMap::with_capacity(m),
+            similarity_entries: Vec::with_capacity(m),
+            topk: TopK::new(k),
+            neighbors: Vec::with_capacity(k),
+        }
+    }
+}
+
+struct VMISRetrieval<'a> {
+    index: &'a VMISIndex,
+    m: usize,
+    storage: NeighborStorage,
+}
+
+impl RetrievalWorkspace for VMISRetrieval<'_> {
+    fn retrieve_all(&mut self, query: &Vec<Scored>) -> &mut Vec<Scored> {
+        find_neighbors_into(self.index, query, self.m, &mut self.storage, None);
+        &mut self.storage.neighbors
+    }
+}
+
 fn find_neighbors_internal(
     index: &VMISIndex,
     evolving_session: &Vec<Scored>,
@@ -365,19 +445,37 @@ fn find_neighbors_internal(
     m: usize,
     stats: Option<&mut FindNeighborsStats>,
 ) -> Vec<Scored> {
+    let mut storage = NeighborStorage::new(k, m);
+    find_neighbors_into(index, evolving_session, m, &mut storage, stats);
+    storage.neighbors
+}
+
+fn find_neighbors_into(
+    index: &VMISIndex,
+    evolving_session: &Vec<Scored>,
+    m: usize,
+    storage: &mut NeighborStorage,
+    stats: Option<&mut FindNeighborsStats>,
+) {
+    let NeighborStorage {
+        seen_items,
+        heap_timestamps,
+        session_similarities,
+        similarity_entries,
+        topk,
+        neighbors,
+    } = storage;
     let prepare_started = std::time::Instant::now();
     let len_evolving_session = evolving_session.len();
-    let qty_unique_session_items = evolving_session
-        .iter()
-        .map(|id_score| id_score.id)
-        .collect::<HashSet<_>>()
-        .len();
-    let mut seen_items = HashSet::with_capacity(qty_unique_session_items);
+    seen_items.clear();
+    seen_items.extend(evolving_session.iter().map(|item| item.id as u64));
+    let qty_unique_session_items = seen_items.len();
+    seen_items.clear();
     let prepare_ns = prepare_started.elapsed().as_nanos() as u64;
 
     let accumulate_started = std::time::Instant::now();
-    let mut heap_timestamps = OctonaryHeap::<SessionTime>::with_capacity(m);
-    let mut session_similarities = HashMap::with_capacity(m);
+    heap_timestamps.clear();
+    session_similarities.clear();
     let mut similar_session_visits = 0u64;
 
     for (pos, id_score) in evolving_session.iter().rev().enumerate() {
@@ -417,16 +515,18 @@ fn find_neighbors_internal(
     let accumulate_ns = accumulate_started.elapsed().as_nanos() as u64;
 
     let rank_started = std::time::Instant::now();
-    let mut topk = TopK::new(k);
-    let mut similarity_entries: Vec<_> = session_similarities.into_iter().collect();
+    topk.clear();
+    similarity_entries.clear();
+    similarity_entries.extend(session_similarities.iter().map(|(&id, &score)| (id, score)));
     similarity_entries.sort_unstable_by_key(|(session_id, _)| *session_id);
-    for (session_id, score) in similarity_entries {
+    for &(session_id, score) in similarity_entries.iter() {
         topk.add(
             Scored::new(session_id, score),
             &index.session_to_max_time_stamp,
         );
     }
-    let neighbors = topk.iter().cloned().collect_vec();
+    neighbors.clear();
+    neighbors.extend(topk.iter().copied());
     let rank_ns = rank_started.elapsed().as_nanos() as u64;
 
     if let Some(stats) = stats {
@@ -436,8 +536,6 @@ fn find_neighbors_internal(
         stats.unique_query_items = qty_unique_session_items as u64;
         stats.similar_session_visits = similar_session_visits;
     }
-
-    neighbors
 }
 
 fn create_session_to_items(sessions: &SessionDataset) -> Vec<Vec<u64>> {

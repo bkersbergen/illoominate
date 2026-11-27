@@ -16,6 +16,23 @@ pub mod k_mc_shapley;
 mod mc_history;
 pub mod mc_utils;
 
+/// Query-local retrieval storage. Each parallel task owns its workspace.
+pub trait RetrievalWorkspace {
+    fn retrieve_all(&mut self, query: &Vec<Scored>) -> &mut Vec<Scored>;
+}
+
+struct AllocatingRetrieval<'a, R: ?Sized> {
+    model: &'a R,
+    neighbors: Vec<Scored>,
+}
+
+impl<R: RetrievalBasedModel + ?Sized> RetrievalWorkspace for AllocatingRetrieval<'_, R> {
+    fn retrieve_all(&mut self, query: &Vec<Scored>) -> &mut Vec<Scored> {
+        self.neighbors = self.model.retrieve_all(query);
+        &mut self.neighbors
+    }
+}
+
 pub trait RetrievalBasedModel {
     fn k(&self) -> usize;
 
@@ -24,6 +41,15 @@ pub trait RetrievalBasedModel {
 
     // retrieve all neighbors session or user_ids
     fn retrieve_all(&self, query_session: &Vec<Scored>) -> Vec<Scored>;
+
+    /// Create independent storage for repeated retrievals. The default keeps
+    /// existing model implementations source-compatible.
+    fn retrieval_workspace(&self) -> impl RetrievalWorkspace {
+        AllocatingRetrieval {
+            model: self,
+            neighbors: Vec::new(),
+        }
+    }
 
     fn create_preaggregate(&self) -> HashMap<u64, f64>;
 

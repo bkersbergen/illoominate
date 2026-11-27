@@ -9,7 +9,7 @@ use std::time::Instant;
 use crate::importance::candidate_neighbors::CandidateNeighbors;
 use crate::importance::mc_history::McHistory;
 use crate::importance::mc_utils::random_score_dataset;
-use crate::importance::{mc_utils, Dataset, Importance, RetrievalBasedModel};
+use crate::importance::{mc_utils, Dataset, Importance, RetrievalBasedModel, RetrievalWorkspace};
 
 use crate::metrics::MetricFactory;
 use crate::sessrec::vmisknn::Scored;
@@ -230,10 +230,11 @@ pub fn one_iteration_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + 
             let mut local_contributions: Vec<f64> = vec![0.0; qty_training_keys];
             let entry = valid.__get_entry__(key);
             let mut recommended_items = Vec::new();
+            let mut retrieval = model.retrieval_workspace();
             for sequence in entry.sequences {
                 let input = &sequence.input;
                 let target = sequence.target;
-                let mut N_q: Vec<Scored> = model.retrieve_all(input);
+                let N_q = retrieval.retrieve_all(input);
                 N_q.sort_by_key(|session_score| permutation_index[session_score.id as usize]);
 
                 let mut candidate_neighbors = CandidateNeighbors::new(model.k());
@@ -244,7 +245,7 @@ pub fn one_iteration_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + 
 
                 let mut agg = model.create_preaggregate();
 
-                for neighbor in N_q {
+                for neighbor in N_q.iter().copied() {
                     let (topk_updated, dropped_out) = candidate_neighbors.offer(neighbor);
                     if topk_updated {
                         &model.add_to_preaggregate(&mut agg, &input, &neighbor);
