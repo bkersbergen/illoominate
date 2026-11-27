@@ -237,3 +237,79 @@ Compared with retrieval reuse alone, the next full-computation run measured
 and 763 ms / 214 ms (128/16, 1,000), with one/four workers respectively.
 Criterion detected improvements in five cases; 512/64 with four workers showed
 no significant change. No contribution arithmetic or parallel grouping changed.
+
+### Cumulative validation against main
+
+The complete computation benchmark was also run against `main` at `2def10f`,
+using the same benchmark source, sorted fixture keys, temporary dependency lock,
+compiler and settings above. The optimized revision includes all seven structural
+changes through `9af6ba4`, including bounded convergence/history storage. These
+measurements include initialization of each computation, not model fitting.
+
+| Training / validation | Iterations | Workers | Main | Optimized | Estimate reduction |
+| --- | --- | --- | --- | --- | --- |
+| 128 / 16 | 120 | 1 | 196 ms | 155 ms | 21% |
+| 128 / 16 | 120 | 4 | 55.1 ms | 39.1 ms | 29% |
+| 512 / 64 | 120 | 1 | 1.94 s | 1.41 s | 27% |
+| 512 / 64 | 120 | 4 | 591 ms | 396 ms | 33% |
+| 128 / 16 | 1,000 | 1 | 1.30 s | 767 ms | 41% |
+| 128 / 16 | 1,000 | 4 | 417 ms | 213 ms | 49% |
+
+Criterion reported improvement in every case (`p < 0.05`); some runs had outliers.
+This establishes cumulative gains for these complete synthetic computations,
+without establishing production-dataset performance or universal speedup factors.
+
+A separate instrumented run compared all final session values with the original
+implementation, using these three fixtures plus a convergence-stopped 128/16 run
+(threshold `f64::MAX`, stopping at iteration 100). All 1,792 values matched
+bit-for-bit across one and four workers. This is observed equivalence for the
+fixtures, not a guarantee that arbitrary Rayon schedules or unordered production
+dataset keys produce bitwise identical results between separate executions.
+
+The same temporary harness wrapped the system allocator to count allocations
+and reallocations during `compute_importance`, after fixture/model/pool setup.
+The table shows one-worker observations. Requested bytes count each allocation
+or reallocation's full requested size; peak is live requested heap bytes above
+the pre-computation level, excluding allocator metadata and fragmentation. These
+are heap instrumentation results, not process RSS or Criterion timings.
+
+| Training / validation / iterations | Allocation calls, main → optimized | Requested bytes, main → optimized | Peak extra live bytes, main → optimized |
+| --- | --- | --- | --- |
+| 128 / 16 / 120 | 811,335 → 187,538 | 804,485,033 → 240,687,829 | 522,632 → 170,110 |
+| 512 / 64 / 120 | 7,233,863 → 746,689 | 6,147,628,437 → 2,277,041,813 | 2,072,456 → 569,662 |
+| 128 / 16 / 1,000 | 6,203,898 → 714,746 | 6,040,887,289 → 953,598,181 | 4,185,736 → 170,110 |
+
+Four-worker peak extra live bytes were 534,032 → 331,449,
+2,074,640 → 899,005 and 4,193,336 → 325,150 respectively; task scheduling affects
+overlap and therefore peak storage. Early-stopped runs also reduced allocations
+and peak usage. Reusable retrieval storage retains both its similarity map and
+ranking vector until the entry finishes, and reserves capacity from `m`; this
+can increase local storage for sparse queries. Whole-computation heap reductions
+here do not imply that each individual workspace uses less peak memory.
+
+### Remaining opportunities and numerical constraints
+
+The parallel contribution reduction still uses the original Rayon reduction tree
+and elementwise additions. A release-mode allocator probe of its existing
+`left.into_iter().zip(right).map(...).collect()` expression with this compiler
+confirmed reuse of the left vector and zero additional allocations for lengths
+0, 1, 128, 512 and 1,000,000. Rewriting that expression alone would not remove an
+allocation in this environment.
+
+Each validation entry still creates and zeroes a dense training-sized contribution
+vector. This requires O(training × validation) initialization per iteration and
+training-sized buffers for concurrent tasks. Accumulating several entries into
+one worker buffer could reduce this traffic, but changes floating-point addition
+grouping and may affect convergence near a threshold. It needs a separately
+justified numerical contract and representative measurements before adoption.
+
+Other candidates are materializing validation prefixes/targets on every iteration,
+recreating entry workspaces between iterations, allocating metric objects for each
+interaction, and the initial random-score evaluation's repeated retrievals.
+Caching all materialized entries would trade allocation traffic for dataset-sized
+retained memory; a borrowed sequence interface or bounded worker-local storage
+needs evaluation first. Dataset key collection and progress formatting also
+remain, with lower expected impact. The current benchmark covers two dataset
+sizes, two worker counts and longer histories; longer sessions, sparse retrieval,
+larger vocabularies and representative real datasets remain necessary before
+choosing the next optimization or making broader scalability claims.

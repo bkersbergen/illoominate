@@ -12,8 +12,6 @@ use crate::importance::mc_utils::random_score_dataset;
 use crate::importance::{mc_utils, Dataset, Importance, RetrievalBasedModel, RetrievalWorkspace};
 
 use crate::metrics::MetricFactory;
-use crate::sessrec::vmisknn::Scored;
-
 enum ProgressReporter {
     Bar(ProgressBar),
     Log {
@@ -296,6 +294,7 @@ pub fn one_iteration_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + 
 mod tests {
     use super::*;
     use crate::metrics::{product_info::ProductInfo, MetricConfig, MetricType};
+    use crate::sessrec::vmisknn::Scored;
     use crate::sessrec::{types::SessionDataset, vmisknn::VMISKNN};
     use std::collections::HashSet;
     use std::sync::atomic::{AtomicUsize, Ordering};
