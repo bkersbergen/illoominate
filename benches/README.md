@@ -89,3 +89,31 @@ The other local improvements were approximately 2–3%; the allocation reduction
 is structural and does not imply the same speedup on other datasets. Full
 library tests were run serially because existing configuration tests modify and
 assert the process-wide logging level, which can race in parallel test runs.
+
+## Session dataset materialization
+
+```text
+cargo bench --bench benchmark_session_dataset -- --save-baseline before
+cargo bench --bench benchmark_session_dataset -- --baseline before
+```
+
+This benchmark materializes entries (all query prefixes and target suffixes) and
+item lists for one session of 8, 64 or 256 items. Construction of the source
+dataset is excluded. The same-source, same-dependencies comparison rules above
+apply. Returning newly collected vectors directly removes two temporary vector
+allocations per interaction and one per item-list call, plus the corresponding
+copies. Public return values remain independently owned; the required prefix
+and suffix materialization still has quadratic storage in session length.
+
+Local exploratory estimates on the environment above:
+
+| Items | Entry before → after | Item list before → after |
+| --- | --- | --- |
+| 8 | 1.53 → 0.696 µs | 85.9 → 46.9 ns |
+| 64 | 18.0 → 13.6 µs | 96.1 → 55.8 ns |
+| 256 | 154 → 95.8 µs | 127 → 79.2 ns |
+
+These isolated materialization gains are not overall evaluation speedups.
+Regression tests cover repeated items, prefixes, suffixes, timestamps, missing
+and short sessions, existing integer-conversion behavior, and independent owned
+outputs.

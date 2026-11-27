@@ -59,6 +59,10 @@ harness = false
 name = "benchmark_loo_workspace"
 harness = false
 
+[[bench]]
+name = "benchmark_session_dataset"
+harness = false
+
 #[[test]]
 #name = "unit-tests"
 #path = "tests/unit_tests/sessrec"

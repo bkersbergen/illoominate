@@ -32,18 +32,15 @@ impl Dataset for SessionDataset {
         if let Some((session_items, session_max_timestamp)) = self.sessions.get(&key) {
             max_timestamp = *session_max_timestamp;
             for pos in 1..session_items.len() {
-                let input = &session_items[..pos]
+                let input = session_items[..pos]
                     .iter()
                     .map(|&id| Scored::new(id as u32, 1.0))
                     .collect_vec();
-                let target = &session_items[pos..]
+                let target = session_items[pos..]
                     .iter()
                     .map(|&id| Scored::new(id as u32, 1.0))
                     .collect_vec();
-                sequences.push(Sequence {
-                    input: input.clone(),
-                    target: target.clone(),
-                })
+                sequences.push(Sequence { input, target })
             }
         }
         DatasetEntry {
@@ -55,8 +52,7 @@ impl Dataset for SessionDataset {
 
     fn __get_items__(&self, key: u32) -> Vec<u32> {
         if let Some((session_items, _session_max_timestamp)) = self.sessions.get(&key) {
-            let input = &session_items.iter().map(|&id| id as u32).collect_vec();
-            input.clone()
+            session_items.iter().map(|&id| id as u32).collect_vec()
         } else {
             Vec::new()
         }
@@ -64,6 +60,63 @@ impl Dataset for SessionDataset {
 
     fn len(&self) -> usize {
         self.sessions.keys().len()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dataset_entries_preserve_prefixes_targets_and_timestamps() {
+        let dataset = SessionDataset {
+            sessions: HashMap::from([
+                (7, (vec![4, 4, u32::MAX as u64 + 2, 9], 123)),
+                (8, (vec![5], 456)),
+                (9, (vec![], 789)),
+            ]),
+        };
+        let scored = |ids: &[u32]| ids.iter().map(|&id| Scored::new(id, 1.0)).collect();
+        let expected = DatasetEntry {
+            key: 7,
+            max_timestamp: 123,
+            sequences: vec![
+                Sequence {
+                    input: scored(&[4]),
+                    target: scored(&[4, 1, 9]),
+                },
+                Sequence {
+                    input: scored(&[4, 4]),
+                    target: scored(&[1, 9]),
+                },
+                Sequence {
+                    input: scored(&[4, 4, 1]),
+                    target: scored(&[9]),
+                },
+            ],
+        };
+        assert_eq!(dataset.__get_entry__(7), expected);
+        assert_eq!(dataset.__get_items__(7), vec![4, 4, 1, 9]);
+        for (key, timestamp) in [(8, 456), (9, 789), (10, 0)] {
+            assert_eq!(
+                dataset.__get_entry__(key),
+                DatasetEntry {
+                    key,
+                    sequences: vec![],
+                    max_timestamp: timestamp,
+                }
+            );
+        }
+        assert_eq!(dataset.__get_items__(8), vec![5]);
+        assert!(dataset.__get_items__(9).is_empty());
+        assert!(dataset.__get_items__(10).is_empty());
+        // Returned vectors remain owned and independent of the source dataset.
+        let mut entry = dataset.__get_entry__(7);
+        entry.sequences[0].target.clear();
+        let mut items = dataset.__get_items__(7);
+        items.clear();
+        assert_eq!(dataset.__get_entry__(7), expected);
+        assert_eq!(dataset.__get_items__(7), vec![4, 4, 1, 9]);
     }
 }
 
