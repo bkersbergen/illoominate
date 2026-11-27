@@ -1,0 +1,11 @@
+{
+    "power_plan":  "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+    "ram_bytes":  68630814720,
+    "version":  "10.0.26300",
+    "rayon_workers":  4,
+    "cpu":  "Intel(R) Core(TM) i9-10900KF CPU @ 3.70GHz",
+    "os":  "Microsoft Windows 11 Home",
+    "logical_processors":  20,
+    "cores":  10,
+    "captured_at":  "2026-11-27T23:12:17.8737418+01:00"
+}

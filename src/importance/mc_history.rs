@@ -4,43 +4,15 @@ use std::collections::HashMap;
 
 const WINDOW: usize = 100;
 
-struct SessionHistory {
-    cumulative_sum: f64,
-    final_sum: f64,
-    iterations: usize,
-    means: Vec<f64>,
-}
-
-impl SessionHistory {
-    fn new() -> Self {
-        Self {
-            cumulative_sum: 0.0,
-            // Match Iterator::sum's identity, including an all-negative-zero history.
-            final_sum: -0.0,
-            iterations: 0,
-            means: Vec::with_capacity(WINDOW),
-        }
-    }
-
-    fn push(&mut self, contribution: f64) {
-        // Keep both original sequential sums: convergence starts at +0.0,
-        // while final importance uses Iterator::sum, which starts at -0.0.
-        self.cumulative_sum += contribution;
-        self.final_sum += contribution;
-        self.iterations += 1;
-        let mean = self.cumulative_sum / self.iterations as f64;
-        if self.means.len() < WINDOW {
-            self.means.push(mean);
-        } else {
-            self.means[(self.iterations - 1) % WINDOW] = mean;
-        }
-    }
-}
-
-/// Retain only the running means used by convergence, plus sequential totals.
-/// Contributions must contain one value for every training key on each push.
+/// Iteration-major running means: each update/check scans contiguous storage.
+/// The training keys are fixed, unique dense contribution indices on every push.
 pub(crate) struct McHistory {
-    sessions: HashMap<SessionId, SessionHistory>,
+    // Keep the original hash traversal order for convergence summation.
+    sessions: HashMap<SessionId, ()>,
+    order: Vec<SessionId>,
+    cumulative: Vec<f64>,
+    final_sums: Vec<f64>,
+    means: Vec<Vec<f64>>,
     iterations: usize,
 }
 
@@ -48,25 +20,42 @@ impl McHistory {
     pub(crate) fn new(sessions: usize) -> Self {
         Self {
             sessions: HashMap::with_capacity(sessions),
+            order: Vec::new(),
+            cumulative: Vec::new(),
+            final_sums: Vec::new(),
+            means: Vec::with_capacity(WINDOW),
             iterations: 0,
         }
     }
 
     pub(crate) fn push(&mut self, keys: &[SessionId], contributions: &[f64]) {
-        for &key in keys {
-            self.sessions
-                .entry(key)
-                .or_insert_with(SessionHistory::new)
-                .push(contributions[key as usize]);
+        if self.iterations == 0 {
+            for &key in keys {
+                self.sessions.insert(key, ());
+            }
+            self.order = self.sessions.keys().copied().collect();
+            self.cumulative = vec![0.0; self.order.len()];
+            // Iterator::sum starts at -0.0; convergence starts at +0.0.
+            self.final_sums = vec![-0.0; self.order.len()];
+        }
+        let slot = self.iterations % WINDOW;
+        if self.means.len() < WINDOW {
+            self.means.push(vec![0.0; self.order.len()]);
         }
         self.iterations += 1;
+        let row = &mut self.means[slot];
+        for (index, &key) in self.order.iter().enumerate() {
+            let value = contributions[key as usize];
+            self.cumulative[index] += value;
+            self.final_sums[index] += value;
+            row[index] = self.cumulative[index] / self.iterations as f64;
+        }
     }
 
     pub(crate) fn error(&self, minimum: usize) -> f64 {
         if minimum < WINDOW {
             log::warn!("Warning: `qty_minimal_mc_iterations` should be 100 for real experiments.");
         }
-        // An empty training set has no samples, even after empty pushes.
         let iterations = if self.sessions.is_empty() {
             0
         } else {
@@ -78,26 +67,26 @@ impl McHistory {
         assert!(iterations > 0, "convergence requires a nonempty history");
         let window = iterations.min(WINDOW);
         let start = iterations - window;
-        // Preserve the original HashMap session traversal and summation order.
-        let histories: Vec<_> = self.sessions.values().collect();
+        let last = &self.means[(iterations - 1) % WINDOW];
         (0..window)
             .into_par_iter()
             .filter_map(|iteration| {
-                mean_normalized_error(histories.iter().map(|history| {
-                    (
-                        history.means[(start + iteration) % WINDOW],
-                        history.means[(iterations - 1) % WINDOW],
-                    )
-                }))
+                mean_normalized_error(
+                    self.means[(start + iteration) % WINDOW]
+                        .iter()
+                        .copied()
+                        .zip(last.iter().copied()),
+                )
             })
             .max_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal))
             .unwrap_or(0.0)
     }
 
     pub(crate) fn into_means(self) -> HashMap<SessionId, f64> {
-        self.sessions
+        self.order
             .into_iter()
-            .map(|(key, history)| (key, history.final_sum / history.iterations as f64))
+            .zip(self.final_sums)
+            .map(|(key, sum)| (key, sum / self.iterations as f64))
             .collect()
     }
 }
@@ -140,7 +129,7 @@ mod tests {
                         keys.len(),
                         retained.hasher().clone(),
                     ),
-                    iterations: 0,
+                    ..McHistory::new(keys.len())
                 };
                 for iteration in 0..1003 {
                     let values: Vec<_> = keys
@@ -181,10 +170,8 @@ mod tests {
                             );
                         }
                     }
-                    for history in streaming.sessions.values() {
-                        assert!(history.means.len() <= WINDOW);
-                        assert_eq!(history.means.capacity(), WINDOW);
-                    }
+                    assert!(streaming.means.len() <= WINDOW);
+                    assert!(streaming.means.iter().all(|row| row.len() == keys.len()));
                 }
                 let means = streaming.into_means();
                 for (key, samples) in retained {
