@@ -1,0 +1,9 @@
+{
+  "complete": false,
+  "timing_repeats": 3,
+  "selection": "all complete workloads",
+  "included_cases": [
+    "train-262k",
+    "train-1m"
+  ]
+}

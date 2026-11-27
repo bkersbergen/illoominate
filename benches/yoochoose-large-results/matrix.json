@@ -1,0 +1,10 @@
+[
+  {"name":"train-262k","training":262144,"validation":2048,"iterations":120,"workers":4,"m":500,"k":50,"threshold":0.0,"seed":42},
+  {"name":"train-1m","training":1048576,"validation":2048,"iterations":120,"workers":4,"m":500,"k":50,"threshold":0.0,"seed":42},
+  {"name":"valid-8k","training":1048576,"validation":8192,"iterations":120,"workers":4,"m":500,"k":50,"threshold":0.0,"seed":42},
+  {"name":"valid-32k","training":1048576,"validation":32768,"iterations":120,"workers":4,"m":500,"k":50,"threshold":0.0,"seed":42},
+  {"name":"iterations-500","training":1048576,"validation":2048,"iterations":500,"workers":4,"m":500,"k":50,"threshold":0.0,"seed":42},
+  {"name":"iterations-2000","training":262144,"validation":2048,"iterations":2000,"workers":4,"m":500,"k":50,"threshold":0.0,"seed":42},
+  {"name":"train-full","training":7862697,"validation":2048,"iterations":120,"workers":4,"m":500,"k":50,"threshold":0.0,"seed":42},
+  {"name":"convergence","training":262144,"validation":8192,"iterations":5000,"workers":4,"m":500,"k":50,"threshold":0.05,"seed":42}
+]

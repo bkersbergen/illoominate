@@ -1,0 +1,9 @@
+case,mode,repeat,unequal,max_absolute_error,max_ulp,absolute_tolerance,passed,actual_iterations,both_converged
+train-262k,time,0,174,2.168404344971009e-19,69,1e-12,True,120,False
+train-262k,time,1,194,2.168404344971009e-19,136,1e-12,True,120,False
+train-262k,time,2,198,5.421010862427522e-20,136,1e-12,True,120,False
+train-262k,alloc,0,141,2.168404344971009e-19,35,1e-12,True,120,False
+train-1m,time,0,128,5.421010862427522e-20,34,1e-12,True,120,False
+train-1m,time,1,142,5.421010862427522e-20,137,1e-12,True,120,False
+train-1m,time,2,168,5.421010862427522e-20,137,1e-12,True,120,False
+train-1m,alloc,0,199,5.421010862427522e-20,68,1e-12,True,120,False

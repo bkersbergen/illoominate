@@ -1,0 +1,13 @@
+case,revision,reference,candidate,unequal,max_absolute_error,max_ulp
+train-262k,main,time-0,time-1,178,2.168404344971009e-19,136
+train-262k,main,time-0,time-2,174,2.168404344971009e-19,35
+train-262k,feature,time-0,time-1,177,2.168404344971009e-19,77
+train-262k,feature,time-0,time-2,192,5.421010862427522e-20,136
+train-262k,main,alloc-0,time-0,199,5.421010862427522e-20,68
+train-262k,feature,alloc-0,time-0,168,5.421010862427522e-20,68
+train-1m,main,time-0,time-1,119,5.421010862427522e-20,35
+train-1m,main,time-0,time-2,155,5.421010862427522e-20,137
+train-1m,feature,time-0,time-1,169,5.421010862427522e-20,137
+train-1m,feature,time-0,time-2,175,5.421010862427522e-20,34
+train-1m,main,alloc-0,time-0,165,5.421010862427522e-20,137
+train-1m,feature,alloc-0,time-0,171,5.421010862427522e-20,137

@@ -4,6 +4,11 @@ Run Criterion benchmarks in release mode on an otherwise idle machine. Keep the
 compiler, dependency resolution, inputs and Rayon worker counts identical between
 revisions. The microbenchmarks use synthetic fixtures; the
 [Yoochoose validation](#yoochoose-real-workload-validation) below uses real sessions.
+The later [large-workload campaign](yoochoose-large-results/README.md) uses
+full-archive preparation and reports completed 262k/1m-training comparisons,
+including process peak memory. It was stopped for runtime budget after two
+workloads; the remaining declared cases and convergence evidence are incomplete.
+The short workloads below are complementary evidence, not full-scale validation.
 
 ## Convergence
 

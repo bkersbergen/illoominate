@@ -1,0 +1,131 @@
+{
+  "matrix": [
+    {
+      "name": "train-262k",
+      "training": 262144,
+      "validation": 2048,
+      "iterations": 120,
+      "workers": 4,
+      "m": 500,
+      "k": 50,
+      "threshold": 0.0,
+      "seed": 42
+    },
+    {
+      "name": "train-1m",
+      "training": 1048576,
+      "validation": 2048,
+      "iterations": 120,
+      "workers": 4,
+      "m": 500,
+      "k": 50,
+      "threshold": 0.0,
+      "seed": 42
+    },
+    {
+      "name": "valid-8k",
+      "training": 1048576,
+      "validation": 8192,
+      "iterations": 120,
+      "workers": 4,
+      "m": 500,
+      "k": 50,
+      "threshold": 0.0,
+      "seed": 42
+    },
+    {
+      "name": "valid-32k",
+      "training": 1048576,
+      "validation": 32768,
+      "iterations": 120,
+      "workers": 4,
+      "m": 500,
+      "k": 50,
+      "threshold": 0.0,
+      "seed": 42
+    },
+    {
+      "name": "iterations-500",
+      "training": 1048576,
+      "validation": 2048,
+      "iterations": 500,
+      "workers": 4,
+      "m": 500,
+      "k": 50,
+      "threshold": 0.0,
+      "seed": 42
+    },
+    {
+      "name": "iterations-2000",
+      "training": 262144,
+      "validation": 2048,
+      "iterations": 2000,
+      "workers": 4,
+      "m": 500,
+      "k": 50,
+      "threshold": 0.0,
+      "seed": 42
+    },
+    {
+      "name": "train-full",
+      "training": 7862697,
+      "validation": 2048,
+      "iterations": 120,
+      "workers": 4,
+      "m": 500,
+      "k": 50,
+      "threshold": 0.0,
+      "seed": 42
+    },
+    {
+      "name": "convergence",
+      "training": 262144,
+      "validation": 8192,
+      "iterations": 5000,
+      "workers": 4,
+      "m": 500,
+      "k": 50,
+      "threshold": 0.05,
+      "seed": 42
+    }
+  ],
+  "build": {
+    "lock_sha256": "6fa78b2c8c7dc1af429cd649e0d422b48de39ed474682d868b80593358c5e615",
+    "revisions": {
+      "main": "2def10fd60f8e877d9ba406cb6c07386d1a53e26",
+      "feature": "3d590cdf7434725f3d381504a8d3f43d6f4c3360"
+    },
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-pc-windows-msvc\nrelease: 1.100.0\nLLVM version: 23.1.5\n",
+    "binaries": {
+      "feature-alloc-78676125bd3e4acc.exe": "3a7a616049448cd4601ff1bdd71bfb05868aae5c11e20d31aa4b06774270ae2d",
+      "feature-time-2ef62337ce579663.exe": "4b848ac7c67600b1235bcb71d46bc44646ab5bf61f0926bd9ff49bca1b8e333f",
+      "main-alloc-a70a6989b6caae51.exe": "b07289436e627f55d4f8d6b9cc4b776bb4a95b0ea90851b9aa78daf1efb16e90",
+      "main-time-ce2e0df3f6bd9b2a.exe": "01dae42e8551c27d797a0c0d6d438269dbd72dd89844f00c5089bc6db48a7ba1"
+    },
+    "harness_sha256": "1a8bbc8ab26997b14c86c71f2597687bc5aefe068ad186eb3f6cc36412308416",
+    "manifest_sha256": "4599078d7daaca28b885eba9522bff6acf12d31256d05b05ed2bc2c470bfd410",
+    "build_environment": {}
+  },
+  "data": {
+    "source_sha256": "0b7fe252a8fb9327d7063a43f0e993bcdaf130a81c52a188ccd19e99f9c9d839",
+    "raw_clicks": 33003944,
+    "eligible_sessions": 7990018,
+    "excluded_singletons": 1259711,
+    "cutoff_utc": "2014-09-25T00:00:00.000Z",
+    "minimum_session_length": 2,
+    "sampling": "none; all events, repeated items and unseen validation items retained",
+    "recency": "unique rank of (last timestamp, original session ID)",
+    "files": {
+      "train": {
+        "sessions": 7862697,
+        "clicks": 31205141,
+        "sha256": "091121f9b4f1491c899fca6587fc6a39b885450f23048b346e0fa83fa5a8e102"
+      },
+      "valid": {
+        "sessions": 127321,
+        "clicks": 539092,
+        "sha256": "b183972228d4963a887368f6aca7bc8c8bf70be66fc771bf67907b09fde24fe7"
+      }
+    }
+  }
+}

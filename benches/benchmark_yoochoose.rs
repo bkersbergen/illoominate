@@ -78,9 +78,15 @@ static ALLOCATOR: Counting = Counting;
 // are fixed outside timing so randomized maps cannot change seeded workloads.
 fn load(path: &str, limit: usize, newest: bool) -> OrderedDataset {
     use std::io::{BufRead, BufReader};
-    let rows: Vec<_> = BufReader::new(std::fs::File::open(path).unwrap())
+    let count = BufReader::new(std::fs::File::open(path).unwrap()).lines().count();
+    assert!(limit > 0 && limit <= count);
+    let start = if newest { count - limit } else { 0 };
+    let sessions = BufReader::new(std::fs::File::open(path).unwrap())
         .lines()
-        .map(|line| {
+        .skip(start)
+        .take(limit)
+        .enumerate()
+        .map(|(id, line)| {
             let line = line.unwrap();
             let mut fields = line.split('\t');
             let rank = fields.next().unwrap().parse::<usize>().unwrap();
@@ -88,28 +94,21 @@ fn load(path: &str, limit: usize, newest: bool) -> OrderedDataset {
                 .map(|s| s.parse::<u64>().unwrap())
                 .collect::<Vec<_>>();
             assert!(items.len() >= 2);
-            (items, rank)
+            (id as u32, (items, rank))
         })
-        .collect();
-    assert!(limit > 0 && limit <= rows.len());
-    let start = if newest { rows.len() - limit } else { 0 };
-    let sessions = rows
-        .into_iter()
-        .skip(start)
-        .take(limit)
-        .enumerate()
-        .map(|(id, row)| (id as u32, row))
         .collect();
     OrderedDataset(SessionDataset { sessions }, (0..limit as u32).collect())
 }
 fn main() {
     use std::time::Instant;
     let args: Vec<_> = std::env::args().collect();
-    assert_eq!(
-        args.len(),
-        9,
-        "train.tsv valid.tsv train_count valid_count iterations workers time|alloc output.bits"
-    );
+    assert!(args.len() == 9 || args.len() == 13,
+        "train.tsv valid.tsv train_count valid_count iterations workers time|alloc output.bits [m k threshold seed]");
+    env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
+    let m = args.get(9).map_or(100, |v| v.parse::<usize>().unwrap());
+    let k = args.get(10).map_or(20, |v| v.parse::<usize>().unwrap());
+    let threshold = args.get(11).map_or(0., |v| v.parse::<f64>().unwrap());
+    let seed = args.get(12).map_or(42, |v| v.parse::<usize>().unwrap());
     let training = args[3].parse::<usize>().unwrap();
     let validation = args[4].parse::<usize>().unwrap();
     let iterations = args[5].parse::<usize>().unwrap();
@@ -129,7 +128,7 @@ fn main() {
     let valid = load(&args[2], validation, false);
     let load_s = started.elapsed().as_secs_f64();
     let fit = Instant::now();
-    let model = VMISKNN::fit_dataset(&train.0, 100, 20, 1.0);
+    let model = VMISKNN::fit_dataset(&train.0, m, k, 1.0);
     let fit_s = fit.elapsed().as_secs_f64();
     let config = MetricConfig {
         importance_metric: MetricType::MRR,
@@ -138,7 +137,7 @@ fn main() {
         alpha: 0.8,
     };
     let factory = MetricFactory::new(&config, ProductInfo::new(HashSet::new()));
-    let algorithm = KMcShapley::with_convergence(0., iterations, 10, 100, 42);
+    let algorithm = KMcShapley::with_convergence(threshold, iterations, 10, 100, seed);
     CALLS.store(0, Relaxed);
     BYTES.store(0, Relaxed);
     let initial = LIVE.load(Relaxed);

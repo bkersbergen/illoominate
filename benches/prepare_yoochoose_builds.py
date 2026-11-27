@@ -22,7 +22,13 @@ def prepare(root, lockfile, main, feature):
         return subprocess.check_output(["git", "-C", str(repository), *args])
 
     manifest = (repository / "Cargo.toml").read_text().split("[[bench]]")[0]
-    metadata = {"lock_sha256": hashlib.sha256(lockfile.read_bytes()).hexdigest(), "revisions": {}}
+    metadata = {"lock_sha256": hashlib.sha256(lockfile.read_bytes()).hexdigest(),
+                "harness_sha256": hashlib.sha256((repository / "benches/benchmark_yoochoose.rs").read_bytes()).hexdigest(),
+                "manifest_sha256": hashlib.sha256(manifest.encode()).hexdigest(),
+                "build_environment": {key: value for key, value in os.environ.items()
+                                      if key in ("RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "RUSTUP_TOOLCHAIN")
+                                      or key.startswith("CARGO_PROFILE_RELEASE_")},
+                "revisions": {}}
     for label, revision in (("main", main), ("feature", feature)):
         destination = root / label
         assert not destination.exists(), destination

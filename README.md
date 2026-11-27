@@ -50,6 +50,24 @@ By leveraging the KMC-Shapley algorithm, <span style="font-variant: small-caps;"
 - Improve recommendation quality by identifying the most impactful data points
 - Prune training data for sustainable and efficient recommendation systems
 
+## Measured backend performance
+
+A [Yoochoose benchmark campaign](benches/yoochoose-large-results/README.md)
+compares this performance branch with `main` using identical real-session
+corpora, compiler settings, seed and four compute workers. With 2,048 validation
+sessions and 120 fixed Monte Carlo iterations, median backend end-to-end time
+falls from **112.2 to 103.2 seconds** at 262,144 training sessions (8.0%) and
+**365.5 to 356.5 seconds** at 1,048,576 sessions (2.5%). Peak process working set
+falls from 1.07 to 0.39 GiB and 4.24 to 1.53 GiB, respectively; computation
+allocation calls fall about 96.5%. All attribution comparisons pass a declared
+1e-12 absolute tolerance (observed maximum difference 2.17e-19).
+
+These are three timing repeats on one Windows/i9-10900KF host, measuring TSV
+loading, model fit and Rust computation. Python DataFrame conversion is excluded.
+The campaign was stopped for runtime budget: full-corpus, longer-iteration and
+convergence cases remain unmeasured. The linked report retains both completed
+workloads, the original matrix, raw measurement records, methodology and limits.
+
 ## Getting Started
 ### Quick Installation
 

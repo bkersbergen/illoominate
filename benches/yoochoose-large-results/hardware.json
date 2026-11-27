@@ -1,0 +1,22 @@
+{
+  "parallelism": "4 Rayon workers for compute; serial process runs",
+  "affinity": "OS default; no core pinning",
+  "os": {
+    "Caption": "Microsoft Windows 11 Home",
+    "Version": "10.0.26300",
+    "BuildNumber": "26300"
+  },
+  "timestamp": "2026-11-27T19:50:24.4864369+01:00",
+  "computer": {
+    "TotalPhysicalMemory": 68630814720
+  },
+  "power_scheme": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+  "cpu": {
+    "Name": "Intel(R) Core(TM) i9-10900KF CPU @ 3.70GHz",
+    "NumberOfCores": 10,
+    "NumberOfLogicalProcessors": 20,
+    "MaxClockSpeed": 3696
+  },
+  "collector_python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "architecture": "AMD64"
+}
