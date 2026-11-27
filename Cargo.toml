@@ -51,6 +51,14 @@ harness = false
 name = "benchmark_shapley"
 harness = false
 
+[[bench]]
+name = "benchmark_cumulative"
+harness = false
+
+[[bench]]
+name = "benchmark_cumulative_history"
+harness = false
+
 #[[test]]
 #name = "unit-tests"
 #path = "tests/unit_tests/sessrec"
