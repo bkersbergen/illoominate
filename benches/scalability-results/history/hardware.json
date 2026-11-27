@@ -1,0 +1,18 @@
+{
+  "ram_bytes": 68630814720,
+  "affinity": "OS default",
+  "os": {
+    "Caption": "Microsoft Windows 11 Home",
+    "Version": "10.0.26300",
+    "BuildNumber": "26300"
+  },
+  "timestamp": "2026-11-27T22:26:18.039240+01:00",
+  "workers": 4,
+  "power_scheme": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+  "cpu": {
+    "Name": "Intel(R) Core(TM) i9-10900KF CPU @ 3.70GHz",
+    "NumberOfCores": 10,
+    "NumberOfLogicalProcessors": 20
+  },
+  "notes": "Same host configuration as campaign-scaled; timestamp is campaign manifest creation time."
+}

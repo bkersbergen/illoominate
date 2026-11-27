@@ -26,7 +26,7 @@ class MemoryCounters(ctypes.Structure):
                     "PagefileUsage", "PeakPagefileUsage")]]
 
 
-def measure(command, stdout, stderr):
+def measure(command, stdout, stderr, timeout_seconds=None):
     if os.name != "nt":
         raise RuntimeError("This collector uses Windows process high-water counters")
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -47,6 +47,8 @@ def measure(command, stdout, stderr):
         peak = committed = 0
         try:
             while True:
+                if timeout_seconds is not None and time.perf_counter() - started > timeout_seconds:
+                    raise subprocess.TimeoutExpired(command, timeout_seconds)
                 counters = MemoryCounters()
                 counters.cb = ctypes.sizeof(counters)
                 if psapi.GetProcessMemoryInfo(handle, ctypes.byref(counters), counters.cb):

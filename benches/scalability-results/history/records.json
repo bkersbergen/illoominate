@@ -1,0 +1,1604 @@
+[
+  {
+    "case": "replay-65k-100",
+    "dataset": "scaled-local-100x-10x-items",
+    "training": 65536,
+    "validation": 32768,
+    "history_length": 100,
+    "mode": "time",
+    "repeat": 0,
+    "revision": "main",
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\builds\\main-time-fe0edc5fc9cd7fbc.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\valid.tsv",
+      "65536",
+      "32768",
+      "100",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\campaign-history\\replay-65k-100-time-0-main.bits",
+      "4"
+    ],
+    "process_wall_s": 13.651392100000521,
+    "peak_working_set_bytes": 258240512,
+    "peak_commit_bytes": 263729152,
+    "output_sha256": "9abf4dfbf5f6c1b11690b2adf0074bf0638d78c71b0cd86dab5b2bdddc43496c",
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.534192,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.0552225,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 11.8880424,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.6306451,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "history_build",
+        "seconds": 0.0269462,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.1392117,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.1490871,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.1418222,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      0.014709164032108667,
+      0.014709164032108667,
+      0.014709164032108667
+    ],
+    "training_queries": 258036,
+    "validation_queries": 111340
+  },
+  {
+    "case": "replay-65k-100",
+    "dataset": "scaled-local-100x-10x-items",
+    "training": 65536,
+    "validation": 32768,
+    "history_length": 100,
+    "mode": "time",
+    "repeat": 0,
+    "revision": "feature",
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\builds\\feature-time-975b1f4f92c7d1ac.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\valid.tsv",
+      "65536",
+      "32768",
+      "100",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\campaign-history\\replay-65k-100-time-0-feature.bits",
+      "4"
+    ],
+    "process_wall_s": 12.856811999998172,
+    "peak_working_set_bytes": 97718272,
+    "peak_commit_bytes": 96997376,
+    "output_sha256": "9abf4dfbf5f6c1b11690b2adf0074bf0638d78c71b0cd86dab5b2bdddc43496c",
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.5312726,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.0504087,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 11.324857,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.4979293,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "history_build",
+        "seconds": 0.209342,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0372697,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0350778,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0378741,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      0.014709164032108278,
+      0.014709164032108278,
+      0.014709164032108278
+    ],
+    "training_queries": 258036,
+    "validation_queries": 111340
+  },
+  {
+    "case": "replay-65k-100",
+    "dataset": "scaled-local-100x-10x-items",
+    "training": 65536,
+    "validation": 32768,
+    "history_length": 100,
+    "mode": "time",
+    "repeat": 1,
+    "revision": "feature",
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\builds\\feature-time-975b1f4f92c7d1ac.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\valid.tsv",
+      "65536",
+      "32768",
+      "100",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\campaign-history\\replay-65k-100-time-1-feature.bits",
+      "4"
+    ],
+    "process_wall_s": 12.757809000002453,
+    "peak_working_set_bytes": 98168832,
+    "peak_commit_bytes": 97673216,
+    "output_sha256": "9abf4dfbf5f6c1b11690b2adf0074bf0638d78c71b0cd86dab5b2bdddc43496c",
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.523442,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.0509694,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 11.1882121,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.4754162,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "history_build",
+        "seconds": 0.2975321,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0385373,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.037563,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.035018,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      0.014709164032108292,
+      0.014709164032108292,
+      0.014709164032108292
+    ],
+    "training_queries": 258036,
+    "validation_queries": 111340
+  },
+  {
+    "case": "replay-65k-100",
+    "dataset": "scaled-local-100x-10x-items",
+    "training": 65536,
+    "validation": 32768,
+    "history_length": 100,
+    "mode": "time",
+    "repeat": 1,
+    "revision": "main",
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\builds\\main-time-fe0edc5fc9cd7fbc.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\valid.tsv",
+      "65536",
+      "32768",
+      "100",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\campaign-history\\replay-65k-100-time-1-main.bits",
+      "4"
+    ],
+    "process_wall_s": 13.56601419999788,
+    "peak_working_set_bytes": 258387968,
+    "peak_commit_bytes": 264048640,
+    "output_sha256": "9abf4dfbf5f6c1b11690b2adf0074bf0638d78c71b0cd86dab5b2bdddc43496c",
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.5332922,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.0518205,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 11.8471986,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.6237317,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "history_build",
+        "seconds": 0.0268793,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.128949,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.1380413,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.1351931,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      0.014709164032108377,
+      0.014709164032108377,
+      0.014709164032108377
+    ],
+    "training_queries": 258036,
+    "validation_queries": 111340
+  },
+  {
+    "case": "replay-65k-100",
+    "dataset": "scaled-local-100x-10x-items",
+    "training": 65536,
+    "validation": 32768,
+    "history_length": 100,
+    "mode": "alloc",
+    "repeat": 0,
+    "revision": "main",
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\builds\\main-alloc-e11974ea8ef22761.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\valid.tsv",
+      "65536",
+      "32768",
+      "100",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\campaign-history\\replay-65k-100-alloc-0-main.bits",
+      "4"
+    ],
+    "process_wall_s": 18.17661990000488,
+    "peak_working_set_bytes": 258805760,
+    "peak_commit_bytes": 263553024,
+    "output_sha256": "e17d776bddabd551877c4a1dc9cd2be00cf1336f2fec98bdbcf3abf27880638f",
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.5751672,
+        "allocations": 4983606,
+        "allocated_bytes": 213043291,
+        "peak_extra_live_bytes": 14777688
+      },
+      {
+        "phase": "index",
+        "seconds": 0.0558544,
+        "allocations": 298198,
+        "allocated_bytes": 30971352,
+        "peak_extra_live_bytes": 6657928
+      },
+      {
+        "phase": "initialization",
+        "seconds": 16.3496183,
+        "allocations": 111251573,
+        "allocated_bytes": 293998733112,
+        "peak_extra_live_bytes": 4124988
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.6068066,
+        "allocations": 3768666,
+        "allocated_bytes": 24964812672,
+        "peak_extra_live_bytes": 20618432
+      },
+      {
+        "phase": "history_build",
+        "seconds": 0.0275813,
+        "allocations": 65537,
+        "allocated_bytes": 56754192,
+        "peak_extra_live_bytes": 56754192
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.1346305,
+        "allocations": 134165,
+        "allocated_bytes": 372376400,
+        "peak_extra_live_bytes": 161092304
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.14281,
+        "allocations": 134165,
+        "allocated_bytes": 372376400,
+        "peak_extra_live_bytes": 161092304
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.1341671,
+        "allocations": 134165,
+        "allocated_bytes": 372376400,
+        "peak_extra_live_bytes": 161092304
+      }
+    ],
+    "errors": [
+      0.014709164032108592,
+      0.014709164032108592,
+      0.014709164032108592
+    ],
+    "training_queries": 258036,
+    "validation_queries": 111340
+  },
+  {
+    "case": "replay-65k-100",
+    "dataset": "scaled-local-100x-10x-items",
+    "training": 65536,
+    "validation": 32768,
+    "history_length": 100,
+    "mode": "alloc",
+    "repeat": 0,
+    "revision": "feature",
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\builds\\feature-alloc-5f10ad6fe8a2539b.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\valid.tsv",
+      "65536",
+      "32768",
+      "100",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\campaign-history\\replay-65k-100-alloc-0-feature.bits",
+      "4"
+    ],
+    "process_wall_s": 14.56079480000335,
+    "peak_working_set_bytes": 97841152,
+    "peak_commit_bytes": 97796096,
+    "output_sha256": "8061a640f75fbed628d28a49136d9554bcd39766bd85a8e43823239319ef6949",
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.5769616,
+        "allocations": 4983604,
+        "allocated_bytes": 213039467,
+        "peak_extra_live_bytes": 14773888
+      },
+      {
+        "phase": "index",
+        "seconds": 0.05233,
+        "allocations": 298198,
+        "allocated_bytes": 30971352,
+        "peak_extra_live_bytes": 6657928
+      },
+      {
+        "phase": "initialization",
+        "seconds": 12.9713593,
+        "allocations": 82371704,
+        "allocated_bytes": 382089072784,
+        "peak_extra_live_bytes": 4161116
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.3876717,
+        "allocations": 707539,
+        "allocated_bytes": 19884616384,
+        "peak_extra_live_bytes": 22494748
+      },
+      {
+        "phase": "history_build",
+        "seconds": 0.3784753,
+        "allocations": 65637,
+        "allocated_bytes": 112328720,
+        "peak_extra_live_bytes": 60424208
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0371392,
+        "allocations": 1,
+        "allocated_bytes": 524288,
+        "peak_extra_live_bytes": 524288
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0364055,
+        "allocations": 1,
+        "allocated_bytes": 524288,
+        "peak_extra_live_bytes": 524288
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0360642,
+        "allocations": 1,
+        "allocated_bytes": 524288,
+        "peak_extra_live_bytes": 524288
+      }
+    ],
+    "errors": [
+      0.014709164032108703,
+      0.014709164032108703,
+      0.014709164032108703
+    ],
+    "training_queries": 258036,
+    "validation_queries": 111340
+  },
+  {
+    "case": "replay-65k-1000",
+    "dataset": "scaled-local-100x-10x-items",
+    "training": 65536,
+    "validation": 32768,
+    "history_length": 1000,
+    "mode": "time",
+    "repeat": 0,
+    "revision": "main",
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\builds\\main-time-fe0edc5fc9cd7fbc.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\valid.tsv",
+      "65536",
+      "32768",
+      "1000",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\campaign-history\\replay-65k-1000-time-0-main.bits",
+      "4"
+    ],
+    "process_wall_s": 18.174271600000793,
+    "peak_working_set_bytes": 2189557760,
+    "peak_commit_bytes": 2261262336,
+    "output_sha256": "9abf4dfbf5f6c1b11690b2adf0074bf0638d78c71b0cd86dab5b2bdddc43496c",
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.5328757,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.05297,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 11.8902511,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.6180415,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "history_build",
+        "seconds": 0.254668,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 1.5059595,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 1.6008045,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 1.519882,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      3.38693149667291e-05,
+      3.38693149667291e-05,
+      3.38693149667291e-05
+    ],
+    "training_queries": 258036,
+    "validation_queries": 111340
+  },
+  {
+    "case": "replay-65k-1000",
+    "dataset": "scaled-local-100x-10x-items",
+    "training": 65536,
+    "validation": 32768,
+    "history_length": 1000,
+    "mode": "time",
+    "repeat": 0,
+    "revision": "feature",
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\builds\\feature-time-975b1f4f92c7d1ac.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\valid.tsv",
+      "65536",
+      "32768",
+      "1000",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\campaign-history\\replay-65k-1000-time-0-feature.bits",
+      "4"
+    ],
+    "process_wall_s": 14.655424199998379,
+    "peak_working_set_bytes": 97517568,
+    "peak_commit_bytes": 97783808,
+    "output_sha256": "9abf4dfbf5f6c1b11690b2adf0074bf0638d78c71b0cd86dab5b2bdddc43496c",
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.5335433,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.0541248,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 11.3199278,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.480871,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "history_build",
+        "seconds": 2.0122999,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0350523,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0373155,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0335218,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      3.3869314966727135e-05,
+      3.3869314966727135e-05,
+      3.3869314966727135e-05
+    ],
+    "training_queries": 258036,
+    "validation_queries": 111340
+  },
+  {
+    "case": "replay-65k-1000",
+    "dataset": "scaled-local-100x-10x-items",
+    "training": 65536,
+    "validation": 32768,
+    "history_length": 1000,
+    "mode": "time",
+    "repeat": 1,
+    "revision": "feature",
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\builds\\feature-time-975b1f4f92c7d1ac.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\valid.tsv",
+      "65536",
+      "32768",
+      "1000",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\campaign-history\\replay-65k-1000-time-1-feature.bits",
+      "4"
+    ],
+    "process_wall_s": 15.860401300000376,
+    "peak_working_set_bytes": 97984512,
+    "peak_commit_bytes": 97263616,
+    "output_sha256": "9abf4dfbf5f6c1b11690b2adf0074bf0638d78c71b0cd86dab5b2bdddc43496c",
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.5297858,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.0554784,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 11.269452,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.5173117,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "history_build",
+        "seconds": 3.2449354,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0360016,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0330601,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0362948,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      3.386931496672655e-05,
+      3.386931496672655e-05,
+      3.386931496672655e-05
+    ],
+    "training_queries": 258036,
+    "validation_queries": 111340
+  },
+  {
+    "case": "replay-65k-1000",
+    "dataset": "scaled-local-100x-10x-items",
+    "training": 65536,
+    "validation": 32768,
+    "history_length": 1000,
+    "mode": "time",
+    "repeat": 1,
+    "revision": "main",
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\builds\\main-time-fe0edc5fc9cd7fbc.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\valid.tsv",
+      "65536",
+      "32768",
+      "1000",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\campaign-history\\replay-65k-1000-time-1-main.bits",
+      "4"
+    ],
+    "process_wall_s": 17.876397400003043,
+    "peak_working_set_bytes": 2188976128,
+    "peak_commit_bytes": 2254462976,
+    "output_sha256": "59acb8f63faa2c62f7cbd95e38bbec2c0a195b04ec5fbde17d98cc2dd8d729e6",
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.642733,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.0598411,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 11.845919,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.4736454,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "history_build",
+        "seconds": 0.2554174,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 1.3816391,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 1.5052848,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 1.5545419,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      3.38693149667254e-05,
+      3.38693149667254e-05,
+      3.38693149667254e-05
+    ],
+    "training_queries": 258036,
+    "validation_queries": 111340
+  },
+  {
+    "case": "replay-65k-1000",
+    "dataset": "scaled-local-100x-10x-items",
+    "training": 65536,
+    "validation": 32768,
+    "history_length": 1000,
+    "mode": "alloc",
+    "repeat": 0,
+    "revision": "main",
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\builds\\main-alloc-e11974ea8ef22761.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\valid.tsv",
+      "65536",
+      "32768",
+      "1000",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\campaign-history\\replay-65k-1000-alloc-0-main.bits",
+      "4"
+    ],
+    "process_wall_s": 21.988190300005954,
+    "peak_working_set_bytes": 2190012416,
+    "peak_commit_bytes": 2268844032,
+    "output_sha256": "59acb8f63faa2c62f7cbd95e38bbec2c0a195b04ec5fbde17d98cc2dd8d729e6",
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.5762945,
+        "allocations": 4983604,
+        "allocated_bytes": 213039467,
+        "peak_extra_live_bytes": 14773888
+      },
+      {
+        "phase": "index",
+        "seconds": 0.0554405,
+        "allocations": 298198,
+        "allocated_bytes": 30971352,
+        "peak_extra_live_bytes": 6658144
+      },
+      {
+        "phase": "initialization",
+        "seconds": 15.8649138,
+        "allocations": 111251573,
+        "allocated_bytes": 293998733112,
+        "peak_extra_live_bytes": 4125968
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.5977821,
+        "allocations": 3768666,
+        "allocated_bytes": 24964812672,
+        "peak_extra_live_bytes": 17997388
+      },
+      {
+        "phase": "history_build",
+        "seconds": 0.2558454,
+        "allocations": 65537,
+        "allocated_bytes": 528613392,
+        "peak_extra_live_bytes": 528613392
+      },
+      {
+        "phase": "convergence",
+        "seconds": 1.4080663,
+        "allocations": 148565,
+        "allocated_bytes": 2731708400,
+        "peak_extra_live_bytes": 1576713104
+      },
+      {
+        "phase": "convergence",
+        "seconds": 1.5268267,
+        "allocations": 148565,
+        "allocated_bytes": 2731708400,
+        "peak_extra_live_bytes": 1576713104
+      },
+      {
+        "phase": "convergence",
+        "seconds": 1.538405,
+        "allocations": 148565,
+        "allocated_bytes": 2731708400,
+        "peak_extra_live_bytes": 1576713104
+      }
+    ],
+    "errors": [
+      3.386931496672546e-05,
+      3.386931496672546e-05,
+      3.386931496672546e-05
+    ],
+    "training_queries": 258036,
+    "validation_queries": 111340
+  },
+  {
+    "case": "replay-65k-1000",
+    "dataset": "scaled-local-100x-10x-items",
+    "training": 65536,
+    "validation": 32768,
+    "history_length": 1000,
+    "mode": "alloc",
+    "repeat": 0,
+    "revision": "feature",
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\builds\\feature-alloc-5f10ad6fe8a2539b.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\valid.tsv",
+      "65536",
+      "32768",
+      "1000",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\campaign-history\\replay-65k-1000-alloc-0-feature.bits",
+      "4"
+    ],
+    "process_wall_s": 16.267991500004428,
+    "peak_working_set_bytes": 97792000,
+    "peak_commit_bytes": 98635776,
+    "output_sha256": "59acb8f63faa2c62f7cbd95e38bbec2c0a195b04ec5fbde17d98cc2dd8d729e6",
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.659442,
+        "allocations": 4983605,
+        "allocated_bytes": 213041771,
+        "peak_extra_live_bytes": 14776192
+      },
+      {
+        "phase": "index",
+        "seconds": 0.0603472,
+        "allocations": 298198,
+        "allocated_bytes": 30971352,
+        "peak_extra_live_bytes": 6658144
+      },
+      {
+        "phase": "initialization",
+        "seconds": 12.9167418,
+        "allocations": 82371704,
+        "allocated_bytes": 382089072784,
+        "peak_extra_live_bytes": 4160524
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.3868631,
+        "allocations": 707539,
+        "allocated_bytes": 19884616384,
+        "peak_extra_live_bytes": 25642764
+      },
+      {
+        "phase": "history_build",
+        "seconds": 2.0410698,
+        "allocations": 66537,
+        "allocated_bytes": 584187920,
+        "peak_extra_live_bytes": 60424208
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.037438,
+        "allocations": 1,
+        "allocated_bytes": 524288,
+        "peak_extra_live_bytes": 524288
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0439798,
+        "allocations": 1,
+        "allocated_bytes": 524288,
+        "peak_extra_live_bytes": 524288
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.0358949,
+        "allocations": 1,
+        "allocated_bytes": 524288,
+        "peak_extra_live_bytes": 524288
+      }
+    ],
+    "errors": [
+      3.38693149667242e-05,
+      3.38693149667242e-05,
+      3.38693149667242e-05
+    ],
+    "training_queries": 258036,
+    "validation_queries": 111340
+  },
+  {
+    "case": "replay-262k-1000",
+    "dataset": "scaled-local-100x-10x-items",
+    "training": 262144,
+    "validation": 512,
+    "history_length": 1000,
+    "mode": "time",
+    "repeat": 0,
+    "revision": "main",
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\builds\\main-time-fe0edc5fc9cd7fbc.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\valid.tsv",
+      "262144",
+      "512",
+      "1000",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\campaign-history\\replay-262k-1000-time-0-main.bits",
+      "4"
+    ],
+    "process_wall_s": 26.508691199996974,
+    "peak_working_set_bytes": 8692232192,
+    "peak_commit_bytes": 8893714432,
+    "output_sha256": "4c436cedce2e39fb7a6d6b17294db777078cc041444eca151e3fe80fd1b367f2",
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.5764214,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.2616765,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.2091161,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.1371599,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "history_build",
+        "seconds": 1.0249095,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 8.0422138,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 7.7103383,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 7.8235395,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      3.8645855688204064e-07,
+      3.8645855688204064e-07,
+      3.8645855688204064e-07
+    ],
+    "training_queries": 999788,
+    "validation_queries": 2112
+  },
+  {
+    "case": "replay-262k-1000",
+    "dataset": "scaled-local-100x-10x-items",
+    "training": 262144,
+    "validation": 512,
+    "history_length": 1000,
+    "mode": "time",
+    "repeat": 0,
+    "revision": "feature",
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\builds\\feature-time-975b1f4f92c7d1ac.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\valid.tsv",
+      "262144",
+      "512",
+      "1000",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\campaign-history\\replay-262k-1000-time-0-feature.bits",
+      "4"
+    ],
+    "process_wall_s": 29.8261255000034,
+    "peak_working_set_bytes": 328556544,
+    "peak_commit_bytes": 334143488,
+    "output_sha256": "4c436cedce2e39fb7a6d6b17294db777078cc041444eca151e3fe80fd1b367f2",
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.5750732,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.254406,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.1906031,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.1333521,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "history_build",
+        "seconds": 27.8594035,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.1930613,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.1991806,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.2071898,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      3.864585568825213e-07,
+      3.864585568825213e-07,
+      3.864585568825213e-07
+    ],
+    "training_queries": 999788,
+    "validation_queries": 2112
+  },
+  {
+    "case": "replay-262k-1000",
+    "dataset": "scaled-local-100x-10x-items",
+    "training": 262144,
+    "validation": 512,
+    "history_length": 1000,
+    "mode": "time",
+    "repeat": 1,
+    "revision": "feature",
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\builds\\feature-time-975b1f4f92c7d1ac.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\valid.tsv",
+      "262144",
+      "512",
+      "1000",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\campaign-history\\replay-262k-1000-time-1-feature.bits",
+      "4"
+    ],
+    "process_wall_s": 29.61290369999915,
+    "peak_working_set_bytes": 328613888,
+    "peak_commit_bytes": 334303232,
+    "output_sha256": "4c436cedce2e39fb7a6d6b17294db777078cc041444eca151e3fe80fd1b367f2",
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.5726298,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.257477,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.1946263,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.1324881,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "history_build",
+        "seconds": 27.6864408,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.198833,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.1892912,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.1899317,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      3.864585568824875e-07,
+      3.864585568824875e-07,
+      3.864585568824875e-07
+    ],
+    "training_queries": 999788,
+    "validation_queries": 2112
+  },
+  {
+    "case": "replay-262k-1000",
+    "dataset": "scaled-local-100x-10x-items",
+    "training": 262144,
+    "validation": 512,
+    "history_length": 1000,
+    "mode": "time",
+    "repeat": 1,
+    "revision": "main",
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\builds\\main-time-fe0edc5fc9cd7fbc.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\valid.tsv",
+      "262144",
+      "512",
+      "1000",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\campaign-history\\replay-262k-1000-time-1-main.bits",
+      "4"
+    ],
+    "process_wall_s": 25.198156799997378,
+    "peak_working_set_bytes": 8691654656,
+    "peak_commit_bytes": 8884449280,
+    "output_sha256": "4c436cedce2e39fb7a6d6b17294db777078cc041444eca151e3fe80fd1b367f2",
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.5770324,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "index",
+        "seconds": 0.2525581,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.2040041,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.1374797,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "history_build",
+        "seconds": 1.036608,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 7.0776463,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 7.5566381,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      },
+      {
+        "phase": "convergence",
+        "seconds": 7.6192764,
+        "allocations": 0,
+        "allocated_bytes": 0,
+        "peak_extra_live_bytes": 0
+      }
+    ],
+    "errors": [
+      3.864585568823945e-07,
+      3.864585568823945e-07,
+      3.864585568823945e-07
+    ],
+    "training_queries": 999788,
+    "validation_queries": 2112
+  },
+  {
+    "case": "replay-262k-1000",
+    "dataset": "scaled-local-100x-10x-items",
+    "training": 262144,
+    "validation": 512,
+    "history_length": 1000,
+    "mode": "alloc",
+    "repeat": 0,
+    "revision": "main",
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\builds\\main-alloc-e11974ea8ef22761.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\valid.tsv",
+      "262144",
+      "512",
+      "1000",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\campaign-history\\replay-262k-1000-alloc-0-main.bits",
+      "4"
+    ],
+    "process_wall_s": 25.904802699995344,
+    "peak_working_set_bytes": 8692805632,
+    "peak_commit_bytes": 8900251648,
+    "output_sha256": "4c436cedce2e39fb7a6d6b17294db777078cc041444eca151e3fe80fd1b367f2",
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.6300337,
+        "allocations": 5201000,
+        "allocated_bytes": 252466014,
+        "peak_extra_live_bytes": 44683800
+      },
+      {
+        "phase": "index",
+        "seconds": 0.2722913,
+        "allocations": 1133612,
+        "allocated_bytes": 114385240,
+        "peak_extra_live_bytes": 23594720
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.2729732,
+        "allocations": 2167758,
+        "allocated_bytes": 5674115832,
+        "peak_extra_live_bytes": 162152
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.147009,
+        "allocations": 64616,
+        "allocated_bytes": 1222168224,
+        "peak_extra_live_bytes": 53516360
+      },
+      {
+        "phase": "history_build",
+        "seconds": 1.1471866,
+        "allocations": 262145,
+        "allocated_bytes": 2114453520,
+        "peak_extra_live_bytes": 2114453520
+      },
+      {
+        "phase": "convergence",
+        "seconds": 7.1438648,
+        "allocations": 543979,
+        "allocated_bytes": 10926723056,
+        "peak_extra_live_bytes": 6306708368
+      },
+      {
+        "phase": "convergence",
+        "seconds": 7.7074127,
+        "allocations": 543979,
+        "allocated_bytes": 10926723056,
+        "peak_extra_live_bytes": 6306708368
+      },
+      {
+        "phase": "convergence",
+        "seconds": 7.8126552,
+        "allocations": 543979,
+        "allocated_bytes": 10926723056,
+        "peak_extra_live_bytes": 6306708368
+      }
+    ],
+    "errors": [
+      3.864585568827392e-07,
+      3.864585568827392e-07,
+      3.864585568827392e-07
+    ],
+    "training_queries": 999788,
+    "validation_queries": 2112
+  },
+  {
+    "case": "replay-262k-1000",
+    "dataset": "scaled-local-100x-10x-items",
+    "training": 262144,
+    "validation": 512,
+    "history_length": 1000,
+    "mode": "alloc",
+    "repeat": 0,
+    "revision": "feature",
+    "command": [
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\builds\\feature-alloc-5f10ad6fe8a2539b.exe",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\train.tsv",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\data\\valid.tsv",
+      "262144",
+      "512",
+      "1000",
+      "C:\\Users\\windo\\AppData\\Local\\Temp\\illoominate-scalability-final\\campaign-history\\replay-262k-1000-alloc-0-feature.bits",
+      "4"
+    ],
+    "process_wall_s": 29.617940299998736,
+    "peak_working_set_bytes": 328785920,
+    "peak_commit_bytes": 334299136,
+    "output_sha256": "4c436cedce2e39fb7a6d6b17294db777078cc041444eca151e3fe80fd1b367f2",
+    "phases": [
+      {
+        "phase": "load",
+        "seconds": 0.6182523,
+        "allocations": 5201002,
+        "allocated_bytes": 252469838,
+        "peak_extra_live_bytes": 44687600
+      },
+      {
+        "phase": "index",
+        "seconds": 0.2690963,
+        "allocations": 1133612,
+        "allocated_bytes": 114385240,
+        "peak_extra_live_bytes": 23594592
+      },
+      {
+        "phase": "initialization",
+        "seconds": 0.2288341,
+        "allocations": 1609291,
+        "allocated_bytes": 7396697952,
+        "peak_extra_live_bytes": 196480
+      },
+      {
+        "phase": "iteration",
+        "seconds": 0.1283422,
+        "allocations": 12471,
+        "allocated_bytes": 1119090240,
+        "peak_extra_live_bytes": 51463692
+      },
+      {
+        "phase": "history_build",
+        "seconds": 27.5576042,
+        "allocations": 263145,
+        "allocated_bytes": 2336751632,
+        "peak_extra_live_bytes": 241696784
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.2268308,
+        "allocations": 1,
+        "allocated_bytes": 2097152,
+        "peak_extra_live_bytes": 2097152
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.1927855,
+        "allocations": 1,
+        "allocated_bytes": 2097152,
+        "peak_extra_live_bytes": 2097152
+      },
+      {
+        "phase": "convergence",
+        "seconds": 0.1932441,
+        "allocations": 1,
+        "allocated_bytes": 2097152,
+        "peak_extra_live_bytes": 2097152
+      }
+    ],
+    "errors": [
+      3.8645855688228067e-07,
+      3.8645855688228067e-07,
+      3.8645855688228067e-07
+    ],
+    "training_queries": 999788,
+    "validation_queries": 2112
+  }
+]

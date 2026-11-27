@@ -10,6 +10,11 @@ including process peak memory. It was stopped for runtime budget after two
 workloads; the remaining declared cases and convergence evidence are incomplete.
 The short workloads below are complementary evidence, not full-scale validation.
 
+The [bounded scalability campaign](scalability-results/README.md) separates index
+construction, initialization, one Monte Carlo iteration and convergence checks.
+It covers up to 2,375,300 training sessions and 32,768 validation sessions using
+the supplied replicated session dataset, with explicit limits on interpretation.
+
 ## Convergence
 
 `benchmark_convergence` measures a single convergence check with 2,048 sessions,
