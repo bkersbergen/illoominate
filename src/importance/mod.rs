@@ -47,6 +47,16 @@ pub trait RetrievalBasedModel {
         agg: &HashMap<u64, f64>,
     ) -> Vec<Scored>;
 
+    /// Replace `output` with predictions, reusing its storage when supported.
+    fn generate_from_preaggregate_into(
+        &self,
+        query_session: &Vec<Scored>,
+        agg: &HashMap<u64, f64>,
+        output: &mut Vec<Scored>,
+    ) {
+        *output = self.generate_from_preaggregate(query_session, agg);
+    }
+
     fn predict(&self, query: &Vec<Scored>, neighbors: &Vec<Scored>, how_many: usize)
         -> Vec<Scored>;
 }

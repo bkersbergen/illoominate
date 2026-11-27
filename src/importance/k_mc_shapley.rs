@@ -229,6 +229,7 @@ pub fn one_iteration_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + 
         .map(|key| {
             let mut local_contributions: Vec<f64> = vec![0.0; qty_training_keys];
             let entry = valid.__get_entry__(key);
+            let mut recommended_items = Vec::new();
             for sequence in entry.sequences {
                 let input = &sequence.input;
                 let target = sequence.target;
@@ -256,11 +257,8 @@ pub fn one_iteration_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + 
                             );
                         }
 
-                        //let neighbors: Vec<_> = candidate_neighbors.iter().collect();
-
-                        let recommended_items = &model.generate_from_preaggregate(input, &agg);
-
-                        let metric_result = metric.compute(recommended_items, &target);
+                        model.generate_from_preaggregate_into(input, &agg, &mut recommended_items);
+                        let metric_result = metric.compute(&recommended_items, &target);
 
                         let new_score = metric_result - prev_score;
                         prev_score = metric_result;
@@ -284,4 +282,136 @@ pub fn one_iteration_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + 
     contributions[training_keys_permuted[0] as usize] -= random_score;
     log::debug!("----------------------------------------------------------------Illoominate K-MC-Shapley------------------------------------------------------------------------------------");
     contributions
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::metrics::{product_info::ProductInfo, MetricConfig, MetricType};
+    use crate::sessrec::{types::SessionDataset, vmisknn::VMISKNN};
+    use std::collections::HashSet;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    // Deliberately use the trait's allocating prediction fallback. This also
+    // exercises compatibility with model implementations that have no workspace.
+    struct AllocatingModel<'a> {
+        model: &'a VMISKNN,
+        queries: AtomicUsize,
+    }
+    impl RetrievalBasedModel for AllocatingModel<'_> {
+        fn k(&self) -> usize {
+            self.model.k()
+        }
+        fn retrieve_k(&self, query: &Vec<Scored>) -> Vec<Scored> {
+            self.model.retrieve_k(query)
+        }
+        fn retrieve_all(&self, query: &Vec<Scored>) -> Vec<Scored> {
+            self.queries.fetch_add(1, Ordering::Relaxed);
+            self.model.retrieve_all(query)
+        }
+        fn create_preaggregate(&self) -> HashMap<u64, f64> {
+            self.model.create_preaggregate()
+        }
+        fn add_to_preaggregate<T: AsRef<Scored>>(
+            &self,
+            agg: &mut HashMap<u64, f64>,
+            query: &Vec<Scored>,
+            neighbor: &T,
+        ) {
+            self.model.add_to_preaggregate(agg, query, neighbor)
+        }
+        fn remove_from_preaggregate<T: AsRef<Scored>>(
+            &self,
+            agg: &mut HashMap<u64, f64>,
+            query: &Vec<Scored>,
+            neighbor: &T,
+        ) {
+            self.model.remove_from_preaggregate(agg, query, neighbor)
+        }
+        fn generate_from_preaggregate(
+            &self,
+            query: &Vec<Scored>,
+            agg: &HashMap<u64, f64>,
+        ) -> Vec<Scored> {
+            // Independent full-sort oracle, including the original unit scores.
+            let mut items: Vec<_> = agg
+                .iter()
+                .filter(|(id, _)| **id != query.last().unwrap().id as u64)
+                .map(|(&id, &score)| Scored::new(id as u32, score))
+                .collect();
+            items.sort_unstable();
+            items.truncate(21);
+            for item in &mut items {
+                item.score = 1.0;
+            }
+            items
+        }
+        fn predict(
+            &self,
+            query: &Vec<Scored>,
+            neighbors: &Vec<Scored>,
+            how_many: usize,
+        ) -> Vec<Scored> {
+            RetrievalBasedModel::predict(self.model, query, neighbors, how_many)
+        }
+    }
+
+    #[test]
+    fn full_shapley_workspace_matches_allocating_model() {
+        let train = SessionDataset {
+            sessions: (0..32)
+                .map(|id| {
+                    (
+                        id,
+                        (
+                            (0..8).map(|pos| (id as u64 * 3 + pos) % 40).collect(),
+                            id as usize,
+                        ),
+                    )
+                })
+                .collect(),
+        };
+        // One validation entry fixes the reduction tree across worker counts,
+        // while its seven interactions exercise prediction buffer reuse.
+        let valid = SessionDataset {
+            sessions: HashMap::from([(0, (vec![99, 1, 2, 3, 4, 5, 6, 7], 0))]),
+        };
+        let model = VMISKNN::fit_dataset(&train, 32, 5, 1.0);
+        let config = MetricConfig {
+            importance_metric: MetricType::MRR,
+            evaluation_metrics: vec![],
+            length: 21,
+            alpha: 0.8,
+        };
+        let factory = MetricFactory::new(&config, ProductInfo::new(HashSet::new()));
+        for threads in [1, 4] {
+            let pool = rayon::ThreadPoolBuilder::new()
+                .num_threads(threads)
+                .build()
+                .unwrap();
+            for (threshold, iterations) in [(0.0, 120), (f64::MAX, 100)] {
+                let algorithm = KMcShapley::with_convergence(threshold, 120, 10, 100, 42);
+                let allocating = AllocatingModel {
+                    model: &model,
+                    queries: AtomicUsize::new(0),
+                };
+                let expected = pool.install(|| {
+                    algorithm.compute_importance(&allocating, &factory, &train, &valid)
+                });
+                let actual =
+                    pool.install(|| algorithm.compute_importance(&model, &factory, &train, &valid));
+                assert_eq!(
+                    allocating.queries.load(Ordering::Relaxed),
+                    iterations * valid.num_interactions()
+                );
+                for (id, value) in actual {
+                    assert_eq!(
+                        value.to_bits(),
+                        expected[&id].to_bits(),
+                        "threads={threads}, threshold={threshold}, id={id}"
+                    );
+                }
+            }
+        }
+    }
 }

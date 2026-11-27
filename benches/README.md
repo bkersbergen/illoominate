@@ -166,3 +166,48 @@ Local estimates with the environment and exploratory settings above:
 The one-worker measurements had outliers. These short synthetic runs demonstrate
 local history-management timings; representative dataset measurements remain
 necessary for end-to-end performance claims.
+
+## Complete KMC-Shapley computation
+
+`benchmark_kmc_end_to_end` times `compute_importance`, including random-score
+evaluation, seeded permutations, retrieval, incremental prediction, parallel
+contribution reduction, history updates and convergence checks. Model fitting,
+fixture construction and Rayon pool creation are outside the timed region.
+Synthetic sessions have eight items from a vocabulary of 128; VMIS uses
+`m = training sessions`, `k = 20`, and MRR@21. Sorted dataset keys ensure that
+each revision receives identical seeded permutations and reduction inputs.
+The zero convergence threshold forces all requested iterations; checks still
+run every ten iterations after iteration 100. Seed is 42.
+
+```text
+cargo bench --bench benchmark_kmc_end_to_end -- --save-baseline before
+cargo bench --bench benchmark_kmc_end_to_end -- --baseline before
+```
+
+Share `CRITERION_HOME` when manifests or worktrees differ, as Criterion otherwise
+may store baselines under different manifest directories. Use identical fixture
+source and dependency resolution for both revisions.
+
+Prediction storage is now reused within each validation entry. VMIS selects and
+sorts in that buffer before replacing scores with the same unit scores as before.
+The default trait method preserves compatibility with other model implementations.
+No contribution arithmetic or reduction grouping changes. Full-computation tests
+compare bit-for-bit against an allocating full-sort prediction oracle with one
+and four workers, including fixed-length and convergence-stopped runs.
+
+Local exploratory estimates, using the compiler/dependencies and short Criterion
+settings described above, compare `1e6418b` against prediction-buffer reuse:
+
+| Training / validation | Iterations | Workers | Before | Reused predictions |
+| --- | --- | --- | --- | --- |
+| 128 / 16 | 120 | 1 | 193 ms | 161 ms |
+| 128 / 16 | 120 | 4 | 58.8 ms | 44.3 ms |
+| 512 / 64 | 120 | 1 | 1.89 s | 1.50 s |
+| 512 / 64 | 120 | 4 | 529 ms | 438 ms |
+| 128 / 16 | 1,000 | 1 | 1.18 s | 892 ms |
+| 128 / 16 | 1,000 | 4 | 335 ms | 256 ms |
+
+Criterion reported improvements in all six cases. Some measurements had outliers;
+these are synthetic local results, not production dataset or multi-machine claims.
+Structurally, prediction storage grows only when a larger candidate set is seen,
+instead of being allocated for every accepted neighbor.

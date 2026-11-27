@@ -11,6 +11,43 @@ use topk::TopK;
 
 pub mod topk;
 
+#[cfg(test)]
+mod workspace_tests {
+    use super::*;
+
+    #[test]
+    fn reused_predictions_match_full_sort_with_ties_and_exclusions() {
+        let model = VMISKNN::fit_dataset(
+            &SessionDataset {
+                sessions: HashMap::from([(0, (vec![1, 2], 0))]),
+            },
+            10,
+            3,
+            1.0,
+        );
+        let mut output = vec![Scored::new(999, -1.0); 200];
+        for size in [80, 2, 0, 21, 22, 150, 1] {
+            let agg: HashMap<_, _> = (0..size).map(|id| (id, (id % 7) as f64 - 3.0)).collect();
+            for excluded in [0, 5, 999] {
+                let query = vec![Scored::new(excluded, 1.0)];
+                let mut expected: Vec<_> = agg
+                    .iter()
+                    .filter(|(id, _)| **id != excluded as u64)
+                    .map(|(&id, &score)| Scored::new(id as u32, score))
+                    .collect();
+                expected.sort_unstable();
+                expected.truncate(21);
+                for item in &mut expected {
+                    item.score = 1.0;
+                }
+                model.generate_from_preaggregate_into(&query, &agg, &mut output);
+                assert_eq!(output, expected);
+                assert_eq!(model.generate_from_preaggregate(&query, &agg), expected);
+            }
+        }
+    }
+}
+
 #[derive(Debug)]
 pub struct VMISIndex {
     pub(crate) item_to_top_sessions_ordered: HashMap<u64, Vec<u32>>,
@@ -208,11 +245,22 @@ impl RetrievalBasedModel for VMISKNN {
         query_session: &Vec<Scored>,
         agg: &HashMap<u64, f64>,
     ) -> Vec<Scored> {
+        let mut output = Vec::new();
+        self.generate_from_preaggregate_into(query_session, agg, &mut output);
+        output
+    }
+
+    fn generate_from_preaggregate_into(
+        &self,
+        query_session: &Vec<Scored>,
+        agg: &HashMap<u64, f64>,
+        output: &mut Vec<Scored>,
+    ) {
         let most_recent_item = *query_session.last().unwrap();
-        top_scored_items_excluding(agg, 21, most_recent_item.id as u64)
-            .into_iter()
-            .map(|scored| Scored::new(scored.id, 1.0))
-            .collect()
+        collect_top_scored_items_into(agg.iter(), 21, most_recent_item.id as u64, output);
+        for item in output {
+            item.score = 1.0;
+        }
     }
 
     fn predict(
@@ -428,27 +476,22 @@ fn first_match_position(query_session: &[Scored], training_item_ids: &[u64]) -> 
         .map(|index| index + 1)
 }
 
-fn top_scored_items_excluding(
-    item_scores: &HashMap<u64, f64>,
-    how_many: usize,
-    excluded_item_id: u64,
-) -> Vec<Scored> {
-    collect_top_scored_items(item_scores.iter(), how_many, excluded_item_id)
-}
-
-fn collect_top_scored_items<'a>(
+fn collect_top_scored_items_into<'a>(
     item_scores: impl Iterator<Item = (&'a u64, &'a f64)>,
     how_many: usize,
     excluded_item_id: u64,
-) -> Vec<Scored> {
+    top_items: &mut Vec<Scored>,
+) {
+    top_items.clear();
     if how_many == 0 {
-        return Vec::new();
+        return;
     }
 
-    let mut top_items: Vec<Scored> = item_scores
-        .filter(|(item_id, _)| **item_id != excluded_item_id)
-        .map(|(&item_id, &score)| Scored::new(item_id as u32, score))
-        .collect();
+    top_items.extend(
+        item_scores
+            .filter(|(item_id, _)| **item_id != excluded_item_id)
+            .map(|(&item_id, &score)| Scored::new(item_id as u32, score)),
+    );
 
     if top_items.len() > how_many {
         top_items.select_nth_unstable(how_many);
@@ -457,7 +500,6 @@ fn collect_top_scored_items<'a>(
 
     top_items.sort_unstable();
     top_items.truncate(how_many);
-    top_items
 }
 
 fn top_scored_items_from_contributions(
