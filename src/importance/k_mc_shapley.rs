@@ -268,60 +268,77 @@ fn one_iteration_with_permutation<R: RetrievalBasedModel + Send + Sync, D: Datas
     permutation_index: &[usize],
 ) -> Vec<f64> {
     let qty_training_keys = training_keys_permuted.len();
-    let mut contributions = valid
-        .collect_keys()
-        .into_par_iter()
-        .map(|key| {
+    let validation_keys = valid.collect_keys();
+    // Bound dense zeroing and reduction work by the worker count, while leaving
+    // several tasks per worker for sessions with different query lengths.
+    let chunk_size = validation_keys
+        .len()
+        .div_ceil(current_num_threads() * 4)
+        .max(1);
+    let mut contributions = validation_keys
+        .par_chunks(chunk_size)
+        .map(|keys| {
             let mut local_contributions: Vec<f64> = vec![0.0; qty_training_keys];
-            let entry = valid.__get_entry__(key);
-            if entry.sequences.is_empty() {
-                return local_contributions;
-            }
-            let mut recommended_items = Vec::new();
-            let mut retrieval = model.retrieval_workspace();
-            let mut candidate_neighbors = CandidateNeighbors::new(model.k());
-            let mut agg = model.create_preaggregate();
-            for (sequence_index, sequence) in entry.sequences.into_iter().enumerate() {
-                let input = &sequence.input;
-                let target = sequence.target;
-                let N_q = retrieval.retrieve_all(input);
-                N_q.sort_by_key(|session_score| permutation_index[session_score.id as usize]);
-
-                candidate_neighbors.clear();
-                let mut prev_score = 0.0;
-
-                let metric_binding = metric_factory.create_importance_metric();
-                let metric = metric_binding.as_ref();
-
-                if sequence_index != 0 {
-                    model.reset_preaggregate(&mut agg);
+            for &key in keys {
+                let entry = valid.__get_entry__(key);
+                if entry.sequences.is_empty() {
+                    continue;
                 }
+                let mut recommended_items = Vec::new();
+                let mut retrieval = model.retrieval_workspace();
+                let mut candidate_neighbors = CandidateNeighbors::new(model.k());
+                let mut agg = model.create_preaggregate();
+                for (sequence_index, sequence) in entry.sequences.into_iter().enumerate() {
+                    let input = &sequence.input;
+                    let target = sequence.target;
+                    let N_q = retrieval.retrieve_all(input);
+                    N_q.sort_by_key(|session_score| permutation_index[session_score.id as usize]);
 
-                for neighbor in N_q.iter().copied() {
-                    let (topk_updated, dropped_out) = candidate_neighbors.offer(neighbor);
-                    if topk_updated {
-                        &model.add_to_preaggregate(&mut agg, &input, &neighbor);
+                    candidate_neighbors.clear();
+                    let mut prev_score = 0.0;
 
-                        if dropped_out.is_some() {
-                            &model.remove_from_preaggregate(
-                                &mut agg,
-                                &input,
-                                &dropped_out.unwrap(),
+                    let metric_binding = metric_factory.create_importance_metric();
+                    let metric = metric_binding.as_ref();
+
+                    if sequence_index != 0 {
+                        model.reset_preaggregate(&mut agg);
+                    }
+
+                    for neighbor in N_q.iter().copied() {
+                        let (topk_updated, dropped_out) = candidate_neighbors.offer(neighbor);
+                        if topk_updated {
+                            &model.add_to_preaggregate(&mut agg, &input, &neighbor);
+
+                            if dropped_out.is_some() {
+                                &model.remove_from_preaggregate(
+                                    &mut agg,
+                                    &input,
+                                    &dropped_out.unwrap(),
+                                );
+                            }
+
+                            model.generate_from_preaggregate_into(
+                                input,
+                                &agg,
+                                &mut recommended_items,
                             );
+                            let metric_result = metric.compute(&recommended_items, &target);
+
+                            let new_score = metric_result - prev_score;
+                            prev_score = metric_result;
+                            local_contributions[neighbor.id as usize] += new_score
                         }
-
-                        model.generate_from_preaggregate_into(input, &agg, &mut recommended_items);
-                        let metric_result = metric.compute(&recommended_items, &target);
-
-                        let new_score = metric_result - prev_score;
-                        prev_score = metric_result;
-                        local_contributions[neighbor.id as usize] += new_score
                     }
                 }
             }
             local_contributions
         })
-        .reduce_with(|left, right| left.into_iter().zip(right).map(|(x, y)| x + y).collect())
+        .reduce_with(|mut left, right| {
+            for (sum, value) in left.iter_mut().zip(right) {
+                *sum += value;
+            }
+            left
+        })
         .unwrap_or_else(|| vec![0.0; qty_training_keys]);
 
     let qty_evaluations = valid.num_interactions();
@@ -365,6 +382,77 @@ mod tests {
                     assert_eq!(
                         workspace.permuted_keys[workspace.permutation_index[key]],
                         key as u32
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn batched_contributions_match_independent_session_evaluations() {
+        let train = SessionDataset {
+            sessions: (0..32)
+                .map(|id| {
+                    (
+                        id,
+                        (
+                            (0..8).map(|p| (id as u64 * 3 + p) % 40).collect(),
+                            id as usize,
+                        ),
+                    )
+                })
+                .collect(),
+        };
+        let valid = SessionDataset {
+            sessions: (0..129)
+                .map(|id| {
+                    (
+                        id,
+                        (
+                            (0..(2 + id % 11))
+                                .map(|p| ((id * 7 + p) % 43) as u64)
+                                .collect(),
+                            id as usize,
+                        ),
+                    )
+                })
+                .collect(),
+        };
+        let model = VMISKNN::fit_dataset(&train, 32, 5, 1.0);
+        let config = MetricConfig {
+            importance_metric: MetricType::MRR,
+            evaluation_metrics: vec![],
+            length: 21,
+            alpha: 0.8,
+        };
+        let factory = MetricFactory::new(&config, ProductInfo::new(HashSet::new()));
+        for threads in [1, 4] {
+            let pool = rayon::ThreadPoolBuilder::new()
+                .num_threads(threads)
+                .build()
+                .unwrap();
+            for seed in [1, 42] {
+                let mut expected = vec![0.0; train.len()];
+                for (&key, session) in &valid.sessions {
+                    let single = SessionDataset {
+                        sessions: HashMap::from([(key, session.clone())]),
+                    };
+                    let values = pool.install(|| {
+                        one_iteration_dataset(&model, &factory, &train, &single, 0.0, seed, 1)
+                    });
+                    for (sum, value) in expected.iter_mut().zip(values) {
+                        *sum += value * single.num_interactions() as f64
+                            / valid.num_interactions() as f64;
+                    }
+                }
+                let actual = pool.install(|| {
+                    one_iteration_dataset(&model, &factory, &train, &valid, 0.0, seed, 1)
+                });
+                assert!(expected.iter().any(|value| value.abs() > 1e-6));
+                for (actual, expected) in actual.into_iter().zip(expected) {
+                    assert!(
+                        (actual - expected).abs() <= 1e-12,
+                        "threads={threads}, seed={seed}: {actual} != {expected}"
                     );
                 }
             }

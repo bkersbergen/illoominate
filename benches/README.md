@@ -757,3 +757,14 @@ cross-machine guarantees. Peak heap excludes loaded inputs/model, allocator
 metadata, fragmentation and process RSS. No physical bandwidth, cache counters
 or energy measurements were collected. The root dependency resolution remains
 unchanged; its Rust 1.100 build issue is separate from these optimizations.
+
+## Bounded history and temporal OTTO follow-up
+
+[History layout and OTTO scalability](efficiency-results/README.md) documents
+combined history update/check measurements, bounded dense contribution
+accumulation, full temporal click-only OTTO preparation, and independent
+training/validation/length/catalog sensitivity cases. It includes allocation
+and memory evidence, numerical equivalence, timing regressions and reproducible
+commands. The measurement campaign took approximately 10.8 minutes and reached
+1,048,576 real training sessions with 1.44 million items. Earlier benchmark
+evidence and datasets are preserved.

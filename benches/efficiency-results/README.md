@@ -57,6 +57,97 @@ That probe was stopped after two processes; its evidence is retained in
 problem without relaxing the tolerance. It is not evidence of convergence
 accuracy on cancellation-dominated real histories.
 
+## Dense contribution accumulation on OTTO
+
+Each validation session previously produced a zeroed dense N-element vector.
+The iteration now divides the validation keys into at most four chunks per
+Rayon worker, accumulates each chunk into one dense vector, and reduces vectors
+in place. This bounds dense zeroing/reduction work by O(PN), rather than O(VN),
+for P workers and V validation sessions. It keeps constant-time contribution
+updates and requires no sparse-map lookup or architecture-specific code. The
+per-query candidate, prediction and metric calculations are unchanged. Only
+floating-point addition grouping changes; the absolute tolerance is 1e-12.
+The former collecting reduction may already reuse allocations through Rust's
+iterator specialization; the measured allocation saving comes from fewer
+session buffers, not an assumption that every former merge allocated.
+
+All cases use m=500, k=50, r=1, MRR@21, alpha=0.8, iteration seed 42 and four
+workers. Initialization retains the existing 100 random-scoring passes. Each
+case has two timings per revision in opposite order and one allocation run per
+revision. Below are median seconds; all timing ranges, load times, allocation
+counts and memory measurements are in [otto/phases.csv](otto/phases.csv).
+
+| Training sessions | Validation sessions / prefix queries | Index before / after | Initialization before / after | Iteration before / after |
+|---:|---:|---:|---:|---:|
+| 65,536 | 128 / 299 | 0.428 / 0.490 | 0.319 / 0.323 | 0.0392 / 0.0452 |
+| 262,144 | 128 / 299 | 1.623 / 1.528 | 0.460 / 0.459 | 0.107 / 0.0888 |
+| 1,048,576 | 128 / 299 | 5.705 / 5.577 | 0.699 / 0.696 | 0.258 / 0.143 |
+| 262,144 | 512 / 1,633 | 1.542 / 1.561 | 3.144 / 3.077 | 0.668 / 0.801 |
+| 262,144 | 2,048 / 9,171 | 1.523 / 1.518 | 19.651 / 19.654 | 3.862 / 3.675 |
+
+The million-session corpus contains 26,938,499 clicks and 1,442,652 items;
+iteration speed improves **1.80x**. The 262,144-session corpus has 878,085 items.
+Increasing training count 16x at fixed queries increases the new iteration time
+3.17x and index time 11.38x. These are observed cohort ratios, not asymptotic
+complexity estimates: catalog, length and retrieval overlap also change with N.
+At fixed N, validation prefixes grow 30.67x and iteration time grows 41.39x;
+query lengths and recommendation difficulty vary, so sessions alone do not
+describe validation cost.
+
+| Case | Iteration allocation calls before / after | Requested bytes before / after | Peak extra live heap before / after |
+|---|---:|---:|---:|
+| N=1,048,576, V=128 | 3,754 / 3,642 | 1,119,460,784 / 179,936,688 | 206,618,468 / 97,471,960 |
+| N=262,144, V=2,048 | 75,595 / 73,563 | 4,891,915,024 / 630,502,160 | 56,657,740 / 23,718,592 |
+
+At one million sessions, requested bytes decrease 83.9% and phase peak extra
+heap decreases 52.8%. Whole-process peak working set stays approximately
+1.096 GB: input/index/setup memory dominates that measure. At V=2,048, requested
+bytes decrease 87.1% but runtime improves only 4.8%. Allocation savings are
+structural; runtime benefits are workload dependent.
+
+Timing regressions are retained: N=65,536/V=128 slows 15.3%, N=262,144/V=512
+slows 19.9%, and the long-session case slows 8.3%. Coarse chunks can reduce
+load balancing across sessions with unequal query costs; shared-desktop noise
+and only two repeats prevent attributing these differences conclusively.
+This change trades finer scheduling for bounded dense-buffer work. It is not
+a universal runtime improvement. Cost-aware partitioning or worker-local
+accumulators are possible follow-ups, requiring their own equivalence and
+load-balance evidence rather than more ad hoc thresholds.
+
+| Validation length band | Actual prefix queries (64 sessions) | Iteration before / after (s) | Initialization after (s) |
+|---|---:|---:|---:|
+| 2–5 clicks | 91 | 0.00853 / 0.00814 | 0.0767 |
+| 16–32 clicks | 1,322 | 0.556 / 0.511 | 2.897 |
+| 64–128 clicks (observed maximum 126) | 5,403 | 1.748 / 1.892 | 14.803 |
+
+Training is fixed at 65,536 sessions in these length cases. Prefix count and
+per-prefix length both increase. Materializing every input/remaining-suffix
+pair copies O(L²) items per session; retrieval, sorting neighbors and repeated
+prediction/metric evaluation add query-dependent work. Initialization is the
+largest measured phase on the longest and largest-validation workloads. No
+claim of a measured subroutine-level CPU profile is made here.
+
+| Training item-ID eligibility cap | Actual training items | Training prefixes | Iteration before / after (s) |
+|---|---:|---:|---:|
+| 262,144 | 18,720 | 58,321 | 0.00387 / 0.00128 |
+| 524,288 | 27,408 | 62,431 | 0.00418 / 0.00138 |
+| Full catalog | 272,045 | 1,032,052 | 0.0331 / 0.0304 |
+
+These cases fix N=32,768 and the same 128 validation sessions (299 prefixes).
+They demonstrate catalog/cohort sensitivity, with the confounds described
+below; they do not isolate catalog size. Millisecond timings support only
+directional conclusions. The full temporal dataset was prepared, but the
+11.55-million-session index was not benchmarked.
+
+All 66 OTTO outputs pass 77 complete-vector revision/repeat/instrumentation
+comparisons. The largest absolute difference is 5.421010862427522e-20.
+The new multi-session oracle compares batched contributions against separately
+evaluated sessions, including unequal lengths, unseen items, two seeds and
+1/4 workers. A deliberately incorrect reduction sign makes that oracle fail;
+restoring it passes all **54 release library tests**. The independent
+history-only snapshot passes 53. All 15 Python tests and production Rust
+formatting checks pass; measured snapshot source hashes match the tested source.
+
 ## Measurement interpretation
 
 Allocation binaries count allocation/reallocation calls and requested bytes;
@@ -67,6 +158,19 @@ Windows process peak working set and peak commit cover loading, setup, all
 phases and output; the history fixture itself contains 101 contribution rows.
 Timings come only from binaries without the counting allocator. Tests and data
 preparation run outside the serial measurement campaign.
+
+The history campaign took 180.171 seconds and OTTO took 468.984 seconds;
+including the stopped initial history probe, measurement took approximately
+10.8 minutes. Preparation, compilation, export and verification are excluded.
+The longest measured child took about 48 seconds (27 seconds for OTTO).
+Hardware is an i9-10900KF,
+64 GiB RAM, Windows 11, Balanced power plan and default affinity; see
+[hardware.json](hardware.json). This shared desktop and two timing repeats
+provide directional evidence, not confidence intervals or cross-machine
+guarantees. No hardware counter or physical memory-bandwidth measurements were
+collected. The OTTO comparison is incremental against feature baseline
+162354c; direct main-versus-feature evidence remains in the linked earlier
+campaigns. No new OTTO comparison against main is claimed.
 
 The exporter rechecks saved output hashes, every complete contribution vector,
 repeat/instrumentation equivalence and convergence tolerance before producing
