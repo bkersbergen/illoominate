@@ -229,21 +229,28 @@ pub fn one_iteration_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + 
         .map(|key| {
             let mut local_contributions: Vec<f64> = vec![0.0; qty_training_keys];
             let entry = valid.__get_entry__(key);
+            if entry.sequences.is_empty() {
+                return local_contributions;
+            }
             let mut recommended_items = Vec::new();
             let mut retrieval = model.retrieval_workspace();
-            for sequence in entry.sequences {
+            let mut candidate_neighbors = CandidateNeighbors::new(model.k());
+            let mut agg = model.create_preaggregate();
+            for (sequence_index, sequence) in entry.sequences.into_iter().enumerate() {
                 let input = &sequence.input;
                 let target = sequence.target;
                 let N_q = retrieval.retrieve_all(input);
                 N_q.sort_by_key(|session_score| permutation_index[session_score.id as usize]);
 
-                let mut candidate_neighbors = CandidateNeighbors::new(model.k());
+                candidate_neighbors.clear();
                 let mut prev_score = 0.0;
 
                 let metric_binding = metric_factory.create_importance_metric();
                 let metric = metric_binding.as_ref();
 
-                let mut agg = model.create_preaggregate();
+                if sequence_index != 0 {
+                    model.reset_preaggregate(&mut agg);
+                }
 
                 for neighbor in N_q.iter().copied() {
                     let (topk_updated, dropped_out) = candidate_neighbors.offer(neighbor);
@@ -293,8 +300,8 @@ mod tests {
     use std::collections::HashSet;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    // Deliberately use the trait's allocating prediction fallback. This also
-    // exercises compatibility with model implementations that have no workspace.
+    // Deliberately use the trait's allocating retrieval, prediction and reset
+    // fallbacks to exercise compatibility with models that have no workspace.
     struct AllocatingModel<'a> {
         model: &'a VMISKNN,
         queries: AtomicUsize,
@@ -373,7 +380,8 @@ mod tests {
                 .collect(),
         };
         // One validation entry fixes the reduction tree across worker counts,
-        // while its seven interactions exercise prediction buffer reuse.
+        // while its seven interactions exercise reuse and clearing of retrieval,
+        // prediction, candidate and preaggregate storage.
         let valid = SessionDataset {
             sessions: HashMap::from([(0, (vec![99, 1, 2, 3, 4, 5, 6, 7], 0))]),
         };

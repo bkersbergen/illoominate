@@ -224,3 +224,16 @@ An additional run against prediction reuse alone measured 152 ms / 42.5 ms
 and 848 ms / 261 ms (128/16, 1,000). Criterion detected improvements in the
 first five cases; the last case had outliers and no significant change.
 These are additional full-computation measurements, not isolated retrieval timings.
+
+The candidate heap and VMIS preaggregate are retained across interactions as well.
+Clearing them preserves each query's independent initial state; the generic model
+fallback recreates its initial preaggregate, including any model-specific initial
+contents. The full-computation oracle test exercises this allocating fallback
+against VMIS reuse. The preaggregate still reserves its existing 1,000-item capacity,
+but once per validation entry rather than once per interaction.
+
+Compared with retrieval reuse alone, the next full-computation run measured
+146 ms / 38.9 ms (128/16, 120 iterations), 1.42 s / 395 ms (512/64, 120),
+and 763 ms / 214 ms (128/16, 1,000), with one/four workers respectively.
+Criterion detected improvements in five cases; 512/64 with four workers showed
+no significant change. No contribution arithmetic or parallel grouping changed.

@@ -8,6 +8,10 @@ pub struct CandidateNeighbors {
 }
 
 impl CandidateNeighbors {
+    pub(crate) fn clear(&mut self) {
+        self.closest_neighbors.clear();
+    }
+
     pub fn new(k: usize) -> Self {
         Self {
             closest_neighbors: BinaryHeap::with_capacity(k),

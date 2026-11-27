@@ -239,6 +239,10 @@ impl RetrievalBasedModel for VMISKNN {
         HashMap::with_capacity(1000)
     }
 
+    fn reset_preaggregate(&self, agg: &mut HashMap<u64, f64>) {
+        agg.clear();
+    }
+
     fn add_to_preaggregate<T: AsRef<Scored>>(
         &self,
         agg: &mut HashMap<u64, f64>,

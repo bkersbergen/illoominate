@@ -53,6 +53,12 @@ pub trait RetrievalBasedModel {
 
     fn create_preaggregate(&self) -> HashMap<u64, f64>;
 
+    /// Restore the initial preaggregate for an independent query. Models with
+    /// empty initial state can clear it while retaining its allocation.
+    fn reset_preaggregate(&self, agg: &mut HashMap<u64, f64>) {
+        *agg = self.create_preaggregate();
+    }
+
     fn add_to_preaggregate<T: AsRef<Scored>>(
         &self,
         agg: &mut HashMap<u64, f64>,
