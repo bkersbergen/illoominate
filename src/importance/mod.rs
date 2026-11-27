@@ -13,6 +13,7 @@ use crate::sessrec::vmisknn::Scored;
 pub mod candidate_neighbors;
 pub mod k_loo;
 pub mod k_mc_shapley;
+mod mc_history;
 pub mod mc_utils;
 
 pub trait RetrievalBasedModel {

@@ -1,3 +1,4 @@
+use crate::importance::mc_history::mean_normalized_error;
 use crate::importance::{Dataset, RetrievalBasedModel};
 use crate::metrics::{Metric, MetricFactory};
 use crate::sessrec::types::SessionId;
@@ -173,22 +174,11 @@ pub fn error_dataset(mem: &HashMap<SessionId, Vec<f64>>, qty_minimal_mc_iteratio
     (0..window)
         .into_par_iter()
         .filter_map(|iteration| {
-            let mut sum = 0.0;
-            let mut count = 0;
-            for means in trailing_means.chunks_exact(window) {
-                let last = means[window - 1];
-                let divisor = if last.abs() < 1e-12 {
-                    1e-12
-                } else {
-                    last.abs()
-                };
-                let value = ((means[iteration] - last) / divisor + 1e-12).abs();
-                if !value.is_nan() {
-                    sum += value;
-                    count += 1;
-                }
-            }
-            (count > 0).then(|| sum / count as f64)
+            mean_normalized_error(
+                trailing_means
+                    .chunks_exact(window)
+                    .map(|means| (means[iteration], means[window - 1])),
+            )
         })
         .max_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal))
         .unwrap_or(0.0)

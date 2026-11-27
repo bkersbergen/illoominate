@@ -117,3 +117,52 @@ These isolated materialization gains are not overall evaluation speedups.
 Regression tests cover repeated items, prefixes, suffixes, timestamps, missing
 and short sessions, existing integer-conversion behavior, and independent owned
 outputs.
+
+## Bounded Monte Carlo history
+
+```text
+cargo bench --bench benchmark_mc_history
+```
+
+This benchmark compares retained contribution vectors against the private
+bounded history implementation in the same executable. Both receive identical
+precomputed contributions for 256 sessions and 100 or 1,000 iterations, check
+convergence every ten iterations starting at 100, and produce final session
+means. Fixture construction and Rayon pool creation are excluded; history
+allocation, updates, checks and final output construction are included. The
+retained version uses the optimized public convergence function from the first
+change. This isolates history management, excluding model evaluation and
+permutation generation.
+
+Each session now retains at most 100 running means in a ring, two sequential
+totals, and an iteration count. The two totals preserve the original floating
+point identities: convergence accumulates from positive zero, while final
+importance uses the negative-zero identity of `Iterator::sum`. Contributions,
+permutations, prediction logic, parallel reductions and convergence-check
+scheduling are unchanged. Errors and final importance values are compared
+bit-for-bit with retained samples over 1,003 iterations and one/four workers,
+including ring wraparound, signed zeros, tiny values, cancellation, NaNs and
+infinities. Tests use the same HashMap hasher and traversal order; this preserves
+existing arithmetic rather than introducing a new cross-run determinism claim.
+
+For `N` sessions and `T` iterations, history payload is bounded by `800 * N`
+bytes instead of `8 * N * T` bytes, excluding collection overhead and spare
+capacity. The ring reserves all 100 slots on a session's first contribution;
+runs shorter than 100 iterations can therefore reserve more history space than
+before. Each convergence check uses only a vector of session references rather
+than another matrix of trailing means, and performs no prefix rescan. Updating
+the history still processes every contribution. These bounds are structural;
+they do not imply a fixed end-to-end runtime improvement.
+
+Local estimates with the environment and exploratory settings above:
+
+| Workers | Iterations | Retained history | Bounded history |
+| --- | --- | --- | --- |
+| 1 | 100 | 0.539 ms | 0.413 ms |
+| 1 | 1,000 | 19.0 ms | 10.2 ms |
+| 4 | 100 | 0.455 ms | 0.381 ms |
+| 4 | 1,000 | 9.75 ms | 6.16 ms |
+
+The one-worker measurements had outliers. These short synthetic runs demonstrate
+local history-management timings; representative dataset measurements remain
+necessary for end-to-end performance claims.

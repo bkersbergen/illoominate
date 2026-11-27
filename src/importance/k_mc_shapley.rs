@@ -7,7 +7,8 @@ use std::marker::{Send, Sync};
 use std::time::Instant;
 
 use crate::importance::candidate_neighbors::CandidateNeighbors;
-use crate::importance::mc_utils::{error_dataset, random_score_dataset};
+use crate::importance::mc_history::McHistory;
+use crate::importance::mc_utils::random_score_dataset;
 use crate::importance::{mc_utils, Dataset, Importance, RetrievalBasedModel};
 
 use crate::metrics::MetricFactory;
@@ -141,7 +142,7 @@ fn importance_kmc_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + Syn
     min_shapley_num_iterations: usize,
     seed: usize,
 ) -> HashMap<u32, f64> {
-    let mut mem_tmc: HashMap<u32, Vec<f64>> = HashMap::with_capacity(train.len());
+    let mut mem_tmc = McHistory::new(train.len());
     log::info!("random_score_dataset()");
     log::info!("metric_factory: {:?}", metric_factory);
     let (random_score, _random_stddev_score) = random_score_dataset(model, metric_factory, valid);
@@ -171,11 +172,7 @@ fn importance_kmc_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + Syn
 
         let performance: f64 = marginal_contribs.par_iter().sum();
 
-        for &key in train.collect_keys().iter() {
-            let entry = mem_tmc.entry(key).or_default();
-            let marginal_contribution = marginal_contribs[key as usize];
-            entry.push(marginal_contribution);
-        }
+        mem_tmc.push(&train.collect_keys(), &marginal_contribs);
         let duration = iter_start.elapsed().as_secs_f64();
         let current_message: String = format!(
             "Time/iter: {:.1}s | Metric Score: {:.3} | MC error: {:.1} (goal: {:.1})",
@@ -198,7 +195,7 @@ fn importance_kmc_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + Syn
         if qty_actual_iterations % convergence_check_every == 0
             && qty_actual_iterations >= min_shapley_num_iterations
         {
-            mc_error = error_dataset(&mem_tmc, min_shapley_num_iterations);
+            mc_error = mem_tmc.error(min_shapley_num_iterations);
             log::debug!("mc_error: {:?}", mc_error);
             if mc_error < convergence_threshold {
                 break;
@@ -207,15 +204,7 @@ fn importance_kmc_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + Syn
     }
     progress.finish(qty_actual_iterations, &last_message);
 
-    // Calculate average for each session id
-    let mut kmc: HashMap<u32, f64> = HashMap::with_capacity(mem_tmc.len());
-
-    for (key, importances) in mem_tmc.into_iter() {
-        let average_importance = importances.iter().sum::<f64>() / importances.len() as f64;
-        kmc.insert(key, average_importance);
-    }
-
-    kmc
+    mem_tmc.into_means()
 }
 
 #[allow(non_snake_case)]
