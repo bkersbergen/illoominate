@@ -50,3 +50,42 @@ dependencies and lockfile were not changed. Python 3.11's installation directory
 was on PATH for the linked Python DLL. Reproduce with the repository's compatible
 toolchain, or apply the same isolated dependency resolution to both revisions;
 do not compare results built with differing dependencies.
+
+## Leave-one-out neighbor workspace
+
+```text
+cargo bench --bench benchmark_loo_workspace -- --save-baseline before
+cargo bench --bench benchmark_loo_workspace -- --baseline before
+```
+
+Use the same benchmark source on both revisions, as above. This benchmark runs
+complete KLoo importance evaluation with VMISKNN, 128 training sessions, 16
+validation sessions, eight items per session, a 32-item vocabulary, MRR@21,
+`m = 128`, `k = 10` or `50`, and one or four workers. Dataset and model creation
+are excluded from timing. Session IDs are dense; items and timestamps are
+generated deterministically. HashMap seeds remain randomized as in production.
+
+KLoo now retains one neighbor vector per active validation entry. Clearing and
+refilling it preserves neighbor order and scores, while removing an allocation
+for each nonempty omitted-neighbor prediction. Capacity grows only when a later
+interaction needs more neighbors, and stays bounded by the largest neighborhood
+in that entry. It does not reserve the model's configured `k` for empty entries.
+Prediction allocations and the parallel contribution reduction are unchanged.
+Tests compare utilities bit-for-bit against independently removing and truncating
+the full neighbor list, including `k = 0`, empty retrieval, and neighborhoods
+smaller than, equal to and larger than `k`.
+
+On the environment above, with the same exploratory Criterion settings:
+
+| Workers | k | Allocating estimate | Workspace estimate |
+| --- | --- | --- | --- |
+| 1 | 10 | 2.02 ms | 1.95 ms |
+| 1 | 50 | 16.5 ms | 16.2 ms |
+| 4 | 10 | 0.585 ms | 0.514 ms |
+| 4 | 50 | 4.29 ms | 4.19 ms |
+
+The four-worker `k = 10` result was noisy and not statistically significant.
+The other local improvements were approximately 2–3%; the allocation reduction
+is structural and does not imply the same speedup on other datasets. Full
+library tests were run serially because existing configuration tests modify and
+assert the process-wide logging level, which can race in parallel test runs.

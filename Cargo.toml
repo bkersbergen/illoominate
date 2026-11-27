@@ -55,6 +55,10 @@ harness = false
 name = "benchmark_convergence"
 harness = false
 
+[[bench]]
+name = "benchmark_loo_workspace"
+harness = false
+
 #[[test]]
 #name = "unit-tests"
 #path = "tests/unit_tests/sessrec"
