@@ -1,2 +1,0 @@
-# Preserve the pinned benchmark lock checksum on every platform.
-Cargo.lock -text
