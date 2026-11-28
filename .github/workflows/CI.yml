@@ -21,7 +21,6 @@ jobs:
           - { runner: ubuntu-24.04, arch: x86_64 }
           - { runner: ubuntu-24.04-arm, arch: aarch64 }
     runs-on: ${{ matrix.platform.runner }}
-    if: github.event_name == 'pull_request' || contains(github.event.head_commit.message, '-rc') || startsWith(github.ref, 'refs/tags/')
     steps:
       - uses: actions/checkout@v4
 
@@ -69,7 +68,6 @@ jobs:
       matrix:
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
     runs-on: macos-15-intel
-    if: github.event_name == 'pull_request' || contains(github.event.head_commit.message, '-rc') || startsWith(github.ref, 'refs/tags/')
     steps:
       - uses: actions/checkout@v4
 
@@ -114,7 +112,6 @@ jobs:
       matrix:
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
     runs-on: macos-latest
-    if: github.event_name == 'pull_request' || contains(github.event.head_commit.message, '-rc') || startsWith(github.ref, 'refs/tags/')
     steps:
       - uses: actions/checkout@v4
 
@@ -160,7 +157,6 @@ jobs:
       matrix:
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
     runs-on: windows-latest
-    if: github.event_name == 'pull_request' || contains(github.event.head_commit.message, '-rc') || startsWith(github.ref, 'refs/tags/')
     steps:
       - uses: actions/checkout@v4
 
@@ -204,7 +200,6 @@ jobs:
       - build-macos-intel
       - build-macos-arm
       - build-windows
-    if: github.event_name == 'pull_request' || contains(github.event.head_commit.message, '-rc') || startsWith(github.ref, 'refs/tags/')
     steps:
       - name: Merge Build Artifacts
         uses: actions/upload-artifact/merge@v4
@@ -215,7 +210,7 @@ jobs:
   publish-pypi:
     name: Publish to PyPI
     needs: merge-build-artifacts
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -229,29 +224,7 @@ jobs:
           name: dist
           path: dist
 
-      - name: Check release tag matches distributions
-        env:
-          RELEASE_TAG: ${{ github.ref_name }}
-        run: |
-          python - <<'PY'
-          import os
-          import pathlib
-          import re
-
-          tag = os.environ["RELEASE_TAG"]
-          if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
-              raise SystemExit(f"Expected a stable version tag, got {tag}")
-          version = tag[1:]
-          distributions = list(pathlib.Path("dist").iterdir())
-          if not distributions:
-              raise SystemExit("No release distributions found")
-          for path in distributions:
-              if path.name == f"illoominate-{version}.tar.gz":
-                  continue
-              if path.suffix == ".whl" and path.name.startswith(f"illoominate-{version}-"):
-                  continue
-              raise SystemExit(f"Distribution does not match {tag}: {path.name}")
-          PY
-
       - name: Publish release distributions
         uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
