@@ -104,8 +104,13 @@ pub fn create_metric_config(app_config: &IlloominateConfig) -> MetricConfig {
 mod tests {
     use std::fs::File;
     use std::io::Write;
+    use std::sync::Mutex;
 
     use super::*;
+
+    // Every config load changes the process-wide log level. Hold this through
+    // assertions too, so another config test cannot overwrite that level.
+    static LOG_LEVEL_LOCK: Mutex<()> = Mutex::new(());
 
     fn create_test_config(file_path: &str, content: &str) -> std::io::Result<()> {
         let mut file = File::create(file_path)?;
@@ -115,6 +120,7 @@ mod tests {
 
     #[test]
     fn test_config_loading() {
+        let _log_level_guard = LOG_LEVEL_LOCK.lock().unwrap();
         // Create a temporary config file for testing
         let test_config_file = "test_config.toml";
         let config_content = r#"
@@ -156,6 +162,7 @@ mod tests {
 
     #[test]
     fn test_config_with_missing_optional_values() {
+        let _log_level_guard = LOG_LEVEL_LOCK.lock().unwrap();
         let test_config_file = "test_config_missing_optional.toml";
         let config_content = r#"
         [model]
@@ -185,6 +192,7 @@ mod tests {
 
     #[test]
     fn test_config_loading_with_optional_logging_debug() {
+        let _log_level_guard = LOG_LEVEL_LOCK.lock().unwrap();
         let test_config_file = "test_config_with_logging.toml";
         let config_content = r#"
         [model]
@@ -216,6 +224,7 @@ mod tests {
 
     #[test]
     fn test_config_loading_with_metric_type() {
+        let _log_level_guard = LOG_LEVEL_LOCK.lock().unwrap();
         let test_config_file = "test_config_with_metric_type.toml";
         let config_content = r#"
         [model]
