@@ -3,8 +3,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 location='data/nowplaying1m/processed'
-train_df = pd.read_csv(f'{location}/train.csv', sep='\t')
-validation_df = pd.read_csv(f'{location}/valid.csv', sep='\t')
+train_df = pd.read_csv(f'{location}/train.csv', sep='\t', engine="pyarrow", dtype_backend="pyarrow")
+validation_df = pd.read_csv(f'{location}/valid.csv', sep='\t', engine="pyarrow", dtype_backend="pyarrow")
 
 loo_values = illoominate.data_loo_values(
     train_df=train_df,

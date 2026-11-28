@@ -76,10 +76,12 @@ venv\Scripts\activate     # Activate the virtualenv (Windows)
 
 ### Example 1: Data Leave-One-Out values for Next-Basket Recommendations with TIFU-kNN
 
+Illoominate supports memory-efficient Arrow-backed Pandas DataFrames with transparent identifier mapping.
+
 ```python
 # Load training and validation datasets
-train_df = pd.read_csv('data/tafeng/processed/train.csv', sep='\t')
-validation_df = pd.read_csv('data/tafeng/processed/valid.csv', sep='\t')
+train_df = pd.read_csv('data/tafeng/processed/train.csv', sep='\t', engine="pyarrow", dtype_backend="pyarrow")
+validation_df = pd.read_csv('data/tafeng/processed/valid.csv', sep='\t', engine="pyarrow", dtype_backend="pyarrow")
 
 #  Data Leave-One-Out values
 loo_values = illoominate.data_loo_values(
@@ -113,8 +115,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 # Load training and validation datasets
-train_df = pd.read_csv("data/nowplaying1m/train.csv", sep='\t')
-validation_df = pd.read_csv("data/nowplaying1m/valid.csv", sep='\t')
+train_df = pd.read_csv("data/nowplaying1m/train.csv", sep='\t', engine="pyarrow", dtype_backend="pyarrow")
+validation_df = pd.read_csv("data/nowplaying1m/valid.csv", sep='\t', engine="pyarrow", dtype_backend="pyarrow")
 
 # Compute Data Shapley values
 shapley_values = illoominate.data_shapley_values(
@@ -169,8 +171,8 @@ To compute Data Shapley values for next-basket recommendations, use the _Tafeng_
 
 ```python
 # Load training and validation datasets
-train_df = pd.read_csv('data/tafeng/processed/train.csv', sep='\t')
-validation_df = pd.read_csv('data/tafeng/processed/valid.csv', sep='\t')
+train_df = pd.read_csv('data/tafeng/processed/train.csv', sep='\t', engine="pyarrow", dtype_backend="pyarrow")
+validation_df = pd.read_csv('data/tafeng/processed/valid.csv', sep='\t', engine="pyarrow", dtype_backend="pyarrow")
 
 # Compute Data Shapley values
 shapley_values = illoominate.data_shapley_values(
@@ -203,10 +205,10 @@ import illoominate
 import matplotlib.pyplot as plt
 import pandas as pd
 
-train_df = pd.read_csv('data/rsc15_100k/processed/train.csv', sep='\t')
-validation_df = pd.read_csv('data/rsc15_100k/processed/valid.csv', sep='\t')
+train_df = pd.read_csv('data/rsc15_100k/processed/train.csv', sep='\t', engine="pyarrow", dtype_backend="pyarrow")
+validation_df = pd.read_csv('data/rsc15_100k/processed/valid.csv', sep='\t', engine="pyarrow", dtype_backend="pyarrow")
 # rsc15 items considered sustainable. (Randomly chosen for this dataset) 
-sustainable_df = pd.read_csv('data/rsc15_100k/processed/sustainable.csv', sep='\t')
+sustainable_df = pd.read_csv('data/rsc15_100k/processed/sustainable.csv', sep='\t', engine="pyarrow", dtype_backend="pyarrow")
 
 importance = illoominate.data_loo_values(
     train_df=train_df,
@@ -263,8 +265,8 @@ import illoominate
 import pandas as pd
 
 # Load training and validation datasets
-train_df = pd.read_csv("data/nowplaying1m/train.csv", sep="\t")
-validation_df = pd.read_csv("data/nowplaying1m/valid.csv", sep="\t")
+train_df = pd.read_csv("data/nowplaying1m/train.csv", sep="\t", engine="pyarrow", dtype_backend="pyarrow")
+validation_df = pd.read_csv("data/nowplaying1m/valid.csv", sep="\t", engine="pyarrow", dtype_backend="pyarrow")
 
 # Define model and evaluation parameters
 model = 'vmis'
