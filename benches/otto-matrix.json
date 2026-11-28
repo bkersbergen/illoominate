@@ -1,0 +1,130 @@
+[
+  {
+    "name": "train-64k",
+    "labels": [
+      "main",
+      "integration"
+    ],
+    "inputs": [
+      "train.tsv",
+      "valid.tsv"
+    ],
+    "args": [
+      65536,
+      128,
+      4
+    ]
+  },
+  {
+    "name": "train-256k",
+    "labels": [
+      "main",
+      "integration"
+    ],
+    "inputs": [
+      "train.tsv",
+      "valid.tsv"
+    ],
+    "args": [
+      262144,
+      128,
+      4
+    ]
+  },
+  {
+    "name": "train-1m",
+    "labels": [
+      "main",
+      "integration"
+    ],
+    "inputs": [
+      "train.tsv",
+      "valid.tsv"
+    ],
+    "args": [
+      1048576,
+      128,
+      4
+    ]
+  },
+  {
+    "name": "validation-512",
+    "labels": [
+      "main",
+      "integration"
+    ],
+    "inputs": [
+      "train.tsv",
+      "valid.tsv"
+    ],
+    "args": [
+      262144,
+      512,
+      4
+    ]
+  },
+  {
+    "name": "validation-2048",
+    "labels": [
+      "main",
+      "integration"
+    ],
+    "inputs": [
+      "train.tsv",
+      "valid.tsv"
+    ],
+    "args": [
+      262144,
+      2048,
+      4
+    ]
+  },
+  {
+    "name": "length-short",
+    "labels": [
+      "main",
+      "integration"
+    ],
+    "inputs": [
+      "train.tsv",
+      "length-short.tsv"
+    ],
+    "args": [
+      65536,
+      64,
+      4
+    ]
+  },
+  {
+    "name": "length-medium",
+    "labels": [
+      "main",
+      "integration"
+    ],
+    "inputs": [
+      "train.tsv",
+      "length-medium.tsv"
+    ],
+    "args": [
+      65536,
+      64,
+      4
+    ]
+  },
+  {
+    "name": "length-long",
+    "labels": [
+      "main",
+      "integration"
+    ],
+    "inputs": [
+      "train.tsv",
+      "length-long.tsv"
+    ],
+    "args": [
+      65536,
+      64,
+      4
+    ]
+  }
+]

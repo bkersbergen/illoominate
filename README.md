@@ -364,6 +364,23 @@ KMC-Shapley (K Monte Carlo Shapley) is a novel algorithm specifically designed f
 
 This algorithmic approach enables scalable Data Shapley value computation on datasets with millions of interactions, making it practical for real-world recommendation systems.
 
+## Computational scalability
+
+Reusable retrieval and prediction workspaces, worker-bounded contribution
+accumulation, streamed session sequences and a 100-row running-mean ring reduce
+allocation traffic and retain bounded Monte Carlo history. For N training
+sessions, V validation sessions and M iterations, total iterative bookkeeping
+falls from O(MVN + NM²) to O(M(V + N)), and auxiliary space from O(NM) to O(N),
+assuming bounded workers, convergence window, session lengths, neighborhood sizes
+and per-query recommendation work, with V=O(N). These are structural bounds, excluding input
+and index storage; recommendation costs can exceed the bounded-query assumption.
+
+A matched OTTO benchmark with 1,048,576 training sessions measured a **2.97× faster
+individual Monte Carlo iteration** and **97.1% fewer requested allocation bytes**.
+This is a phase measurement on one host, not an end-to-end Shapley speedup.
+[Benchmark methods, evidence and reproduction](benches/README.md) distinguish
+these empirical observations from the theoretical bounds.
+
 ### Development Installation
 
 To get started with developing **<span style="font-variant: small-caps;">Illoominate</span>** or conducting the experiments from the paper, follow these steps:

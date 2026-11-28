@@ -1,0 +1,50 @@
+[
+  {
+    "name": "n65536-h100",
+    "labels": [
+      "main",
+      "integration"
+    ],
+    "args": [
+      65536,
+      100,
+      3
+    ]
+  },
+  {
+    "name": "n65536-h1000",
+    "labels": [
+      "main",
+      "integration"
+    ],
+    "args": [
+      65536,
+      1000,
+      3
+    ]
+  },
+  {
+    "name": "n262144-h100",
+    "labels": [
+      "main",
+      "integration"
+    ],
+    "args": [
+      262144,
+      100,
+      3
+    ]
+  },
+  {
+    "name": "n262144-h1000",
+    "labels": [
+      "main",
+      "integration"
+    ],
+    "args": [
+      262144,
+      1000,
+      3
+    ]
+  }
+]
