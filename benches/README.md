@@ -3,7 +3,8 @@
 This directory retains the final cumulative OTTO iteration and synthetic history
 benchmarks. Both use identical workloads and pinned dependencies across revisions,
 with separate release binaries for timing and allocation counting. Existing
-Criterion Shapley and LOO benchmarks remain available. The integration manifest
+Criterion Shapley and LOO sources remain as commented historical scaffolding
+(they have no executable `main`). The integration manifest
 is [INTEGRATION.md](INTEGRATION.md).
 
 ## Structural complexity
@@ -172,9 +173,10 @@ The fixed matrices separate training size, validation size and session length.
 
 At the historical baseline and curated integration revisions, root Cargo.lock
 failed locked resolution on Cargo/Rust 1.100, and ethnum 1.5.0 failed compilation.
-Main now includes the separate build-reproducibility corrections: the root lock
-records package version 1.0.0 and ethnum 1.5.3. The isolated helper
-copies source and the separate [benchmark lock](Cargo.lock), including ethnum
+The `82cb2ad` main revision includes the separate build-reproducibility
+corrections: its root lock records package version 1.0.0 and ethnum 1.5.3.
+The isolated helper uses the frozen [1.0.0 benchmark manifest](Cargo.toml)
+from that revision and the separate [benchmark lock](Cargo.lock), including ethnum
 1.5.3, for **both** revisions. Its SHA-256 is
 `6fa78b2c8c7dc1af429cd649e0d422b48de39ed474682d868b80593358c5e615`.
 It cleans only the Illoominate package in the selected target directory before
@@ -189,3 +191,13 @@ checking also exposes existing formatting in `src/nbr/tifuknn/mod.rs`; scoped
 changed-source checks avoid unrelated formatting edits. Dense session IDs remain
 an inherited requirement. Python tooling tests cover benchmark tooling, not a
 Python wheel integration suite.
+
+
+## Dependency modernization
+
+The 1.1.0 root dependency graph is intentionally separate from this historical
+resolution. Run the historical helper from the documented historical revisions
+when reproducing the original claims; its `--revision` selects source only,
+not a modern dependency matrix. Do not use it to validate 1.1.0 dependencies.
+See the [1.1.0 migration and validation report](../docs/dependency-modernization-1.1.0.md)
+for root-lockfile checks and the bounded regression comparison.

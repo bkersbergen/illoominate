@@ -299,6 +299,21 @@ pub fn error_dataset(mem: &HashMap<SessionId, Vec<f64>>, qty_minimal_mc_iteratio
 #[cfg(test)]
 mod random_score_test {
     use super::*;
+
+    #[test]
+    fn seeded_permutation_matches_1_0_0() {
+        // Captured with rand 0.8.5; protects the scientific sampling contract.
+        let mut ids: Vec<u32> = (0..31).collect();
+        shuffle_permutation(&mut ids, 41, 1);
+        assert_eq!(
+            ids,
+            [
+                14, 25, 21, 27, 19, 26, 3, 30, 1, 17, 20, 18, 6, 11, 5, 8, 10, 0, 2, 12, 28, 13,
+                22, 9, 24, 16, 23, 29, 7, 15, 4
+            ]
+        );
+    }
+
     use crate::metrics::{product_info::ProductInfo, MetricConfig, MetricType};
     use crate::sessrec::{types::SessionDataset, vmisknn::VMISKNN};
     use std::collections::HashSet;

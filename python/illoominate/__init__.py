@@ -30,7 +30,7 @@ def _create_index(frame: pl.DataFrame, source_col: str, index_col: str) -> pl.Da
     return (
         frame.select(source_col)
         .unique()
-        .with_row_count(name=index_col)
+        .with_row_index(name=index_col)
         .with_columns(pl.col(index_col).cast(pl.Int64))
     )
 

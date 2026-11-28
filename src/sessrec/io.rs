@@ -367,7 +367,7 @@ mod tests {
     use super::*;
 
     fn prepare_python() {
-        pyo3::prepare_freethreaded_python();
+        pyo3::Python::initialize();
     }
 
     #[test]

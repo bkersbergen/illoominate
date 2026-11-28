@@ -1,5 +1,5 @@
 # development-only tooling
-maturin==1.7.4
+maturin==1.16.0
 
 jupyter
 matplotlib

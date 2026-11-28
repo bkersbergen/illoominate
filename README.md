@@ -386,8 +386,11 @@ these empirical observations from the theoretical bounds.
 To get started with developing **<span style="font-variant: small-caps;">Illoominate</span>** or conducting the experiments from the paper, follow these steps:
 
 Requirements:
-- Rust >= 1.82
+- Rust >= 1.95 (required by the current Polars dependency graph)
 - Python >= 3.10
+
+Dependency versions, compatibility exceptions, MSRV and validation for 1.1.0 are
+recorded in the [dependency modernization report](docs/dependency-modernization-1.1.0.md).
 
 1. Clone the repository:
 ```bash

@@ -75,13 +75,9 @@ fn debug_sbr(pydf: PyDataFrame) -> PyResult<PyDataFrame> {
         results.push(interaction);
     }
 
-    let session_ids =
-        polars::prelude::Column::Series(Series::new("session_id".into(), &[606u64, 2, 3, 4, 607]));
-    let item_ids = polars::prelude::Column::Series(Series::new(
-        "item_id".into(),
-        &[107u64, 102, 113, 104, 105],
-    ));
-    let timestamps = polars::prelude::Column::Series(Series::new(
+    let session_ids = Series::new("session_id".into(), &[606u64, 2, 3, 4, 607]).into_column();
+    let item_ids = Series::new("item_id".into(), &[107u64, 102, 113, 104, 105]).into_column();
+    let timestamps = Series::new(
         "timestamp".into(),
         &[
             1609459200u64,
@@ -90,10 +86,11 @@ fn debug_sbr(pydf: PyDataFrame) -> PyResult<PyDataFrame> {
             1609459380,
             1609459440,
         ],
-    ));
+    )
+    .into_column();
 
     // Create a DataFrame from the series
-    let df = DataFrame::new(vec![session_ids, item_ids, timestamps])
+    let df = DataFrame::new(5, vec![session_ids, item_ids, timestamps])
         .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(e.to_string()))?;
 
     Ok(PyDataFrame(df))
@@ -319,10 +316,13 @@ fn metrics_to_pydataframe(metrics: &[(String, f64)]) -> PyResult<PyDataFrame> {
         metric_score.push(*score);
     }
 
-    let df = DataFrame::new(vec![
-        polars::prelude::Column::Series(Series::new("metric".into(), &metric_name)),
-        polars::prelude::Column::Series(Series::new("score".into(), &metric_score)),
-    ])
+    let df = DataFrame::new(
+        metrics.len(),
+        vec![
+            Series::new("metric".into(), &metric_name).into_column(),
+            Series::new("score".into(), &metric_score).into_column(),
+        ],
+    )
     .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(e.to_string()))?;
 
     Ok(PyDataFrame(df))
@@ -341,10 +341,13 @@ fn convert_to_py_result(
         scores.push(score);
     }
 
-    let df = DataFrame::new(vec![
-        polars::prelude::Column::Series(Series::new(id_column_name.into(), &ids)),
-        polars::prelude::Column::Series(Series::new("score".into(), &scores)),
-    ])
+    let df = DataFrame::new(
+        ids.len(),
+        vec![
+            Series::new(id_column_name.into(), &ids).into_column(),
+            Series::new("score".into(), &scores).into_column(),
+        ],
+    )
     .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(e.to_string()))?;
 
     Ok(PyDataFrame(df))
