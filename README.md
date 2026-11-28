@@ -389,6 +389,9 @@ Requirements:
 - Rust >= 1.95 (required by the current Polars dependency graph)
 - Python >= 3.10
 
+Dependency versions, compatibility exceptions, MSRV and validation for 1.1.0 are
+recorded in the [dependency modernization report](docs/dependency-modernization-1.1.0.md).
+
 1. Clone the repository:
 ```bash
 git clone https://github.com/bkersbergen/illoominate.git
