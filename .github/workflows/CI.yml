@@ -39,7 +39,7 @@ jobs:
         uses: PyO3/maturin-action@v1
         with:
           maturin-version: "1.16.0"
-          rust-toolchain: "1.95.0"
+          rust-toolchain: "1.100.1"
           manylinux: "2_28"
           target: ${{ matrix.platform.arch }}
           args: --release --locked --interpreter python${{ matrix.python-version }}
@@ -80,8 +80,8 @@ jobs:
 
       - name: Install Rust toolchain
         run: |
-          rustup toolchain install 1.95.0 --profile minimal
-          rustup default 1.95.0
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
 
       - name: Install dependencies
         run: |
@@ -125,8 +125,8 @@ jobs:
 
       - name: Install Rust toolchain
         run: |
-          rustup toolchain install 1.95.0 --profile minimal
-          rustup default 1.95.0
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
 
       - name: Install dependencies
         run: |
@@ -171,8 +171,8 @@ jobs:
 
       - name: Install Rust toolchain
         run: |
-          rustup toolchain install 1.95.0 --profile minimal
-          rustup default 1.95.0
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
 
       - name: Install dependencies
         run: |
