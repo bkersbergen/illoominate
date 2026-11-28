@@ -16,6 +16,86 @@ mod workspace_tests {
     use super::*;
 
     #[test]
+    fn owned_constructor_reuses_items_and_preserves_index_and_predictions() {
+        let train = SessionDataset {
+            sessions: [
+                (0, (vec![3, 1, 3, 2], 7)),
+                (3, (vec![9, 3, 1], 7)),
+                (8, (vec![2, 9], 1)),
+            ]
+            .into_iter()
+            .collect(),
+        };
+        let allocations: HashMap<_, _> = train
+            .sessions
+            .iter()
+            .map(|(&id, (items, _))| (id, items.as_ptr()))
+            .collect();
+        let expected = VMISKNN::fit_dataset(&train, 1, 2, 1.0);
+        let actual = VMISKNN::fit_dataset_owned(train, 1, 2, 1.0);
+        assert_eq!(
+            expected.index.item_to_top_sessions_ordered,
+            actual.index.item_to_top_sessions_ordered
+        );
+        assert_eq!(
+            expected.index.session_to_max_time_stamp,
+            actual.index.session_to_max_time_stamp
+        );
+        assert_eq!(
+            expected.index.session_to_items_sorted,
+            actual.index.session_to_items_sorted
+        );
+        for (id, allocation) in allocations {
+            assert_eq!(
+                actual.index.session_to_items_sorted[id as usize].as_ptr(),
+                allocation
+            );
+        }
+        for ids in [vec![1], vec![9, 3], vec![2, 2, 1], vec![99]] {
+            let query = ids.into_iter().map(|id| Scored::new(id, 1.0)).collect();
+            assert_eq!(actual.retrieve_all(&query), expected.retrieve_all(&query));
+            assert_eq!(actual.predict(&query), expected.predict(&query));
+        }
+    }
+
+    #[test]
+    fn bounded_inversion_matches_stable_association_sort() {
+        let sessions = SessionDataset {
+            sessions: (0..160)
+                .map(|id| {
+                    (
+                        id * 3,
+                        (vec![id as u64 % 7, 2, 2, id as u64], id as usize % 5),
+                    )
+                })
+                .collect(),
+        };
+        for m in [0, 1, 4, 20, 200] {
+            let mut associations: HashMap<ItemId, Vec<(Time, SessionId)>> = HashMap::new();
+            for (&session, (items, time)) in &sessions.sessions {
+                for &item in items.iter().unique() {
+                    associations.entry(item).or_default().push((*time, session));
+                }
+            }
+            let expected: HashMap<_, _> = associations
+                .into_iter()
+                .map(|(item, mut values)| {
+                    values.sort_by(|a, b| b.0.cmp(&a.0));
+                    (
+                        item,
+                        values
+                            .into_iter()
+                            .take(m)
+                            .map(|(_, session)| session)
+                            .collect::<Vec<_>>(),
+                    )
+                })
+                .collect();
+            assert_eq!(create_most_recent_sessions_per_item(&sessions, m), expected);
+        }
+    }
+
+    #[test]
     fn retrieval_workspace_preserves_decay_recency_ties_and_query_isolation() {
         let train = SessionDataset {
             sessions: [
@@ -145,6 +225,35 @@ impl PartialEq for SessionTime {
 }
 
 impl VMISKNN {
+    /// Consume chronological training data, reusing each session's item allocation.
+    /// Capture population keys before calling this when computing importance.
+    pub fn fit_dataset_owned(
+        training_dataset: SessionDataset,
+        m_most_recent_sessions: usize,
+        k: usize,
+        _idf_weighting: f64,
+    ) -> Self {
+        let item_to_top_sessions_ordered =
+            create_most_recent_sessions_per_item(&training_dataset, m_most_recent_sessions);
+        let session_to_max_time_stamp = create_session_to_max_time_stamp(&training_dataset);
+        let mut session_to_items_sorted = vec![Vec::new(); session_to_max_time_stamp.len()];
+        for (session, (mut items, _)) in training_dataset.sessions {
+            items.sort_unstable();
+            items.dedup();
+            session_to_items_sorted[session as usize] = items;
+        }
+        Self {
+            index: VMISIndex {
+                item_to_top_sessions_ordered,
+                session_to_max_time_stamp,
+                session_to_items_sorted,
+                session_idx_to_id: HashMap::new(),
+            },
+            m: m_most_recent_sessions,
+            k,
+        }
+    }
+
     pub fn fit_dataset(
         training_dataset: &SessionDataset,
         m_most_recent_sessions: usize,
@@ -650,33 +759,19 @@ pub fn create_most_recent_sessions_per_item(
     sessions: &SessionDataset,
     m: usize,
 ) -> HashMap<ItemId, Vec<SessionId>> {
-    // Intermediate mapping: for each item, collect (time, session_id) pairs.
-    let mut item_sessions: HashMap<ItemId, Vec<(Time, SessionId)>> = HashMap::new();
-
-    // Iterate over each session in the dataset.
-    for (session_id, (item_ids, time)) in sessions.sessions.iter() {
-        // Use unique() to avoid counting duplicates within the same session.
+    // Stable sorting preserves HashMap traversal order for equal timestamps,
+    // exactly as the former per-item stable sorts did. Sorting complete sessions
+    // needs O(S) temporary entries instead of O(E) item-session associations.
+    let mut recent: Vec<_> = sessions.sessions.iter().collect();
+    recent.sort_by(|a, b| b.1 .1.cmp(&a.1 .1));
+    let mut result: HashMap<ItemId, Vec<SessionId>> = HashMap::new();
+    for (session_id, (item_ids, _)) in recent {
         for &item_id in item_ids.iter().unique() {
-            // Insert the (time, session_id) tuple for the given item.
-            item_sessions
-                .entry(item_id)
-                .or_default()
-                .push((*time, *session_id));
+            let retained = result.entry(item_id).or_default();
+            if retained.len() < m {
+                retained.push(*session_id);
+            }
         }
     }
-
-    // Build the final result.
-    // For each item, sort by time descending (most recent first) and keep only m sessions.
-    let mut result: HashMap<ItemId, Vec<SessionId>> = HashMap::new();
-    for (item_id, mut sessions_vec) in item_sessions {
-        sessions_vec.sort_by(|a, b| b.0.cmp(&a.0)); // descending order by time
-        let recent_sessions = sessions_vec
-            .into_iter()
-            .take(m)
-            .map(|(_, session_id)| session_id)
-            .collect();
-        result.insert(item_id, recent_sessions);
-    }
-
     result
 }

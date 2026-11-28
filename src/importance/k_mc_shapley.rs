@@ -134,18 +134,24 @@ impl KMcShapley {
     }
 }
 
-impl Importance for KMcShapley {
-    fn compute_importance<R: RetrievalBasedModel + Send + Sync, D: Dataset + Sync>(
+impl KMcShapley {
+    /// Compute using all training identifiers in their original dataset order.
+    /// Training IDs must be unique and dense in `0..training_keys.len()`,
+    /// as required by the existing importance workspace representation.
+    pub fn compute_importance_for_population<
+        R: RetrievalBasedModel + Send + Sync,
+        D: Dataset + Sync,
+    >(
         &self,
         model: &R,
         metric_factory: &MetricFactory,
-        train: &D,
+        training_keys: Vec<u32>,
         valid: &D,
     ) -> HashMap<u32, f64> {
         importance_kmc_dataset::<R, D>(
             model,
             metric_factory,
-            train,
+            training_keys,
             valid,
             self.error,
             self.max_shapley_num_iterations,
@@ -156,10 +162,22 @@ impl Importance for KMcShapley {
     }
 }
 
+impl Importance for KMcShapley {
+    fn compute_importance<R: RetrievalBasedModel + Send + Sync, D: Dataset + Sync>(
+        &self,
+        model: &R,
+        metric_factory: &MetricFactory,
+        train: &D,
+        valid: &D,
+    ) -> HashMap<u32, f64> {
+        self.compute_importance_for_population(model, metric_factory, train.collect_keys(), valid)
+    }
+}
+
 fn importance_kmc_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + Sync>(
     model: &R,
     metric_factory: &MetricFactory,
-    train: &D,
+    training_keys: Vec<u32>,
     valid: &D,
     convergence_threshold: f64,
     max_shapley_num_iterations: usize,
@@ -167,7 +185,7 @@ fn importance_kmc_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + Syn
     min_shapley_num_iterations: usize,
     seed: usize,
 ) -> HashMap<u32, f64> {
-    let mut mem_tmc = McHistory::new(train.len());
+    let mut mem_tmc = McHistory::new(training_keys.len());
     log::info!("random_score_dataset()");
     log::info!("metric_factory: {:?}", metric_factory);
     let (random_score, _random_stddev_score) = random_score_dataset(model, metric_factory, valid);
@@ -182,7 +200,7 @@ fn importance_kmc_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + Syn
     let mut progress = ProgressReporter::new(max_shapley_num_iterations);
     let mut last_message: String = String::new();
     let mut mc_error = f64::INFINITY;
-    let mut workspace = IterationWorkspace::new(train.collect_keys());
+    let mut workspace = IterationWorkspace::new(training_keys);
     while qty_actual_iterations < max_shapley_num_iterations {
         let iter_start = Instant::now();
         qty_actual_iterations += 1;

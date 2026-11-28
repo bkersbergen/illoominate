@@ -21,16 +21,22 @@ impl KLoo {
 }
 
 #[allow(non_snake_case)]
-impl Importance for KLoo {
-    fn compute_importance<R: RetrievalBasedModel + Send + Sync, D: Dataset + Sync>(
+impl KLoo {
+    /// Compute using the complete training population, including unseen neighbors.
+    /// Training IDs must be unique and dense in `0..training_keys.len()`,
+    /// as required by the existing importance workspace representation.
+    pub fn compute_importance_for_population<
+        R: RetrievalBasedModel + Send + Sync,
+        D: Dataset + Sync,
+    >(
         &self,
         model: &R,
         metric_factory: &MetricFactory,
-        train: &D,
+        training_keys: &[u32],
         valid: &D,
     ) -> HashMap<u32, f64> {
         let qty_evaluations = valid.num_interactions();
-        let qty_keys = train.collect_keys().len();
+        let qty_keys = training_keys.len();
         let num_recommendations = metric_factory.config.length;
 
         let contributions = valid
@@ -80,7 +86,7 @@ impl Importance for KLoo {
             .unwrap_or_else(|| vec![0.0; qty_keys]);
 
         let mut result = HashMap::with_capacity(contributions.len());
-        for session_id in train.collect_keys() {
+        for &session_id in training_keys {
             let marginal_contribution = contributions[session_id as usize];
             result
                 .entry(session_id)
@@ -91,12 +97,69 @@ impl Importance for KLoo {
     }
 }
 
+#[allow(non_snake_case)]
+impl Importance for KLoo {
+    fn compute_importance<R: RetrievalBasedModel + Send + Sync, D: Dataset + Sync>(
+        &self,
+        model: &R,
+        metric_factory: &MetricFactory,
+        train: &D,
+        valid: &D,
+    ) -> HashMap<u32, f64> {
+        self.compute_importance_for_population(model, metric_factory, &train.collect_keys(), valid)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::metrics::{product_info::ProductInfo, MetricConfig, MetricType};
     use crate::sessrec::{types::SessionDataset, vmisknn::VMISKNN};
     use std::collections::HashSet;
+
+    #[test]
+    fn consumed_training_population_preserves_loo_and_seeded_shapley() {
+        use crate::importance::k_mc_shapley::KMcShapley;
+        let train = SessionDataset {
+            sessions: [vec![1, 2, 1, 3], vec![1, 4, 3], vec![2, 4, 5], vec![90, 91]]
+                .into_iter()
+                .enumerate()
+                .map(|(id, items)| (id as u32, (items, 10)))
+                .collect(),
+        };
+        let valid = SessionDataset {
+            sessions: HashMap::from([(0, (vec![1, 2, 3, 4], 0))]),
+        };
+        let config = MetricConfig {
+            importance_metric: MetricType::MRR,
+            evaluation_metrics: vec![],
+            length: 21,
+            alpha: 0.8,
+        };
+        let factory = MetricFactory::new(&config, ProductInfo::new(HashSet::new()));
+        let borrowed = VMISKNN::fit_dataset(&train, 2, 2, 1.0);
+        let loo = KLoo::new();
+        let shapley = KMcShapley::with_convergence(0.0, 25, 5, 10, 42);
+        let expected_loo = loo.compute_importance(&borrowed, &factory, &train, &valid);
+        let expected_shapley = shapley.compute_importance(&borrowed, &factory, &train, &valid);
+        let keys = train.collect_keys();
+        let owned = VMISKNN::fit_dataset_owned(train, 2, 2, 1.0);
+        let actual_loo = loo.compute_importance_for_population(&owned, &factory, &keys, &valid);
+        let actual_shapley =
+            shapley.compute_importance_for_population(&owned, &factory, keys, &valid);
+        assert_eq!(actual_loo.len(), 4);
+        assert_eq!(actual_shapley.len(), 4);
+        assert_eq!(actual_loo[&3], 0.0);
+        // A never-retrieved session can receive the existing random-baseline
+        // adjustment when it is first in a permutation; preserve that value too.
+        for id in 0..4 {
+            assert_eq!(actual_loo[&id].to_bits(), expected_loo[&id].to_bits());
+            assert_eq!(
+                actual_shapley[&id].to_bits(),
+                expected_shapley[&id].to_bits()
+            );
+        }
+    }
 
     #[test]
     fn workspace_preserves_leave_one_out_utilities_bit_for_bit() {

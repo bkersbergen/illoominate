@@ -199,6 +199,210 @@ pub fn session_dataset_from_polars(df: &DataFrame) -> Result<SessionDataset, PyE
     Ok(build_session_dataset_from_grouped(grouped))
 }
 
+// Borrow strings and other scalar values from the unique dictionary. Numeric
+// columns use typed keys to avoid constructing an AnyValue for every interaction.
+pub(crate) enum IdentifierLookup<'a> {
+    Int64(NumericIdentifiers),
+    Other(HashMap<AnyValue<'a>, u32>),
+}
+
+pub(crate) enum NumericIdentifiers {
+    Dense { start: i64, ids: Vec<u32> },
+    Sparse(HashMap<i64, u32>),
+}
+
+impl NumericIdentifiers {
+    fn get(&self, value: i64) -> Option<u32> {
+        match self {
+            Self::Dense { start, ids } => value
+                .checked_sub(*start)
+                .and_then(|offset| usize::try_from(offset).ok())
+                .and_then(|offset| ids.get(offset))
+                .copied()
+                .filter(|id| *id != u32::MAX),
+            Self::Sparse(ids) => ids.get(&value).copied(),
+        }
+    }
+}
+
+// Polars joins coerce compatible integer widths without materializing a new key column.
+fn integer_identifier(value: &AnyValue<'_>) -> Option<i64> {
+    match value {
+        AnyValue::Int8(v) => Some(*v as i64),
+        AnyValue::Int16(v) => Some(*v as i64),
+        AnyValue::Int32(v) => Some(*v as i64),
+        AnyValue::Int64(v) => Some(*v),
+        AnyValue::UInt8(v) => Some(*v as i64),
+        AnyValue::UInt16(v) => Some(*v as i64),
+        AnyValue::UInt32(v) => Some(*v as i64),
+        AnyValue::UInt64(v) => i64::try_from(*v).ok(),
+        _ => None,
+    }
+}
+
+impl IdentifierLookup<'_> {
+    pub(crate) fn get(&self, value: &AnyValue<'_>) -> Option<u32> {
+        match (self, value) {
+            (Self::Int64(values), value) => integer_identifier(value).and_then(|id| values.get(id)),
+            (Self::Other(values), value) if !value.is_null() => values
+                .get(
+                    &integer_identifier(value)
+                        .map(AnyValue::Int64)
+                        .unwrap_or_else(|| value.as_borrowed()),
+                )
+                .copied(),
+            _ => None,
+        }
+    }
+}
+
+pub(crate) fn identifier_lookup(column: &Column) -> PolarsResult<IdentifierLookup<'_>> {
+    polars_ensure!(column.len() <= u32::MAX as usize, ComputeError: "Too many identifiers to fit in u32");
+    if let Ok(values) = column.i64() {
+        // A bounded dense lookup is useful for integer catalogs such as OTTO;
+        // At most 16 bytes per dictionary entry, comparable to a hash lookup.
+        // Sparse/arbitrary identifiers never allocate by their maximum value.
+        let minimum = values.min().unwrap_or(0);
+        let span = values
+            .max()
+            .and_then(|maximum| maximum.checked_sub(minimum))
+            .and_then(|span| usize::try_from(span).ok())
+            .and_then(|span| span.checked_add(1));
+        let lookup = if let Some(span) = span.filter(|span| *span <= column.len().saturating_mul(4))
+        {
+            let mut ids = vec![u32::MAX; span];
+            for (id, value) in values.iter().enumerate() {
+                if let Some(value) = value {
+                    ids[(value - minimum) as usize] = id as u32;
+                }
+            }
+            NumericIdentifiers::Dense {
+                start: minimum,
+                ids,
+            }
+        } else {
+            NumericIdentifiers::Sparse(
+                values
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(id, value)| value.map(|value| (value, id as u32)))
+                    .collect(),
+            )
+        };
+        Ok(IdentifierLookup::Int64(lookup))
+    } else {
+        let mut lookup = HashMap::with_capacity(column.len());
+        for row in 0..column.len() {
+            let value = column.as_materialized_series().get(row)?;
+            if !value.is_null() {
+                lookup.insert(
+                    integer_identifier(&value)
+                        .map(AnyValue::Int64)
+                        .unwrap_or(value),
+                    row as u32,
+                );
+            }
+        }
+        Ok(IdentifierLookup::Other(lookup))
+    }
+}
+
+// Typed iterators cross Arrow chunks without rechunking or allocating owned strings.
+fn identifier_values(column: &Column) -> Box<dyn Iterator<Item = PolarsResult<AnyValue<'_>>> + '_> {
+    macro_rules! typed {
+        ($method:ident, $variant:ident) => {
+            if let Ok(values) = column.$method() {
+                return Box::new(
+                    values
+                        .iter()
+                        .map(|value| Ok(value.map(AnyValue::$variant).unwrap_or(AnyValue::Null))),
+                );
+            }
+        };
+    }
+    typed!(str, String);
+    typed!(i64, Int64);
+    typed!(u64, UInt64);
+    typed!(i32, Int32);
+    typed!(u32, UInt32);
+    let series = column.as_materialized_series();
+    Box::new((0..series.len()).map(move |row| series.get(row)))
+}
+
+/// Map original identifiers while constructing sessions. Training needs only items
+/// and maximum time; validation retains chronological order with mapped-item ties.
+/// The dictionary order defines the same dense identifiers used by join ingestion.
+pub(crate) fn original_session_dataset(
+    df: &DataFrame,
+    session_dictionary: &Column,
+    items: &IdentifierLookup<'_>,
+    chronological: bool,
+) -> PolarsResult<SessionDataset> {
+    let session_column = df.column("session_id")?;
+    let item_column = df.column("item_id")?;
+    let timestamp_column = df.column("timestamp")?.cast(&DataType::Int64)?;
+    let timestamps = timestamp_column.i64()?;
+    let session_ids = identifier_lookup(session_dictionary)?;
+    let mut sessions: HashMap<SessionId, (Vec<ItemId>, Time)> = HashMap::new();
+    let mut grouped: HashMap<SessionId, Vec<(ItemId, Time)>> = HashMap::new();
+    let mut append = |session, item, timestamp: Option<i64>| -> PolarsResult<()> {
+        let timestamp = timestamp.ok_or_else(
+            || polars_err!(ComputeError: "Column 'timestamp' must not contain null values"),
+        )?;
+        let time = Time::try_from(timestamp).map_err(
+            |_| polars_err!(ComputeError: "Expected usize-compatible values in timestamp column"),
+        )?;
+        if chronological {
+            grouped
+                .entry(session)
+                .or_default()
+                .push((item as ItemId, time));
+        } else {
+            let entry = sessions
+                .entry(session)
+                .or_insert_with(|| (Vec::new(), time));
+            entry.0.push(item as ItemId);
+            entry.1 = entry.1.max(time);
+        }
+        Ok(())
+    };
+    if let (
+        IdentifierLookup::Int64(session_ids),
+        IdentifierLookup::Int64(item_ids),
+        Ok(session_values),
+        Ok(item_values),
+    ) = (&session_ids, items, session_column.i64(), item_column.i64())
+    {
+        for ((session, item), time) in session_values
+            .iter()
+            .zip(item_values.iter())
+            .zip(timestamps.iter())
+        {
+            if let (Some(session), Some(item)) = (
+                session.and_then(|id| session_ids.get(id)),
+                item.and_then(|id| item_ids.get(id)),
+            ) {
+                append(session, item, time)?;
+            }
+        }
+    } else {
+        for ((session, item), time) in identifier_values(session_column)
+            .zip(identifier_values(item_column))
+            .zip(timestamps.iter())
+        {
+            // Inner joins historically discard null identifiers and unknown items.
+            if let (Some(session), Some(item)) = (session_ids.get(&session?), items.get(&item?)) {
+                append(session, item, time)?;
+            }
+        }
+    }
+    Ok(if chronological {
+        build_session_dataset_from_grouped(grouped)
+    } else {
+        SessionDataset { sessions }
+    })
+}
+
 pub fn dense_session_dataset_from_polars(df: &DataFrame) -> Result<SessionDataset, PyErr> {
     let session_id_col = cast_i64_column(df, "session_id")?;
     let item_id_col = cast_i64_column(df, "item_id")?;
@@ -365,6 +569,95 @@ fn py_value_error(message: impl ToString) -> PyErr {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn original_identifier_lookup_handles_sparse_and_compatible_integer_widths() {
+        let frame = df!["sparse" => [i64::MIN, i64::MAX], "narrow" => [10i32, 11]].unwrap();
+        let sparse = identifier_lookup(frame.column("sparse").unwrap()).unwrap();
+        assert_eq!(sparse.get(&AnyValue::Int64(i64::MIN)), Some(0));
+        assert_eq!(sparse.get(&AnyValue::Int64(i64::MAX)), Some(1));
+        assert_eq!(sparse.get(&AnyValue::UInt64(u64::MAX)), None);
+        assert_eq!(sparse.get(&AnyValue::Null), None);
+        let narrow = identifier_lookup(frame.column("narrow").unwrap()).unwrap();
+        assert_eq!(narrow.get(&AnyValue::Int64(10)), Some(0));
+        assert_eq!(narrow.get(&AnyValue::UInt64(11)), Some(1));
+        assert_eq!(narrow.get(&AnyValue::Int32(12)), None);
+    }
+
+    #[test]
+    fn original_identifiers_preserve_order_predictions_and_importance() {
+        use crate::importance::{k_loo::KLoo, k_mc_shapley::KMcShapley, RetrievalBasedModel};
+        use crate::metrics::{product_info::ProductInfo, MetricConfig, MetricFactory, MetricType};
+        use crate::sessrec::vmisknn::{Scored, VMISKNN};
+        prepare_python();
+        // Fixed dictionaries isolate ingestion from Polars' unspecified unique order.
+        let dictionaries =
+            df!["session_id" => ["b", "a", "unused"], "item_id" => ["z", "x", "y"]].unwrap();
+        let frame = df!["session_id" => ["a", "b", "a", "b", "a", "b", "unused"],
+            "item_id" => ["y", "x", "x", "z", "x", "y", "z"],
+            "timestamp" => [3i64, 2, 3, 5, 1, 5, 0]]
+        .unwrap();
+        let mapped = df!["session_id" => [1i64, 0, 1, 0, 1, 0, 2],
+            "item_id" => [2i64, 1, 1, 0, 1, 2, 0],
+            "timestamp" => [3i64, 2, 3, 5, 1, 5, 0]]
+        .unwrap();
+        let items = identifier_lookup(dictionaries.column("item_id").unwrap()).unwrap();
+        let sessions = dictionaries.column("session_id").unwrap();
+        let chronological = original_session_dataset(&frame, sessions, &items, true).unwrap();
+        let oracle = session_dataset_from_polars(&mapped).unwrap();
+        assert_eq!(chronological.sessions, oracle.sessions);
+        assert_eq!(chronological.sessions[&1].0, vec![1, 1, 2]);
+        let train = original_session_dataset(&frame, sessions, &items, false).unwrap();
+        // Preserve the same hasher/table traversal for recency ties and the same
+        // training population for every permutation in both implementations.
+        let mut reference = SessionDataset {
+            sessions: train.sessions.clone(),
+        };
+        for (&id, entry) in &oracle.sessions {
+            reference.sessions.insert(id, entry.clone());
+        }
+        let expected = VMISKNN::fit_dataset(&reference, 3, 2, 1.0);
+        let actual = VMISKNN::fit_dataset_owned(train, 3, 2, 1.0);
+        for ids in [vec![1], vec![2, 1], vec![0, 1, 1], vec![99]] {
+            let query = ids.into_iter().map(|id| Scored::new(id, 1.0)).collect();
+            assert_eq!(actual.retrieve_all(&query), expected.retrieve_all(&query));
+            assert_eq!(actual.predict(&query), expected.predict(&query));
+        }
+        let validation = df!["session_id" => ["v", "v", "v", "v"],
+            "item_id" => ["x", "unknown", "y", "z"], "timestamp" => [1i64, 2, 3, 4]]
+        .unwrap();
+        let valid_ids = validation.column("session_id").unwrap().unique().unwrap();
+        let valid = original_session_dataset(&validation, &valid_ids, &items, true).unwrap();
+        assert_eq!(
+            valid.sessions.values().next().map(|entry| &entry.0),
+            Some(&vec![1, 2, 0]),
+            "dictionary={valid_ids:?}; dataset={valid:?}"
+        );
+        let config = MetricConfig {
+            importance_metric: MetricType::MRR,
+            evaluation_metrics: vec![],
+            length: 3,
+            alpha: 0.8,
+        };
+        let factory = MetricFactory::new(&config, ProductInfo::new(HashSet::from([0])));
+        let keys = vec![0, 1, 2];
+        let loo = KLoo::new();
+        let shapley = KMcShapley::with_convergence(0.0, 25, 5, 10, 42);
+        for (a, b) in [
+            (
+                loo.compute_importance_for_population(&actual, &factory, &keys, &valid),
+                loo.compute_importance_for_population(&expected, &factory, &keys, &valid),
+            ),
+            (
+                shapley.compute_importance_for_population(&actual, &factory, keys.clone(), &valid),
+                shapley.compute_importance_for_population(&expected, &factory, keys, &valid),
+            ),
+        ] {
+            for (id, value) in a {
+                assert_eq!(value.to_bits(), b[&id].to_bits());
+            }
+        }
+    }
 
     fn prepare_python() {
         pyo3::Python::initialize();
