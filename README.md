@@ -451,19 +451,6 @@ Contributions and discussions are welcome!
 
 
 # Releasing a new version of Illoominate
-Increment the version number in pyproject.toml
 
-Trigger a build using the CI pipeline in Github, via either:
-* A tag matching *-rc* is pushed (e.g., v1.1.0-rc1).
-* A pull request is made to the main branch.
-* A push occurs on a branch that starts with branch-*.
-
-The build jobs also require the pushed commit message to contain `-rc` (e.g., `Prepare v1.1.0-rc1`). A release-candidate tag can point to a feature branch commit; merging into main is not required to trigger the tag build.
-
-Download the wheels mentioned in the CI job output and place them in a directory.
-Navigate to that directory and then
-```bash
-twine upload dist/* -u __token__ -p pypi-SomeSecretAPIToken123
-```
-This will upload all files in the `dist/` directory to PyPI. `dist/` is the directory where the wheel files will be located after you unpack the artifact from GitHub Actions.
+Publishing to PyPI is handled automatically by the [GitHub Actions release workflow](.github/workflows/CI.yml).
 

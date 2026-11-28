@@ -4,14 +4,19 @@ build-backend = "maturin"
 
 [project]
 name = "illoominate"
-version = "1.1.0"
+version = "1.1.1"
 description = "A scalable library designed to compute data importance scores for interaction data in sequential kNN-based recommender systems."
 readme = "README.md"
 license = "Apache-2.0"
 classifiers = [
     "Programming Language :: Rust",
     "Programming Language :: Python :: Implementation :: CPython",
-    "Programming Language :: Python :: Implementation :: PyPy",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
 ]
 authors = [
     {name = "Barrie Kersbergen", email = "kersbergenb@gmail.com"},
@@ -19,13 +24,19 @@ authors = [
 maintainers = [
     {name = "Barrie Kersbergen", email = "kersbergenb@gmail.com"},
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.10,<3.16"
 dependencies = [
-    "pandas==2.2.3",
+    "pandas==2.2.3; python_version < '3.14'",
+    "pandas==2.3.3; python_version == '3.14'",
+    "pandas==3.1.1; python_version >= '3.15'",
     "polars==1.44.2",
-    "pyarrow==18.0.0",
+    "pyarrow==18.0.0; python_version < '3.14'",
+    "pyarrow==22.0.0; python_version == '3.14'",
+    "pyarrow==26.0.1; python_version >= '3.15'",
 ]
 
 [tool.maturin]
 python-source = "python"
 features = ["pyo3/extension-module"]
+# Example datasets are not needed to build or install the library.
+exclude = [{ path = "data/**/*", format = "sdist" }]
