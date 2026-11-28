@@ -1,6 +1,6 @@
 use crate::importance::k_loo::KLoo;
 use crate::importance::k_mc_shapley::KMcShapley;
-use crate::importance::{evaluate_dataset, Importance};
+use crate::importance::{evaluate_dataset, Dataset, Importance};
 use crate::metrics::product_info::ProductInfo;
 use crate::metrics::{MetricConfig, MetricFactory, MetricType};
 use crate::nbr::tifuknn::io::next_basket_dataset_from_polars;
@@ -75,13 +75,9 @@ fn debug_sbr(pydf: PyDataFrame) -> PyResult<PyDataFrame> {
         results.push(interaction);
     }
 
-    let session_ids =
-        polars::prelude::Column::Series(Series::new("session_id".into(), &[606u64, 2, 3, 4, 607]));
-    let item_ids = polars::prelude::Column::Series(Series::new(
-        "item_id".into(),
-        &[107u64, 102, 113, 104, 105],
-    ));
-    let timestamps = polars::prelude::Column::Series(Series::new(
+    let session_ids = Series::new("session_id".into(), &[606u64, 2, 3, 4, 607]).into_column();
+    let item_ids = Series::new("item_id".into(), &[107u64, 102, 113, 104, 105]).into_column();
+    let timestamps = Series::new(
         "timestamp".into(),
         &[
             1609459200u64,
@@ -90,10 +86,11 @@ fn debug_sbr(pydf: PyDataFrame) -> PyResult<PyDataFrame> {
             1609459380,
             1609459440,
         ],
-    ));
+    )
+    .into_column();
 
     // Create a DataFrame from the series
-    let df = DataFrame::new(vec![session_ids, item_ids, timestamps])
+    let df = DataFrame::new(5, vec![session_ids, item_ids, timestamps])
         .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(e.to_string()))?;
 
     Ok(PyDataFrame(df))
@@ -140,16 +137,19 @@ fn data_shapley_polars(
         log::info!("Preparing session datasets for Data Shapley");
         let session_train = session_dataset_from_polars(&data_df)?;
         let session_valid = session_dataset_from_polars(&validation_df)?;
+        drop(data_df);
+        drop(validation_df);
 
         let m = required_usize_param(&params, "m", "500")?;
         let k = required_usize_param(&params, "k", "250")?;
         log::info!("Fitting VMIS model for Data Shapley with m={m} k={k}");
-        let model: VMISKNN = VMISKNN::fit_dataset(&session_train, m, k, 1.0);
+        let training_keys = session_train.collect_keys();
+        let model = VMISKNN::fit_dataset_owned(session_train, m, k, 1.0);
         log::info!("Running KMC-Shapley iterations");
-        kmc_shapley_algorithm.compute_importance(
+        kmc_shapley_algorithm.compute_importance_for_population(
             &model,
             &metric_factory,
-            &session_train,
+            training_keys,
             &session_valid,
         )
     } else {
@@ -201,14 +201,22 @@ fn data_loo_polars(
         log::info!("Preparing session datasets for leave-one-out");
         let session_train = session_dataset_from_polars(&data_df)?;
         let session_valid = session_dataset_from_polars(&validation_df)?;
+        drop(data_df);
+        drop(validation_df);
         let m = required_usize_param(&params, "m", "500")?;
         let k = required_usize_param(&params, "k", "250")?;
 
         log::info!("Fitting VMIS model for leave-one-out with m={m} k={k}");
-        let model: VMISKNN = VMISKNN::fit_dataset(&session_train, m, k, 1.0);
+        let training_keys = session_train.collect_keys();
+        let model = VMISKNN::fit_dataset_owned(session_train, m, k, 1.0);
 
         log::info!("Evaluating leave-one-out importance");
-        k_loo_algorithm.compute_importance(&model, &metric_factory, &session_train, &session_valid)
+        k_loo_algorithm.compute_importance_for_population(
+            &model,
+            &metric_factory,
+            &training_keys,
+            &session_valid,
+        )
     } else {
         log::info!("Preparing next-basket datasets for leave-one-out");
         let basket_train = next_basket_dataset_from_polars(&data_df)?;
@@ -224,6 +232,105 @@ fn data_loo_polars(
     log::info!("Leave-one-out computation finished");
 
     convert_to_py_result(loo_values, if is_sbr { "session_id" } else { "user_id" })
+}
+
+// Internal Pandas path. Public Polars entry points retain their numeric-ID contract.
+#[pyfunction]
+fn _data_values_original(
+    data: PyDataFrame,
+    validation: PyDataFrame,
+    sustainable: PyDataFrame,
+    metric: &str,
+    params: HashMap<String, f64>,
+    shapley: bool,
+) -> PyResult<PyDataFrame> {
+    use crate::sessrec::io::{identifier_lookup, original_session_dataset};
+    let data: DataFrame = data.into();
+    let validation: DataFrame = validation.into();
+    let sustainable: DataFrame = sustainable.into();
+    let config = parse_metric_config(metric)?;
+    let m = required_usize_param(&params, "m", "500")?;
+    let k = required_usize_param(&params, "k", "250")?;
+    log::info!("Preparing session datasets for original identifiers");
+    // Use Polars' existing unique semantics; no interaction-sized mapped columns.
+    let session_column = data.column("session_id").map_err(py_value_error)?;
+    let item_column = data.column("item_id").map_err(py_value_error)?;
+    // Discard null identifiers as the old inner joins did. Compact the session
+    // dictionary too: importance workspaces require dense surviving session IDs.
+    let sessions = if session_column.null_count() > 0 || item_column.null_count() > 0 {
+        session_column
+            .filter(&(session_column.is_not_null() & item_column.is_not_null()))
+            .and_then(|column| column.unique())
+    } else {
+        session_column.unique()
+    }
+    .map_err(py_value_error)?;
+    let item_dictionary = data
+        .column("item_id")
+        .and_then(Column::unique)
+        .map_err(py_value_error)?;
+    let validation_sessions = validation
+        .column("session_id")
+        .and_then(Column::unique)
+        .map_err(py_value_error)?;
+    for frame in [&validation, &sustainable] {
+        let dtype = frame.column("item_id").map_err(py_value_error)?.dtype();
+        let expected = item_dictionary.dtype();
+        if frame.height() > 0 && dtype != expected && !(dtype.is_integer() && expected.is_integer())
+        {
+            return Err(py_value_error("Incompatible item identifier types"));
+        }
+    }
+    let items = identifier_lookup(&item_dictionary).map_err(py_value_error)?;
+    let train =
+        original_session_dataset(&data, &sessions, &items, false).map_err(py_value_error)?;
+    if train.sessions.is_empty() {
+        return Err(py_value_error(
+            "Expected at least one valid training session",
+        ));
+    }
+    let valid = original_session_dataset(&validation, &validation_sessions, &items, true)
+        .map_err(py_value_error)?;
+    let sustainable_items = sustainable.column("item_id").map_err(py_value_error)?;
+    let mut products = HashSet::new();
+    for row in 0..sustainable.height() {
+        if let Some(id) = items.get(&sustainable_items.get(row).map_err(py_value_error)?) {
+            products.insert(id as ItemId);
+        }
+    }
+    let factory = MetricFactory::new(&config, ProductInfo::new(products));
+    drop(items);
+    drop(item_dictionary);
+    drop(validation_sessions);
+    drop(data);
+    drop(validation);
+    drop(sustainable);
+    let population = train.collect_keys();
+    log::info!("Fitting VMIS model for original identifiers with m={m} k={k}");
+    let model = VMISKNN::fit_dataset_owned(train, m, k, 1.0);
+    let values = if shapley {
+        let algorithm = KMcShapley::with_convergence(
+            params.get("convergence_threshold").copied().unwrap_or(0.1),
+            parse_usize_param(&params, "max_iterations", 1_000)?,
+            parse_usize_param(&params, "convergence_check_every", 10)?,
+            parse_usize_param(&params, "min_iterations", 100)?,
+            parse_usize_param(&params, "seed", 42)?,
+        );
+        log::info!("Running KMC-Shapley iterations");
+        algorithm.compute_importance_for_population(&model, &factory, population, &valid)
+    } else {
+        log::info!("Evaluating leave-one-out importance");
+        KLoo::new().compute_importance_for_population(&model, &factory, &population, &valid)
+    };
+    let (ids, scores): (Vec<_>, Vec<_>) = values.into_iter().unzip();
+    let indices = IdxCa::from_vec("".into(), ids.into_iter().map(|id| id as IdxSize).collect());
+    let external = sessions.take(&indices).map_err(py_value_error)?;
+    let result = DataFrame::new(
+        scores.len(),
+        vec![Series::new("score".into(), scores).into_column(), external],
+    )
+    .map_err(py_value_error)?;
+    Ok(PyDataFrame(result))
 }
 
 #[pyfunction]
@@ -253,10 +360,12 @@ fn train_and_evaluate_polars(
         log::info!("Preparing session datasets for evaluation");
         let session_train = dense_session_dataset_from_polars(&data_df)?;
         let session_valid = dense_session_dataset_from_polars(&validation_df)?;
+        drop(data_df);
+        drop(validation_df);
         let m = required_usize_param(&params, "m", "500")?;
         let k = required_usize_param(&params, "k", "250")?;
         log::info!("Fitting VMIS model with m={m} k={k}");
-        let model: VMISKNN = VMISKNN::fit_dataset(&session_train, m, k, 1.0);
+        let model: VMISKNN = VMISKNN::fit_dataset_owned(session_train, m, k, 1.0);
 
         log::info!("Evaluating validation dataset");
         evaluate_dataset(&model, &metric_factory, &session_valid)
@@ -302,7 +411,7 @@ fn train_and_evaluate_sbr_file(
     let m = required_usize_param(&params, "m", "500")?;
     let k = required_usize_param(&params, "k", "250")?;
     log::info!("Fitting VMIS model with m={m} k={k}");
-    let model: VMISKNN = VMISKNN::fit_dataset(&session_train, m, k, 1.0);
+    let model: VMISKNN = VMISKNN::fit_dataset_owned(session_train, m, k, 1.0);
     log::info!("Evaluating validation dataset");
     let metrics = evaluate_dataset(&model, &metric_factory, &session_valid);
     log::info!("File-based train-and-evaluate finished");
@@ -319,10 +428,13 @@ fn metrics_to_pydataframe(metrics: &[(String, f64)]) -> PyResult<PyDataFrame> {
         metric_score.push(*score);
     }
 
-    let df = DataFrame::new(vec![
-        polars::prelude::Column::Series(Series::new("metric".into(), &metric_name)),
-        polars::prelude::Column::Series(Series::new("score".into(), &metric_score)),
-    ])
+    let df = DataFrame::new(
+        metrics.len(),
+        vec![
+            Series::new("metric".into(), &metric_name).into_column(),
+            Series::new("score".into(), &metric_score).into_column(),
+        ],
+    )
     .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(e.to_string()))?;
 
     Ok(PyDataFrame(df))
@@ -341,10 +453,13 @@ fn convert_to_py_result(
         scores.push(score);
     }
 
-    let df = DataFrame::new(vec![
-        polars::prelude::Column::Series(Series::new(id_column_name.into(), &ids)),
-        polars::prelude::Column::Series(Series::new("score".into(), &scores)),
-    ])
+    let df = DataFrame::new(
+        ids.len(),
+        vec![
+            Series::new(id_column_name.into(), &ids).into_column(),
+            Series::new("score".into(), &scores).into_column(),
+        ],
+    )
     .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(e.to_string()))?;
 
     Ok(PyDataFrame(df))
@@ -468,6 +583,7 @@ fn parse_delimiter(separator: &str) -> PyResult<u8> {
 fn illoominate(m: &Bound<'_, PyModule>) -> PyResult<()> {
     utils::init_logging();
     m.add_function(wrap_pyfunction!(debug_sbr, m)?)?;
+    m.add_function(wrap_pyfunction!(_data_values_original, m)?)?;
     m.add_function(wrap_pyfunction!(data_shapley_polars, m)?)?;
     m.add_function(wrap_pyfunction!(data_loo_polars, m)?)?;
     m.add_function(wrap_pyfunction!(train_and_evaluate_polars, m)?)?;

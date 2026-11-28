@@ -1,8 +1,8 @@
 [package]
 name = "illoominate"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
-#rust-version = "1.82"
+rust-version = "1.95"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 [lib]
@@ -12,36 +12,30 @@ crate-type = ["cdylib", "rlib"]
 
 
 [dependencies]
-csv = "1.1"
-dary_heap = "0.3.6"
-average = "0.14.1"
-itertools = "0.12.0"
-num_cpus = "1.16.0"
-rand = "0.8.5"
-rayon = "1.10.0"
-indicatif = "0.17.7"
-config = "0.13.4"
-serde = { version = "1.0", features = ["derive"] }
-chrono = "0.4.31"
-log = "0.4.21"
-env_logger = "0.10.1"
-sprs = "0.11"
+csv = "1.4.0"
+dary_heap = "0.3.9"
+itertools = "0.15.0"
+num_cpus = "1.17.0"
+# Keep seeded permutations and bootstrap sampling compatible with 1.0.0.
+rand = "=0.8.8"
+rayon = "1.12.0"
+indicatif = "0.18.6"
+config = "0.15.27"
+serde = { version = "1.0.229", features = ["derive"] }
+chrono = "0.4.45"
+log = "0.4.35"
+env_logger = "0.11.12"
+sprs = "0.11.6"
 grouping_by = "0.2.2"
-ndarray-npy = "0.8.1"
-bincode = "1.3.3"
-core_affinity = "0.7.6"
 # python api
-pyo3 = "^0.21"
-polars = "0.44.2"
-polars-lazy =  "0.44.2"
-polars-core =  "0.44.2"
-pyo3-polars = "0.18.0"
-pyo3-log = "0.11"
+pyo3 = "0.29"
+polars = "0.55.2"
+pyo3-polars = "0.28.0"
 
 
 [dev-dependencies]
 approx = "0.5.1"
-criterion = { version = "0.5.1", features = ["html_reports"] }
+criterion = { version = "0.8.2", features = ["html_reports"] }
 
 [[bench]]
 name = "benchmark_leave_one_out"

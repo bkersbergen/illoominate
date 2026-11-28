@@ -25,9 +25,16 @@ impl<'a> SustainableNdcg<'a> {
 
 impl Metric for SustainableNdcg<'_> {
     fn add(&mut self, recommendations: &Vec<Scored>, next_items: &Vec<Scored>) {
-        self.ndcg.add(recommendations, next_items);
+        self.add_slice(recommendations, next_items);
+    }
+    fn compute(&self, recommendations: &Vec<Scored>, next_items: &Vec<Scored>) -> f64 {
+        self.compute_slice(recommendations, next_items)
+    }
+
+    fn add_slice(&mut self, recommendations: &Vec<Scored>, next_items: &[Scored]) {
+        self.ndcg.add_slice(recommendations, next_items);
         self.sustainability_coverage_term
-            .add(recommendations, next_items);
+            .add_slice(recommendations, next_items);
     }
 
     fn result(&self) -> f64 {
@@ -45,11 +52,11 @@ impl Metric for SustainableNdcg<'_> {
         self.sustainability_coverage_term.reset()
     }
 
-    fn compute(&self, recommendations: &Vec<Scored>, next_items: &Vec<Scored>) -> f64 {
-        let mrr_weighted_score = self.ndcg.compute(recommendations, next_items) * self.alpha;
+    fn compute_slice(&self, recommendations: &Vec<Scored>, next_items: &[Scored]) -> f64 {
+        let mrr_weighted_score = self.ndcg.compute_slice(recommendations, next_items) * self.alpha;
         let sustainability_coverage_weighted_score = self
             .sustainability_coverage_term
-            .compute(recommendations, next_items)
+            .compute_slice(recommendations, next_items)
             * (1.0 - self.alpha);
         mrr_weighted_score + sustainability_coverage_weighted_score
     }

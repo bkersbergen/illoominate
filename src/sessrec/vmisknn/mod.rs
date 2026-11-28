@@ -1,7 +1,7 @@
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 
-use crate::importance::RetrievalBasedModel;
+use crate::importance::{RetrievalBasedModel, RetrievalWorkspace};
 use dary_heap::OctonaryHeap;
 use itertools::Itertools;
 
@@ -10,6 +10,160 @@ use crate::sessrec::types::{ItemId, SessionDataset, SessionId, Time};
 use topk::TopK;
 
 pub mod topk;
+
+#[cfg(test)]
+mod workspace_tests {
+    use super::*;
+
+    #[test]
+    fn owned_constructor_reuses_items_and_preserves_index_and_predictions() {
+        let train = SessionDataset {
+            sessions: [
+                (0, (vec![3, 1, 3, 2], 7)),
+                (3, (vec![9, 3, 1], 7)),
+                (8, (vec![2, 9], 1)),
+            ]
+            .into_iter()
+            .collect(),
+        };
+        let allocations: HashMap<_, _> = train
+            .sessions
+            .iter()
+            .map(|(&id, (items, _))| (id, items.as_ptr()))
+            .collect();
+        let expected = VMISKNN::fit_dataset(&train, 1, 2, 1.0);
+        let actual = VMISKNN::fit_dataset_owned(train, 1, 2, 1.0);
+        assert_eq!(
+            expected.index.item_to_top_sessions_ordered,
+            actual.index.item_to_top_sessions_ordered
+        );
+        assert_eq!(
+            expected.index.session_to_max_time_stamp,
+            actual.index.session_to_max_time_stamp
+        );
+        assert_eq!(
+            expected.index.session_to_items_sorted,
+            actual.index.session_to_items_sorted
+        );
+        for (id, allocation) in allocations {
+            assert_eq!(
+                actual.index.session_to_items_sorted[id as usize].as_ptr(),
+                allocation
+            );
+        }
+        for ids in [vec![1], vec![9, 3], vec![2, 2, 1], vec![99]] {
+            let query = ids.into_iter().map(|id| Scored::new(id, 1.0)).collect();
+            assert_eq!(actual.retrieve_all(&query), expected.retrieve_all(&query));
+            assert_eq!(actual.predict(&query), expected.predict(&query));
+        }
+    }
+
+    #[test]
+    fn bounded_inversion_matches_stable_association_sort() {
+        let sessions = SessionDataset {
+            sessions: (0..160)
+                .map(|id| {
+                    (
+                        id * 3,
+                        (vec![id as u64 % 7, 2, 2, id as u64], id as usize % 5),
+                    )
+                })
+                .collect(),
+        };
+        for m in [0, 1, 4, 20, 200] {
+            let mut associations: HashMap<ItemId, Vec<(Time, SessionId)>> = HashMap::new();
+            for (&session, (items, time)) in &sessions.sessions {
+                for &item in items.iter().unique() {
+                    associations.entry(item).or_default().push((*time, session));
+                }
+            }
+            let expected: HashMap<_, _> = associations
+                .into_iter()
+                .map(|(item, mut values)| {
+                    values.sort_by(|a, b| b.0.cmp(&a.0));
+                    (
+                        item,
+                        values
+                            .into_iter()
+                            .take(m)
+                            .map(|(_, session)| session)
+                            .collect::<Vec<_>>(),
+                    )
+                })
+                .collect();
+            assert_eq!(create_most_recent_sessions_per_item(&sessions, m), expected);
+        }
+    }
+
+    #[test]
+    fn retrieval_workspace_preserves_decay_recency_ties_and_query_isolation() {
+        let train = SessionDataset {
+            sessions: [
+                (0, (vec![1, 2], 10)),
+                (1, (vec![1, 3], 20)),
+                (2, (vec![2, 3], 30)),
+                (3, (vec![1, 2, 3], 40)),
+            ]
+            .into_iter()
+            .collect(),
+        };
+        let model = VMISKNN::fit_dataset(&train, 2, 1, 1.0);
+        let mut workspace = model.retrieval_workspace();
+        // Explicit heap-order expectations: repeated query items retain their
+        // original positions in decay, and the two most recent sessions win.
+        for (items, expected) in [
+            (vec![1, 2, 1], vec![(2, 1.0), (3, 2.5)]),
+            (vec![2], vec![(3, 1.0), (2, 1.0)]),
+            (vec![], vec![]),
+            (vec![99], vec![]),
+            (vec![1], vec![(3, 1.0), (1, 1.0)]),
+            (vec![3, 1], vec![(2, 0.5), (3, 1.5)]),
+        ] {
+            let query = items.into_iter().map(|id| Scored::new(id, 1.0)).collect();
+            let expected: Vec<_> = expected
+                .into_iter()
+                .map(|(id, score)| Scored::new(id, score))
+                .collect();
+            assert_eq!(model.retrieve_all(&query), expected);
+            let actual = workspace.retrieve_all(&query);
+            assert_eq!(*actual, expected);
+            // Consumers may reorder output; the next query must not depend on it.
+            actual.reverse();
+        }
+    }
+
+    #[test]
+    fn reused_predictions_match_full_sort_with_ties_and_exclusions() {
+        let model = VMISKNN::fit_dataset(
+            &SessionDataset {
+                sessions: HashMap::from([(0, (vec![1, 2], 0))]),
+            },
+            10,
+            3,
+            1.0,
+        );
+        let mut output = vec![Scored::new(999, -1.0); 200];
+        for size in [80, 2, 0, 21, 22, 150, 1] {
+            let agg: HashMap<_, _> = (0..size).map(|id| (id, (id % 7) as f64 - 3.0)).collect();
+            for excluded in [0, 5, 999] {
+                let query = vec![Scored::new(excluded, 1.0)];
+                let mut expected: Vec<_> = agg
+                    .iter()
+                    .filter(|(id, _)| **id != excluded as u64)
+                    .map(|(&id, &score)| Scored::new(id as u32, score))
+                    .collect();
+                expected.sort_unstable();
+                expected.truncate(21);
+                for item in &mut expected {
+                    item.score = 1.0;
+                }
+                model.generate_from_preaggregate_into(&query, &agg, &mut output);
+                assert_eq!(output, expected);
+                assert_eq!(model.generate_from_preaggregate(&query, &agg), expected);
+            }
+        }
+    }
+}
 
 #[derive(Debug)]
 pub struct VMISIndex {
@@ -71,6 +225,35 @@ impl PartialEq for SessionTime {
 }
 
 impl VMISKNN {
+    /// Consume chronological training data, reusing each session's item allocation.
+    /// Capture population keys before calling this when computing importance.
+    pub fn fit_dataset_owned(
+        training_dataset: SessionDataset,
+        m_most_recent_sessions: usize,
+        k: usize,
+        _idf_weighting: f64,
+    ) -> Self {
+        let item_to_top_sessions_ordered =
+            create_most_recent_sessions_per_item(&training_dataset, m_most_recent_sessions);
+        let session_to_max_time_stamp = create_session_to_max_time_stamp(&training_dataset);
+        let mut session_to_items_sorted = vec![Vec::new(); session_to_max_time_stamp.len()];
+        for (session, (mut items, _)) in training_dataset.sessions {
+            items.sort_unstable();
+            items.dedup();
+            session_to_items_sorted[session as usize] = items;
+        }
+        Self {
+            index: VMISIndex {
+                item_to_top_sessions_ordered,
+                session_to_max_time_stamp,
+                session_to_items_sorted,
+                session_idx_to_id: HashMap::new(),
+            },
+            m: m_most_recent_sessions,
+            k,
+        }
+    }
+
     pub fn fit_dataset(
         training_dataset: &SessionDataset,
         m_most_recent_sessions: usize,
@@ -149,12 +332,24 @@ impl RetrievalBasedModel for VMISKNN {
         self.index.find_neighbors(query_session, self.m, self.m)
     }
 
+    fn retrieval_workspace(&self) -> impl RetrievalWorkspace {
+        VMISRetrieval {
+            index: &self.index,
+            m: self.m,
+            storage: NeighborStorage::new(self.m, self.m),
+        }
+    }
+
     // fn generate<T: AsRef<Scored>>(&self, session: &Vec<Scored>, neighbors: &[T]) -> Vec<Scored> {
     //     self.predict_for(session, neighbors, 21)
     // }
 
     fn create_preaggregate(&self) -> HashMap<u64, f64> {
         HashMap::with_capacity(1000)
+    }
+
+    fn reset_preaggregate(&self, agg: &mut HashMap<u64, f64>) {
+        agg.clear();
     }
 
     fn add_to_preaggregate<T: AsRef<Scored>>(
@@ -208,11 +403,22 @@ impl RetrievalBasedModel for VMISKNN {
         query_session: &Vec<Scored>,
         agg: &HashMap<u64, f64>,
     ) -> Vec<Scored> {
+        let mut output = Vec::new();
+        self.generate_from_preaggregate_into(query_session, agg, &mut output);
+        output
+    }
+
+    fn generate_from_preaggregate_into(
+        &self,
+        query_session: &Vec<Scored>,
+        agg: &HashMap<u64, f64>,
+        output: &mut Vec<Scored>,
+    ) {
         let most_recent_item = *query_session.last().unwrap();
-        top_scored_items_excluding(agg, 21, most_recent_item.id as u64)
-            .into_iter()
-            .map(|scored| Scored::new(scored.id, 1.0))
-            .collect()
+        collect_top_scored_items_into(agg.iter(), 21, most_recent_item.id as u64, output);
+        for item in output {
+            item.score = 1.0;
+        }
     }
 
     fn predict(
@@ -310,6 +516,41 @@ pub fn profile_find_neighbors(
     ProfiledNeighbors { neighbors, stats }
 }
 
+struct NeighborStorage {
+    seen_items: HashSet<u64>,
+    heap_timestamps: OctonaryHeap<SessionTime>,
+    session_similarities: HashMap<u32, f64>,
+    similarity_entries: Vec<(u32, f64)>,
+    topk: TopK,
+    neighbors: Vec<Scored>,
+}
+
+impl NeighborStorage {
+    fn new(k: usize, m: usize) -> Self {
+        Self {
+            seen_items: HashSet::new(),
+            heap_timestamps: OctonaryHeap::with_capacity(m),
+            session_similarities: HashMap::with_capacity(m),
+            similarity_entries: Vec::with_capacity(m),
+            topk: TopK::new(k),
+            neighbors: Vec::with_capacity(k),
+        }
+    }
+}
+
+struct VMISRetrieval<'a> {
+    index: &'a VMISIndex,
+    m: usize,
+    storage: NeighborStorage,
+}
+
+impl RetrievalWorkspace for VMISRetrieval<'_> {
+    fn retrieve_all(&mut self, query: &Vec<Scored>) -> &mut Vec<Scored> {
+        find_neighbors_into(self.index, query, self.m, &mut self.storage, None);
+        &mut self.storage.neighbors
+    }
+}
+
 fn find_neighbors_internal(
     index: &VMISIndex,
     evolving_session: &Vec<Scored>,
@@ -317,19 +558,37 @@ fn find_neighbors_internal(
     m: usize,
     stats: Option<&mut FindNeighborsStats>,
 ) -> Vec<Scored> {
+    let mut storage = NeighborStorage::new(k, m);
+    find_neighbors_into(index, evolving_session, m, &mut storage, stats);
+    storage.neighbors
+}
+
+fn find_neighbors_into(
+    index: &VMISIndex,
+    evolving_session: &Vec<Scored>,
+    m: usize,
+    storage: &mut NeighborStorage,
+    stats: Option<&mut FindNeighborsStats>,
+) {
+    let NeighborStorage {
+        seen_items,
+        heap_timestamps,
+        session_similarities,
+        similarity_entries,
+        topk,
+        neighbors,
+    } = storage;
     let prepare_started = std::time::Instant::now();
     let len_evolving_session = evolving_session.len();
-    let qty_unique_session_items = evolving_session
-        .iter()
-        .map(|id_score| id_score.id)
-        .collect::<HashSet<_>>()
-        .len();
-    let mut seen_items = HashSet::with_capacity(qty_unique_session_items);
+    seen_items.clear();
+    seen_items.extend(evolving_session.iter().map(|item| item.id as u64));
+    let qty_unique_session_items = seen_items.len();
+    seen_items.clear();
     let prepare_ns = prepare_started.elapsed().as_nanos() as u64;
 
     let accumulate_started = std::time::Instant::now();
-    let mut heap_timestamps = OctonaryHeap::<SessionTime>::with_capacity(m);
-    let mut session_similarities = HashMap::with_capacity(m);
+    heap_timestamps.clear();
+    session_similarities.clear();
     let mut similar_session_visits = 0u64;
 
     for (pos, id_score) in evolving_session.iter().rev().enumerate() {
@@ -369,16 +628,18 @@ fn find_neighbors_internal(
     let accumulate_ns = accumulate_started.elapsed().as_nanos() as u64;
 
     let rank_started = std::time::Instant::now();
-    let mut topk = TopK::new(k);
-    let mut similarity_entries: Vec<_> = session_similarities.into_iter().collect();
+    topk.clear();
+    similarity_entries.clear();
+    similarity_entries.extend(session_similarities.iter().map(|(&id, &score)| (id, score)));
     similarity_entries.sort_unstable_by_key(|(session_id, _)| *session_id);
-    for (session_id, score) in similarity_entries {
+    for &(session_id, score) in similarity_entries.iter() {
         topk.add(
             Scored::new(session_id, score),
             &index.session_to_max_time_stamp,
         );
     }
-    let neighbors = topk.iter().cloned().collect_vec();
+    neighbors.clear();
+    neighbors.extend(topk.iter().copied());
     let rank_ns = rank_started.elapsed().as_nanos() as u64;
 
     if let Some(stats) = stats {
@@ -388,8 +649,6 @@ fn find_neighbors_internal(
         stats.unique_query_items = qty_unique_session_items as u64;
         stats.similar_session_visits = similar_session_visits;
     }
-
-    neighbors
 }
 
 fn create_session_to_items(sessions: &SessionDataset) -> Vec<Vec<u64>> {
@@ -428,27 +687,22 @@ fn first_match_position(query_session: &[Scored], training_item_ids: &[u64]) -> 
         .map(|index| index + 1)
 }
 
-fn top_scored_items_excluding(
-    item_scores: &HashMap<u64, f64>,
-    how_many: usize,
-    excluded_item_id: u64,
-) -> Vec<Scored> {
-    collect_top_scored_items(item_scores.iter(), how_many, excluded_item_id)
-}
-
-fn collect_top_scored_items<'a>(
+fn collect_top_scored_items_into<'a>(
     item_scores: impl Iterator<Item = (&'a u64, &'a f64)>,
     how_many: usize,
     excluded_item_id: u64,
-) -> Vec<Scored> {
+    top_items: &mut Vec<Scored>,
+) {
+    top_items.clear();
     if how_many == 0 {
-        return Vec::new();
+        return;
     }
 
-    let mut top_items: Vec<Scored> = item_scores
-        .filter(|(item_id, _)| **item_id != excluded_item_id)
-        .map(|(&item_id, &score)| Scored::new(item_id as u32, score))
-        .collect();
+    top_items.extend(
+        item_scores
+            .filter(|(item_id, _)| **item_id != excluded_item_id)
+            .map(|(&item_id, &score)| Scored::new(item_id as u32, score)),
+    );
 
     if top_items.len() > how_many {
         top_items.select_nth_unstable(how_many);
@@ -457,7 +711,6 @@ fn collect_top_scored_items<'a>(
 
     top_items.sort_unstable();
     top_items.truncate(how_many);
-    top_items
 }
 
 fn top_scored_items_from_contributions(
@@ -506,33 +759,19 @@ pub fn create_most_recent_sessions_per_item(
     sessions: &SessionDataset,
     m: usize,
 ) -> HashMap<ItemId, Vec<SessionId>> {
-    // Intermediate mapping: for each item, collect (time, session_id) pairs.
-    let mut item_sessions: HashMap<ItemId, Vec<(Time, SessionId)>> = HashMap::new();
-
-    // Iterate over each session in the dataset.
-    for (session_id, (item_ids, time)) in sessions.sessions.iter() {
-        // Use unique() to avoid counting duplicates within the same session.
+    // Stable sorting preserves HashMap traversal order for equal timestamps,
+    // exactly as the former per-item stable sorts did. Sorting complete sessions
+    // needs O(S) temporary entries instead of O(E) item-session associations.
+    let mut recent: Vec<_> = sessions.sessions.iter().collect();
+    recent.sort_by(|a, b| b.1 .1.cmp(&a.1 .1));
+    let mut result: HashMap<ItemId, Vec<SessionId>> = HashMap::new();
+    for (session_id, (item_ids, _)) in recent {
         for &item_id in item_ids.iter().unique() {
-            // Insert the (time, session_id) tuple for the given item.
-            item_sessions
-                .entry(item_id)
-                .or_default()
-                .push((*time, *session_id));
+            let retained = result.entry(item_id).or_default();
+            if retained.len() < m {
+                retained.push(*session_id);
+            }
         }
     }
-
-    // Build the final result.
-    // For each item, sort by time descending (most recent first) and keep only m sessions.
-    let mut result: HashMap<ItemId, Vec<SessionId>> = HashMap::new();
-    for (item_id, mut sessions_vec) in item_sessions {
-        sessions_vec.sort_by(|a, b| b.0.cmp(&a.0)); // descending order by time
-        let recent_sessions = sessions_vec
-            .into_iter()
-            .take(m)
-            .map(|(_, session_id)| session_id)
-            .collect();
-        result.insert(item_id, recent_sessions);
-    }
-
     result
 }

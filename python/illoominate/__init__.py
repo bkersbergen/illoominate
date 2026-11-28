@@ -1,4 +1,5 @@
 from .illoominate import (
+    _data_values_original,
     data_loo_polars,
     data_shapley_polars,
     train_and_evaluate_polars,
@@ -23,14 +24,23 @@ def _require_columns(df: pd.DataFrame, columns: list[str], frame_name: str) -> N
 
 
 def _as_polars(df: pd.DataFrame, columns: list[str]) -> pl.DataFrame:
-    return pl.DataFrame(df.loc[:, columns])
+    # Select Series individually: Pandas column-subset selection may copy every
+    # selected numeric buffer before Polars can share it. Conversion still owns
+    # any buffers needed for strings, null masks or non-contiguous inputs.
+    return pl.DataFrame({
+        column: (
+            pl.from_arrow(df[column].array.__arrow_array__(), rechunk=False)
+            if isinstance(df[column].dtype, pd.ArrowDtype)
+            else pl.from_pandas(df[column], rechunk=False)
+        ) for column in columns
+    })
 
 
 def _create_index(frame: pl.DataFrame, source_col: str, index_col: str) -> pl.DataFrame:
     return (
         frame.select(source_col)
         .unique()
-        .with_row_count(name=index_col)
+        .with_row_index(name=index_col)
         .with_columns(pl.col(index_col).cast(pl.Int64))
     )
 
@@ -76,30 +86,17 @@ def _prepare_sbr_frames(
     train_df: pd.DataFrame,
     validation_df: pd.DataFrame,
     sustainable_df: pd.DataFrame | None,
-) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
     _require_columns(train_df, ["session_id", "item_id", "timestamp"], "train_df")
     _require_columns(validation_df, ["session_id", "item_id", "timestamp"], "validation_df")
     train_pl = _as_polars(train_df, ["session_id", "item_id", "timestamp"])
     validation_pl = _as_polars(validation_df, ["session_id", "item_id", "timestamp"])
 
-    train_session_index = _create_index(train_pl, "session_id", "session_idx")
-    validation_session_index = _create_index(validation_pl, "session_id", "session_idx")
-    item_index = _create_index(train_pl, "item_id", "item_idx")
-
-    sustainable_pl = _index_sustainable_items(sustainable_df, item_index)
-
-    train_pl = _apply_mappings(
-        train_pl,
-        [("session_id", train_session_index), ("item_id", item_index)],
-        {"session_idx": "session_id", "item_idx": "item_id"},
+    sustainable_pl = (
+        _as_polars(sustainable_df, ["item_id"])
+        if sustainable_df is not None else _empty_items_frame()
     )
-    validation_pl = _apply_mappings(
-        validation_pl,
-        [("session_id", validation_session_index), ("item_id", item_index)],
-        {"session_idx": "session_id", "item_idx": "item_id"},
-    )
-
-    return train_pl, validation_pl, sustainable_pl, train_session_index
+    return train_pl, validation_pl, sustainable_pl
 
 
 def _prepare_nbr_frames(
@@ -170,18 +167,25 @@ def _compute_data_values(
     params = _normalize_params(params)
 
     if model == "vmis":
-        train_pl, validation_pl, sustainable_pl, train_index = _prepare_sbr_frames(
+        train_pl, validation_pl, sustainable_pl = _prepare_sbr_frames(
             train_df, validation_df, sustainable_df
         )
-        result_df = rust_fn(
-            data=train_pl,
-            validation=validation_pl,
-            model=model,
-            metric=metric,
-            params=params,
-            sustainable=sustainable_pl,
+        result = _data_values_original(
+            data=train_pl, validation=validation_pl, sustainable=sustainable_pl,
+            metric=metric, params=params, shapley=rust_fn is data_shapley_polars,
         )
-        return _join_result_ids(result_df, train_index, "session_id", "session")
+        # Restore only the O(sessions) output, keeping Arrow identifiers in Arrow.
+        return pd.DataFrame({
+            "score": result["score"].to_numpy(),
+            "session_id": (
+                pd.Series(
+                    result["session_id"].to_arrow().cast(train_df["session_id"].dtype.pyarrow_dtype),
+                    dtype=train_df["session_id"].dtype,
+                )
+                if isinstance(train_df["session_id"].dtype, pd.ArrowDtype)
+                else result["session_id"].to_pandas().astype(train_df["session_id"].dtype)
+            ),
+        })
 
     if model == "tifu":
         train_pl, validation_pl, sustainable_pl, user_index = _prepare_nbr_frames(

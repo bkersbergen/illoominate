@@ -42,7 +42,14 @@ impl Ndcg {
 
 impl Metric for Ndcg {
     fn add(&mut self, recommendations: &Vec<Scored>, next_items: &Vec<Scored>) {
-        self.sum_of_scores += self.compute(recommendations, next_items);
+        self.add_slice(recommendations, next_items);
+    }
+    fn compute(&self, recommendations: &Vec<Scored>, next_items: &Vec<Scored>) -> f64 {
+        self.compute_slice(recommendations, next_items)
+    }
+
+    fn add_slice(&mut self, recommendations: &Vec<Scored>, next_items: &[Scored]) {
+        self.sum_of_scores += self.compute_slice(recommendations, next_items);
         self.qty += 1;
     }
 
@@ -63,7 +70,7 @@ impl Metric for Ndcg {
         self.qty = 0;
     }
 
-    fn compute(&self, recommendations: &Vec<Scored>, next_items: &Vec<Scored>) -> f64 {
+    fn compute_slice(&self, recommendations: &Vec<Scored>, next_items: &[Scored]) -> f64 {
         let top_recos: Vec<ItemId> = recommendations
             .iter()
             .take(cmp::min(recommendations.len(), self.length))

@@ -13,7 +13,25 @@ use crate::sessrec::vmisknn::Scored;
 pub mod candidate_neighbors;
 pub mod k_loo;
 pub mod k_mc_shapley;
+mod mc_history;
 pub mod mc_utils;
+
+/// Query-local retrieval storage. Each parallel task owns its workspace.
+pub trait RetrievalWorkspace {
+    fn retrieve_all(&mut self, query: &Vec<Scored>) -> &mut Vec<Scored>;
+}
+
+struct AllocatingRetrieval<'a, R: ?Sized> {
+    model: &'a R,
+    neighbors: Vec<Scored>,
+}
+
+impl<R: RetrievalBasedModel + ?Sized> RetrievalWorkspace for AllocatingRetrieval<'_, R> {
+    fn retrieve_all(&mut self, query: &Vec<Scored>) -> &mut Vec<Scored> {
+        self.neighbors = self.model.retrieve_all(query);
+        &mut self.neighbors
+    }
+}
 
 pub trait RetrievalBasedModel {
     fn k(&self) -> usize;
@@ -24,7 +42,22 @@ pub trait RetrievalBasedModel {
     // retrieve all neighbors session or user_ids
     fn retrieve_all(&self, query_session: &Vec<Scored>) -> Vec<Scored>;
 
+    /// Create independent storage for repeated retrievals. The default keeps
+    /// existing model implementations source-compatible.
+    fn retrieval_workspace(&self) -> impl RetrievalWorkspace {
+        AllocatingRetrieval {
+            model: self,
+            neighbors: Vec::new(),
+        }
+    }
+
     fn create_preaggregate(&self) -> HashMap<u64, f64>;
+
+    /// Restore the initial preaggregate for an independent query. Models with
+    /// empty initial state can clear it while retaining its allocation.
+    fn reset_preaggregate(&self, agg: &mut HashMap<u64, f64>) {
+        *agg = self.create_preaggregate();
+    }
 
     fn add_to_preaggregate<T: AsRef<Scored>>(
         &self,
@@ -46,11 +79,31 @@ pub trait RetrievalBasedModel {
         agg: &HashMap<u64, f64>,
     ) -> Vec<Scored>;
 
+    /// Replace `output` with predictions, reusing its storage when supported.
+    fn generate_from_preaggregate_into(
+        &self,
+        query_session: &Vec<Scored>,
+        agg: &HashMap<u64, f64>,
+        output: &mut Vec<Scored>,
+    ) {
+        *output = self.generate_from_preaggregate(query_session, agg);
+    }
+
     fn predict(&self, query: &Vec<Scored>, neighbors: &Vec<Scored>, how_many: usize)
         -> Vec<Scored>;
 }
 
 pub trait Dataset {
+    /// Visit chronological query/target pairs without requiring owned sequences.
+    fn for_each_sequence(&self, key: u32, mut visitor: impl FnMut(&Vec<Scored>, &[Scored]))
+    where
+        Self: Sized,
+    {
+        for sequence in self.__get_entry__(key).sequences {
+            visitor(&sequence.input, &sequence.target);
+        }
+    }
+
     fn collect_keys(&self) -> Vec<u32>;
 
     fn num_interactions(&self) -> usize;

@@ -25,9 +25,16 @@ impl<'a> SustainableMrr<'a> {
 
 impl Metric for SustainableMrr<'_> {
     fn add(&mut self, recommendations: &Vec<Scored>, next_items: &Vec<Scored>) {
-        self.mrr.add(recommendations, next_items);
+        self.add_slice(recommendations, next_items);
+    }
+    fn compute(&self, recommendations: &Vec<Scored>, next_items: &Vec<Scored>) -> f64 {
+        self.compute_slice(recommendations, next_items)
+    }
+
+    fn add_slice(&mut self, recommendations: &Vec<Scored>, next_items: &[Scored]) {
+        self.mrr.add_slice(recommendations, next_items);
         self.sustainability_coverage_term
-            .add(recommendations, next_items);
+            .add_slice(recommendations, next_items);
     }
 
     fn result(&self) -> f64 {
@@ -45,11 +52,11 @@ impl Metric for SustainableMrr<'_> {
         self.sustainability_coverage_term.reset()
     }
 
-    fn compute(&self, recommendations: &Vec<Scored>, next_items: &Vec<Scored>) -> f64 {
-        let mrr_weighted_score = self.mrr.compute(recommendations, next_items) * self.alpha;
+    fn compute_slice(&self, recommendations: &Vec<Scored>, next_items: &[Scored]) -> f64 {
+        let mrr_weighted_score = self.mrr.compute_slice(recommendations, next_items) * self.alpha;
         let sustainability_coverage_weighted_score = self
             .sustainability_coverage_term
-            .compute(recommendations, next_items)
+            .compute_slice(recommendations, next_items)
             * (1.0 - self.alpha);
         mrr_weighted_score + sustainability_coverage_weighted_score
     }

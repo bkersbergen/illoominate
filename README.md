@@ -1,5 +1,6 @@
 # Illoominate - Data Importance for sequential kNN-based Recommendation Models
 
+[![DOI: TORS 2026](https://img.shields.io/badge/DOI-10.1145%2F3828670-blue.svg)](https://doi.org/10.1145/3828670)
 [![DOI](https://img.shields.io/badge/DOI-10.1145%2F3705328.3748049-blue.svg)](https://doi.org/10.1145/3705328.3748049)
 [![Python Version](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/license-Apache%202.0-green.svg)](https://opensource.org/licenses/Apache-2.0)
@@ -74,12 +75,32 @@ venv\Scripts\activate     # Activate the virtualenv (Windows)
 
 # Example Use Cases
 
+Install the plotting dependency with `python -m pip install matplotlib` (and
+`jupyter` to run the notebooks). Example paths are relative to the repository
+root and use the prepared datasets in `data/`. When running elsewhere, use
+absolute dataset paths and save figures to an existing writable directory.
+
+For a short exploratory Shapley run, add `"max_iterations": 25` and
+`"min_iterations": 25` to `params`. The defaults are 1,000 maximum iterations,
+100 minimum iterations, a convergence check every 10 iterations, and a 0.1
+convergence threshold. A short run demonstrates the workflow; its rankings
+are estimates and do not reproduce the published results.
+
+Importance outputs contain `score` and `session_id` (VMIS) or `user_id` (TIFU).
+Negative scores identify candidates for inspection, not proof of corrupted data.
+
 ### Example 1: Data Leave-One-Out values for Next-Basket Recommendations with TIFU-kNN
 
+Illoominate supports memory-efficient Arrow-backed Pandas DataFrames with transparent identifier mapping.
+
 ```python
+import illoominate
+import matplotlib.pyplot as plt
+import pandas as pd
+
 # Load training and validation datasets
-train_df = pd.read_csv('data/tafeng/processed/train.csv', sep='\t')
-validation_df = pd.read_csv('data/tafeng/processed/valid.csv', sep='\t')
+train_df = pd.read_csv('data/tafeng/processed/train.csv', sep='\t', engine="pyarrow", dtype_backend="pyarrow")
+validation_df = pd.read_csv('data/tafeng/processed/valid.csv', sep='\t', engine="pyarrow", dtype_backend="pyarrow")
 
 #  Data Leave-One-Out values
 loo_values = illoominate.data_loo_values(
@@ -91,7 +112,7 @@ loo_values = illoominate.data_loo_values(
 )
 
 # Visualize the distribution of Data Leave-One-Out Values
-plt.hist(shapley_values['score'], density=False, bins=100)
+plt.hist(loo_values['score'], density=False, bins=100)
 plt.title('Distribution of Data LOO Values')
 plt.yscale('log')
 plt.ylabel('Frequency')
@@ -113,8 +134,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 # Load training and validation datasets
-train_df = pd.read_csv("data/nowplaying1m/train.csv", sep='\t')
-validation_df = pd.read_csv("data/nowplaying1m/valid.csv", sep='\t')
+train_df = pd.read_csv("data/nowplaying1m/processed/train.csv", sep='\t', engine="pyarrow", dtype_backend="pyarrow")
+validation_df = pd.read_csv("data/nowplaying1m/processed/valid.csv", sep='\t', engine="pyarrow", dtype_backend="pyarrow")
 
 # Compute Data Shapley values
 shapley_values = illoominate.data_shapley_values(
@@ -168,9 +189,13 @@ To compute Data Shapley values for next-basket recommendations, use the _Tafeng_
 
 
 ```python
+import illoominate
+import matplotlib.pyplot as plt
+import pandas as pd
+
 # Load training and validation datasets
-train_df = pd.read_csv('data/tafeng/processed/train.csv', sep='\t')
-validation_df = pd.read_csv('data/tafeng/processed/valid.csv', sep='\t')
+train_df = pd.read_csv('data/tafeng/processed/train.csv', sep='\t', engine="pyarrow", dtype_backend="pyarrow")
+validation_df = pd.read_csv('data/tafeng/processed/valid.csv', sep='\t', engine="pyarrow", dtype_backend="pyarrow")
 
 # Compute Data Shapley values
 shapley_values = illoominate.data_shapley_values(
@@ -203,10 +228,10 @@ import illoominate
 import matplotlib.pyplot as plt
 import pandas as pd
 
-train_df = pd.read_csv('data/rsc15_100k/processed/train.csv', sep='\t')
-validation_df = pd.read_csv('data/rsc15_100k/processed/valid.csv', sep='\t')
+train_df = pd.read_csv('data/rsc15_100k/processed/train.csv', sep='\t', engine="pyarrow", dtype_backend="pyarrow")
+validation_df = pd.read_csv('data/rsc15_100k/processed/valid.csv', sep='\t', engine="pyarrow", dtype_backend="pyarrow")
 # rsc15 items considered sustainable. (Randomly chosen for this dataset) 
-sustainable_df = pd.read_csv('data/rsc15_100k/processed/sustainable.csv', sep='\t')
+sustainable_df = pd.read_csv('data/rsc15_100k/processed/sustainable.csv', sep='\t', engine="pyarrow", dtype_backend="pyarrow")
 
 importance = illoominate.data_loo_values(
     train_df=train_df,
@@ -263,8 +288,8 @@ import illoominate
 import pandas as pd
 
 # Load training and validation datasets
-train_df = pd.read_csv("data/nowplaying1m/train.csv", sep="\t")
-validation_df = pd.read_csv("data/nowplaying1m/valid.csv", sep="\t")
+train_df = pd.read_csv("data/nowplaying1m/processed/train.csv", sep="\t", engine="pyarrow", dtype_backend="pyarrow")
+validation_df = pd.read_csv("data/nowplaying1m/processed/valid.csv", sep="\t", engine="pyarrow", dtype_backend="pyarrow")
 
 # Define model and evaluation parameters
 model = 'vmis'
@@ -288,12 +313,17 @@ print(f"Evaluation score ({metric}):", scores['score'][0])
 
 ```
 
+Unlike the importance functions, `train_and_evaluate_for_sbr` currently requires
+numeric identifiers.
+
 You can also evaluate against a separate test set if needed:
 
 ```python
+test_df = pd.read_csv("data/nowplaying1m/processed/test.csv", sep="\t", engine="pyarrow", dtype_backend="pyarrow")
+
 validation_scores = illoominate.train_and_evaluate_for_sbr(
     train_df=train_df,
-    validation_df=val_df,
+    validation_df=validation_df,
     model='vmis',
     metric='mrr@20',
     params=params
@@ -369,7 +399,7 @@ This algorithmic approach enables scalable Data Shapley value computation on dat
 To get started with developing **<span style="font-variant: small-caps;">Illoominate</span>** or conducting the experiments from the paper, follow these steps:
 
 Requirements:
-- Rust >= 1.82
+- Rust >= 1.95 (required by the current Polars dependency graph)
 - Python >= 3.10
 
 1. Clone the repository:
@@ -424,9 +454,11 @@ Contributions and discussions are welcome!
 Increment the version number in pyproject.toml
 
 Trigger a build using the CI pipeline in Github, via either:
-* A push is made to the main branch with a tag matching *-rc* (e.g., v1.0.0-rc1).
+* A tag matching *-rc* is pushed (e.g., v1.1.0-rc1).
 * A pull request is made to the main branch.
 * A push occurs on a branch that starts with branch-*.
+
+The build jobs also require the pushed commit message to contain `-rc` (e.g., `Prepare v1.1.0-rc1`). A release-candidate tag can point to a feature branch commit; merging into main is not required to trigger the tag build.
 
 Download the wheels mentioned in the CI job output and place them in a directory.
 Navigate to that directory and then
