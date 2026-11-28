@@ -74,11 +74,29 @@ venv\Scripts\activate     # Activate the virtualenv (Windows)
 
 # Example Use Cases
 
+Install the plotting dependency with `python -m pip install matplotlib` (and
+`jupyter` to run the notebooks). Example paths are relative to the repository
+root and use the prepared datasets in `data/`. When running elsewhere, use
+absolute dataset paths and save figures to an existing writable directory.
+
+For a short exploratory Shapley run, add `"max_iterations": 25` and
+`"min_iterations": 25` to `params`. The defaults are 1,000 maximum iterations,
+100 minimum iterations, a convergence check every 10 iterations, and a 0.1
+convergence threshold. A short run demonstrates the workflow; its rankings
+are estimates and do not reproduce the published results.
+
+Importance outputs contain `score` and `session_id` (VMIS) or `user_id` (TIFU).
+Negative scores identify candidates for inspection, not proof of corrupted data.
+
 ### Example 1: Data Leave-One-Out values for Next-Basket Recommendations with TIFU-kNN
 
 Illoominate supports memory-efficient Arrow-backed Pandas DataFrames with transparent identifier mapping.
 
 ```python
+import illoominate
+import matplotlib.pyplot as plt
+import pandas as pd
+
 # Load training and validation datasets
 train_df = pd.read_csv('data/tafeng/processed/train.csv', sep='\t', engine="pyarrow", dtype_backend="pyarrow")
 validation_df = pd.read_csv('data/tafeng/processed/valid.csv', sep='\t', engine="pyarrow", dtype_backend="pyarrow")
@@ -93,7 +111,7 @@ loo_values = illoominate.data_loo_values(
 )
 
 # Visualize the distribution of Data Leave-One-Out Values
-plt.hist(shapley_values['score'], density=False, bins=100)
+plt.hist(loo_values['score'], density=False, bins=100)
 plt.title('Distribution of Data LOO Values')
 plt.yscale('log')
 plt.ylabel('Frequency')
@@ -115,8 +133,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 # Load training and validation datasets
-train_df = pd.read_csv("data/nowplaying1m/train.csv", sep='\t', engine="pyarrow", dtype_backend="pyarrow")
-validation_df = pd.read_csv("data/nowplaying1m/valid.csv", sep='\t', engine="pyarrow", dtype_backend="pyarrow")
+train_df = pd.read_csv("data/nowplaying1m/processed/train.csv", sep='\t', engine="pyarrow", dtype_backend="pyarrow")
+validation_df = pd.read_csv("data/nowplaying1m/processed/valid.csv", sep='\t', engine="pyarrow", dtype_backend="pyarrow")
 
 # Compute Data Shapley values
 shapley_values = illoominate.data_shapley_values(
@@ -170,6 +188,10 @@ To compute Data Shapley values for next-basket recommendations, use the _Tafeng_
 
 
 ```python
+import illoominate
+import matplotlib.pyplot as plt
+import pandas as pd
+
 # Load training and validation datasets
 train_df = pd.read_csv('data/tafeng/processed/train.csv', sep='\t', engine="pyarrow", dtype_backend="pyarrow")
 validation_df = pd.read_csv('data/tafeng/processed/valid.csv', sep='\t', engine="pyarrow", dtype_backend="pyarrow")
@@ -265,8 +287,8 @@ import illoominate
 import pandas as pd
 
 # Load training and validation datasets
-train_df = pd.read_csv("data/nowplaying1m/train.csv", sep="\t", engine="pyarrow", dtype_backend="pyarrow")
-validation_df = pd.read_csv("data/nowplaying1m/valid.csv", sep="\t", engine="pyarrow", dtype_backend="pyarrow")
+train_df = pd.read_csv("data/nowplaying1m/processed/train.csv", sep="\t", engine="pyarrow", dtype_backend="pyarrow")
+validation_df = pd.read_csv("data/nowplaying1m/processed/valid.csv", sep="\t", engine="pyarrow", dtype_backend="pyarrow")
 
 # Define model and evaluation parameters
 model = 'vmis'
@@ -290,12 +312,17 @@ print(f"Evaluation score ({metric}):", scores['score'][0])
 
 ```
 
+Unlike the importance functions, `train_and_evaluate_for_sbr` currently requires
+numeric identifiers.
+
 You can also evaluate against a separate test set if needed:
 
 ```python
+test_df = pd.read_csv("data/nowplaying1m/processed/test.csv", sep="\t", engine="pyarrow", dtype_backend="pyarrow")
+
 validation_scores = illoominate.train_and_evaluate_for_sbr(
     train_df=train_df,
-    validation_df=val_df,
+    validation_df=validation_df,
     model='vmis',
     metric='mrr@20',
     params=params
