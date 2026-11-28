@@ -24,7 +24,7 @@ def build(root, label, revision, harness, target):
     (destination / 'benches').mkdir()
     for name in (harness, 'scalability_support.rs'):
         shutil.copyfile(repo / 'benches' / name, destination / 'benches' / name)
-    manifest = (repo / 'Cargo.toml').read_text().split('[[bench]]')[0]
+    manifest = (repo / 'benches/Cargo.toml').read_text().split('[[bench]]')[0]
     manifest += '\n[[bench]]\nname="efficiency"\nharness=false\npath=' + json.dumps('benches/' + harness) + '\n'
     (destination / 'Cargo.toml').write_text(manifest)
     shutil.copyfile(repo / 'benches/Cargo.lock', destination / 'Cargo.lock')
