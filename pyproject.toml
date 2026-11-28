@@ -1,5 +1,5 @@
 [build-system]
-requires = ["maturin>=1.7,<2.0"]
+requires = ["maturin>=1.16,<2.0"]
 build-backend = "maturin"
 
 [project]
@@ -22,7 +22,7 @@ maintainers = [
 requires-python = ">=3.10"
 dependencies = [
     "pandas==2.2.3",
-    "polars==1.12.0",
+    "polars==1.44.2",
     "pyarrow==18.0.0",
 ]
 

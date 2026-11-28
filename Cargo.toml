@@ -2,7 +2,7 @@
 name = "illoominate"
 version = "1.1.0"
 edition = "2021"
-#rust-version = "1.82"
+rust-version = "1.95"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 [lib]
@@ -27,9 +27,9 @@ env_logger = "0.11.12"
 sprs = "0.11.6"
 grouping_by = "0.2.2"
 # python api
-pyo3 = "^0.21"
-polars = "0.44.2"
-pyo3-polars = "0.18.0"
+pyo3 = "0.29"
+polars = "0.55.2"
+pyo3-polars = "0.28.0"
 
 
 [dev-dependencies]

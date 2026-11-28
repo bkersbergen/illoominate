@@ -386,7 +386,7 @@ these empirical observations from the theoretical bounds.
 To get started with developing **<span style="font-variant: small-caps;">Illoominate</span>** or conducting the experiments from the paper, follow these steps:
 
 Requirements:
-- Rust >= 1.82
+- Rust >= 1.95 (required by the current Polars dependency graph)
 - Python >= 3.10
 
 1. Clone the repository:
