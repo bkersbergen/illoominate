@@ -1,5 +1,6 @@
 # Illoominate - Data Importance for sequential kNN-based Recommendation Models
 
+[![DOI: TORS 2026](https://img.shields.io/badge/DOI-10.1145%2F3828670-blue.svg)](https://doi.org/10.1145/3828670)
 [![DOI](https://img.shields.io/badge/DOI-10.1145%2F3705328.3748049-blue.svg)](https://doi.org/10.1145/3705328.3748049)
 [![Python Version](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/license-Apache%202.0-green.svg)](https://opensource.org/licenses/Apache-2.0)
@@ -453,9 +454,11 @@ Contributions and discussions are welcome!
 Increment the version number in pyproject.toml
 
 Trigger a build using the CI pipeline in Github, via either:
-* A push is made to the main branch with a tag matching *-rc* (e.g., v1.0.0-rc1).
+* A tag matching *-rc* is pushed (e.g., v1.1.0-rc1).
 * A pull request is made to the main branch.
 * A push occurs on a branch that starts with branch-*.
+
+The build jobs also require the pushed commit message to contain `-rc` (e.g., `Prepare v1.1.0-rc1`). A release-candidate tag can point to a feature branch commit; merging into main is not required to trigger the tag build.
 
 Download the wheels mentioned in the CI job output and place them in a directory.
 Navigate to that directory and then
