@@ -1,0 +1,4 @@
+# Preserve archived bytes for recorded SHA-256 checks.
+trajectories/**/*.csv -text
+removal/*.csv -text
+removal/*.csv whitespace=cr-at-eol

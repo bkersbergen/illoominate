@@ -1,10 +1,9 @@
 # Illoominate - Data Importance for sequential kNN-based Recommendation Models
 
-[![DOI: TORS 2026](https://img.shields.io/badge/DOI-10.1145%2F3828670-blue.svg)](https://doi.org/10.1145/3828670)
-[![DOI](https://img.shields.io/badge/DOI-10.1145%2F3705328.3748049-blue.svg)](https://doi.org/10.1145/3705328.3748049)
+[![DOI: TORS26](https://img.shields.io/badge/DOI-10.1145%2F3828670-blue.svg)](https://doi.org/10.1145/3828670)
+[![DOI: RECSYS25](https://img.shields.io/badge/DOI-10.1145%2F3705328.3748049-blue.svg)](https://doi.org/10.1145/3705328.3748049)
 [![Python Version](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/license-Apache%202.0-green.svg)](https://opensource.org/licenses/Apache-2.0)
-[![RecSys 2025](https://img.shields.io/badge/RecSys-2025-green.svg)](https://recsys.acm.org/recsys25/)
 [![PyPI](https://img.shields.io/pypi/v/illoominate.svg)](https://pypi.org/project/illoominate/)
 [![PyPI Downloads](https://img.shields.io/pypi/dm/illoominate.svg)](https://pypi.org/project/illoominate/)
 
@@ -54,7 +53,7 @@ By leveraging the KMC-Shapley algorithm, <span style="font-variant: small-caps;"
 ## Getting Started
 ### Quick Installation
 
-<span style="font-variant: small-caps;">Illoominate</span> is available via [PyPI](https://pypi.org/project/illoominate/). 
+<span style="font-variant: small-caps;">Illoominate</span> is available via [PyPI](https://pypi.org/project/illoominate/).
 
 ```bash
 pip install illoominate
@@ -81,7 +80,7 @@ root and use the prepared datasets in `data/`. When running elsewhere, use
 absolute dataset paths and save figures to an existing writable directory.
 
 For a short exploratory Shapley run, add `"max_iterations": 25` and
-`"min_iterations": 25` to `params`. The defaults are 1,000 maximum iterations,
+`"min_iterations": 25` to `mc_convergence_params`. The defaults are 1,000 maximum iterations,
 100 minimum iterations, a convergence check every 10 iterations, and a 0.1
 convergence threshold. A short run demonstrates the workflow; its rankings
 are estimates and do not reproduce the published results.
@@ -143,7 +142,8 @@ shapley_values = illoominate.data_shapley_values(
     validation_df=validation_df,
     model='vmis',  # Model to be used (e.g., 'vmis' for VMIS-kNN)
     metric='mrr@20',  # Evaluation metric (e.g., Mean Reciprocal Rank at 20)
-    params={'m':100, 'k':100, 'seed': 42},  # Model-specific parameters
+    params={'m':100, 'k':100},  # Model-specific parameters
+    mc_convergence_params={'seed': 42},
 )
 
 # Visualize the distribution of Data Shapley values
@@ -168,18 +168,18 @@ The distribution of Data Shapley values can be visualized or used for further an
 ```python
 print(corrupt_sessions)
 
-    session_id	item_id	timestamp	score
-0	5076	64	1585507853	-2.931978e-05
-1	13946	119	1584189394	-2.606203e-05
-2	13951	173	1585417176	-6.515507e-06
-3	3090	199	1584196605	-2.393995e-05
-4	5076	205	1585507872	-2.931978e-05
-...	...	...	...	...
-956	13951	5860	1585416925	-6.515507e-06
-957	447	3786	1584448579	-5.092383e-06
-958	7573	14467	1584450303	-7.107826e-07
-959	5123	47	1584808576	-4.295939e-07
-960	11339	4855	1585391332	-1.579517e-06
+    session_id  item_id    timestamp  score
+0   5076   64 1585507853 -2.931978e-05
+1   13946  119    1584189394 -2.606203e-05
+2   13951  173    1585417176 -6.515507e-06
+3   3090   199    1584196605 -2.393995e-05
+4   5076   205    1585507872 -2.931978e-05
+... ...    ...    ...    ...
+956 13951  5860   1585416925 -6.515507e-06
+957 447    3786   1584448579 -5.092383e-06
+958 7573   14467  1584450303 -7.107826e-07
+959 5123   47 1584808576 -4.295939e-07
+960 11339  4855   1585391332 -1.579517e-06
 961 rows × 4 columns
 ```
 
@@ -203,7 +203,8 @@ shapley_values = illoominate.data_shapley_values(
     validation_df=validation_df,
     model='tifu',
     metric='ndcg@20',
-    params={'m': 7, 'k': 100, 'r_b': 0.9, 'r_g': 0.7, 'alpha': 0.7, 'seed': 42, 'convergence_threshold': .1},
+    params={'m': 7, 'k': 100, 'r_b': 0.9, 'r_g': 0.7, 'alpha': 0.7},
+    mc_convergence_params={'seed': 42, 'convergence_threshold': .1},
 )
 
 # Visualize the distribution of Data Shapley values
@@ -262,18 +263,18 @@ This demonstrates the pruned training dataset, where less impactful or irrelevan
 
 ```python
 print(train_df_pruned)
-	session_id	item_id	timestamp	score
-0	3	214716935	1.396437e+09	0.000000
-1	3	214832672	1.396438e+09	0.000000
-2	7	214826835	1.396414e+09	-0.000003
-3	7	214826715	1.396414e+09	-0.000003
-4	11	214821275	1.396515e+09	0.000040
-...	...	...	...	...
-47933	31808	214820441	1.396508e+09	0.000000
-47934	31812	214662819	1.396365e+09	-0.000002
-47935	31812	214836765	1.396365e+09	-0.000002
-47936	31812	214836073	1.396365e+09	-0.000002
-47937	31812	214662819	1.396365e+09	-0.000002
+    session_id item_id    timestamp  score
+0   3  214716935  1.396437e+09   0.000000
+1   3  214832672  1.396438e+09   0.000000
+2   7  214826835  1.396414e+09   -0.000003
+3   7  214826715  1.396414e+09   -0.000003
+4   11 214821275  1.396515e+09   0.000040
+... ...    ...    ...    ...
+47933   31808  214820441  1.396508e+09   0.000000
+47934   31812  214662819  1.396365e+09   -0.000002
+47935   31812  214836765  1.396365e+09   -0.000002
+47936   31812  214836073  1.396365e+09   -0.000002
+47937   31812  214662819  1.396365e+09   -0.000002
 ```
 
 
@@ -362,7 +363,7 @@ This approach is designed for large-scale datasets where pandas introduces subst
 ### Supported Recommendation models and Metrics
 
 `model` (str): Name of the model to use. Supported values:
-- `vmis`: Session-based recommendation [VMIS-kNN](https://dl.acm.org/doi/10.1145/3514221.3517901). 
+- `vmis`: Session-based recommendation [VMIS-kNN](https://dl.acm.org/doi/10.1145/3514221.3517901).
 - `tifu`: Next-basket recommendation [TIFU-kNN](https://dl.acm.org/doi/10.1145/3397271.3401066).
 
 `metric` (str): Evaluation metric to calculate importance. Supported values:
@@ -388,27 +389,40 @@ This approach is designed for large-scale datasets where pandas introduces subst
 KMC-Shapley (K Monte Carlo Shapley) is a novel algorithm specifically designed for computing Data Shapley values in kNN-based recommendation systems. The algorithm's core innovation lies in recognizing that most data points in kNN-based models only influence predictions through their nearest-neighbor relationships, creating inherent sparsity in the importance computation.
 
 **Key Algorithmic Insights:**
-- **Sparsity Exploitation**: The algorithm identifies that most data points only affect a small subset of predictions, avoiding unnecessary computations
-- **Nearest-Neighbor Structure**: Leverages the kNN model's structure to focus importance calculations on relevant neighbor relationships
-- **Monte Carlo Optimization**: Uses strategic sampling to estimate Shapley values while maintaining theoretical guarantees
+- **Sparsity Exploitation**: Avoids unnecessary computations by identifying which data points affect each prediction.
+- **Nearest-Neighbor Structure**: Focuses importance calculations on relevant neighbor relationships.
+- **Monte Carlo Optimization**: Efficiently estimates Data Shapley values through permutation sampling.
 
-This algorithmic approach enables scalable Data Shapley value computation on datasets with millions of interactions, making it practical for real-world recommendation systems.
+This algorithmic approach enables scalable Data Shapley value computation on datasets with millions of interactions.
 
-### Monte Carlo convergence
+**Post-publication implementation extensions:**
+- **Uncertainty-based Convergence**: Uses MCSE to guide stopping based on estimated sampling uncertainty.
+- **Analytical Baseline Allocation**: Removes baseline allocation noise while preserving expected Shapley values.
 
-Data Shapley uses aggregate MCSE convergence by default. Set the only new
-parameter, `convergence_method`, to `"mape"` for the original published
-running-mean criterion, or `"mcse"` explicitly. Existing thresholds, budgets,
-minimum iterations, check intervals, seeds, and result schemas remain supported.
-Both VMIS and TIFU allocate the random baseline analytically internally.
+### Efficient Data Debugging with MCSE-based Convergence
 
-```python
-params = {"m": 100, "k": 20, "convergence_method": "mcse"}
-values = illoominate.data_shapley_values(train, valid, "vmis", "mrr@21", params)
-```
+As an extension to our work published at RecSys 2025 and TORS 2026, Illoominate introduces Monte Carlo Standard Error (MCSE) to move away from arbitrary iteration budgets towards stopping based on estimated statistical uncertainty.
 
-MCSE measures Monte Carlo sampling uncertainty, not estimator bias or a confidence
-bound.
+Grounded in Monte Carlo theory, MCSE estimates uncertainty across the entire Shapley vector, normalized by its L2 norm. Unlike the original MAPE-based convergence criterion, it is less sensitive to individual near-zero Shapley values, which are common in sparse neighborhood-based recommender systems and can unnecessarily prolong computation.
+
+We also calculate the expected random baseline allocation directly instead of sampling it, eliminating an unnecessary source of Monte Carlo noise while preserving expected Shapley values.
+
+Our experiments demonstrate the practical benefits:
+
+- **Earlier stopping:** On our production sample, MCSE reached a threshold of 0.1 after 21–31% fewer permutations.
+- **Improved ranking stability**: Replacing random baseline allocation with its expected value improved Spearman rank correlation from 0.913 to 0.986 and bottom-10% ranking overlap from 86.6% to 98.6% after 1,000 Monte Carlo iterations, compared against an independent reference of 16,000 iterations.
+
+MCSE is the default for both VMIS-kNN and TIFU-kNN. Set `convergence_method` to `"mape"` to use the original published convergence criterion. The maximum iteration count remains configurable as a computational budget.
+
+The early-stopping, ranking and data-removal results were obtained with the research implementation; the computational benchmark evaluates the integrated implementation. Results are workload-dependent. MCSE estimates sampling uncertainty, not estimator bias or a guaranteed accuracy bound.
+
+### Practical Convergence Requirements for Data Debugging
+
+Accurately estimating Data Shapley values and obtaining useful data-debugging outcomes are different objectives. In our production sample, removing the lowest-valued 5% of training sessions using just 100 Monte Carlo iterations yields nearly identical validation and test MRR to removal based on a 16,000-iteration reference. This measures agreement between removal strategies.
+
+This suggests that practical data-debugging tasks can require considerably fewer iterations than precise Shapley value estimation, further motivating uncertainty-based convergence.
+
+See the [selected experiments, results and reproduction instructions](docs/experiments/kmc-results.md).
 
 ### Development Installation
 
