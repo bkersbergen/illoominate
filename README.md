@@ -408,7 +408,7 @@ values = illoominate.data_shapley_values(train, valid, "vmis", "mrr@21", params)
 ```
 
 MCSE measures Monte Carlo sampling uncertainty, not estimator bias or a confidence
-bound. See [convergence details and assumptions](docs/kmc-convergence.md).
+bound.
 
 ### Development Installation
 
