@@ -80,7 +80,7 @@ root and use the prepared datasets in `data/`. When running elsewhere, use
 absolute dataset paths and save figures to an existing writable directory.
 
 For a short exploratory Shapley run, add `"max_iterations": 25` and
-`"min_iterations": 25` to `params`. The defaults are 1,000 maximum iterations,
+`"min_iterations": 25` to `mc_convergence_params`. The defaults are 1,000 maximum iterations,
 100 minimum iterations, a convergence check every 10 iterations, and a 0.1
 convergence threshold. A short run demonstrates the workflow; its rankings
 are estimates and do not reproduce the published results.
@@ -142,7 +142,8 @@ shapley_values = illoominate.data_shapley_values(
     validation_df=validation_df,
     model='vmis',  # Model to be used (e.g., 'vmis' for VMIS-kNN)
     metric='mrr@20',  # Evaluation metric (e.g., Mean Reciprocal Rank at 20)
-    params={'m':100, 'k':100, 'seed': 42},  # Model-specific parameters
+    params={'m':100, 'k':100},  # Model-specific parameters
+    mc_convergence_params={'seed': 42},
 )
 
 # Visualize the distribution of Data Shapley values
@@ -202,7 +203,8 @@ shapley_values = illoominate.data_shapley_values(
     validation_df=validation_df,
     model='tifu',
     metric='ndcg@20',
-    params={'m': 7, 'k': 100, 'r_b': 0.9, 'r_g': 0.7, 'alpha': 0.7, 'seed': 42, 'convergence_threshold': .1},
+    params={'m': 7, 'k': 100, 'r_b': 0.9, 'r_g': 0.7, 'alpha': 0.7},
+    mc_convergence_params={'seed': 42, 'convergence_threshold': .1},
 )
 
 # Visualize the distribution of Data Shapley values
@@ -416,7 +418,7 @@ The early-stopping, ranking and data-removal results were obtained with the rese
 
 ### Practical Convergence Requirements for Data Debugging
 
-Accurately estimating Data Shapley values and obtaining useful data-debugging outcomes are different objectives. On the production sample in `D:\data` (113,601 training interactions), removing the lowest-valued 5% of training sessions using just 100 Monte Carlo iterations yields nearly identical validation and test MRR to removal based on a 16,000-iteration reference. This measures agreement between removal strategies; test MRR did not improve over keeping all training data.
+Accurately estimating Data Shapley values and obtaining useful data-debugging outcomes are different objectives. In our production sample, removing the lowest-valued 5% of training sessions using just 100 Monte Carlo iterations yields nearly identical validation and test MRR to removal based on a 16,000-iteration reference. This measures agreement between removal strategies.
 
 This suggests that practical data-debugging tasks can require considerably fewer iterations than precise Shapley value estimation, further motivating uncertainty-based convergence.
 

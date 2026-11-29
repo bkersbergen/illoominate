@@ -1,7 +1,7 @@
 from .illoominate import (
     _data_values_original,
     data_loo_polars,
-    data_shapley_polars,
+    data_shapley_polars as _data_shapley_polars,
     train_and_evaluate_polars,
     train_and_evaluate_sbr_file,
 )
@@ -13,6 +13,43 @@ import polars as pl
 def _normalize_params(params: dict) -> dict:
     return {key: value if key == "convergence_method" else float(value)
             for key, value in params.items()}
+
+
+_MC_KEYS = frozenset({
+    "convergence_method", "convergence_threshold", "max_iterations",
+    "min_iterations", "convergence_check_every", "seed",
+})
+
+
+def _shapley_params(params: dict, mc_convergence_params: dict | None) -> dict:
+    mc = {} if mc_convergence_params is None else dict(mc_convergence_params)
+    unknown = mc.keys() - _MC_KEYS
+    if unknown:
+        raise ValueError(f"Unknown mc_convergence_params keys: {sorted(unknown)}")
+    misplaced = params.keys() & _MC_KEYS
+    if misplaced:
+        raise ValueError(
+            f"Monte Carlo controls {sorted(misplaced)} belong in mc_convergence_params, not params."
+        )
+    # The private native boundary retains its existing combined dictionary.
+    return _normalize_params({**params, **mc})
+
+
+def data_shapley_polars(
+    data: pl.DataFrame,
+    validation: pl.DataFrame,
+    model: str,
+    metric: str,
+    params: dict,
+    sustainable: pl.DataFrame,
+    *,
+    mc_convergence_params: dict | None = None,
+) -> pl.DataFrame:
+    """Compute Shapley values with the same Monte Carlo controls as data_shapley_values."""
+    return _data_shapley_polars(
+        data, validation, model, metric,
+        _shapley_params(params, mc_convergence_params), sustainable,
+    )
 
 
 def _require_columns(df: pd.DataFrame, columns: list[str], frame_name: str) -> None:
@@ -173,7 +210,7 @@ def _compute_data_values(
         )
         result = _data_values_original(
             data=train_pl, validation=validation_pl, sustainable=sustainable_pl,
-            metric=metric, params=params, shapley=rust_fn is data_shapley_polars,
+            metric=metric, params=params, shapley=rust_fn is _data_shapley_polars,
         )
         # Restore only the O(sessions) output, keeping Arrow identifiers in Arrow.
         return pd.DataFrame({
@@ -212,15 +249,27 @@ def data_shapley_values(
     metric: str,
     params: dict,
     sustainable_df: pd.DataFrame | None = None,
+    *,
+    mc_convergence_params: dict | None = None,
 ) -> pd.DataFrame:
+    """Compute Data Shapley values.
+
+    params contains recommender settings (VMIS: m, k; TIFU: m, k, r_b, r_g,
+    alpha). mc_convergence_params controls permutation sampling:
+    convergence_method="mcse", convergence_threshold=0.1, max_iterations=1000,
+    min_iterations=100, convergence_check_every=10, seed=42. Omitted entries
+    use these defaults. The seed belongs to permutation sampling, not the model.
+    Monte Carlo entries in params and unknown mc_convergence_params keys raise
+    ValueError. Neither dictionary is modified.
+    """
     return _compute_data_values(
         train_df,
         validation_df,
         model,
         metric,
-        params,
+        _shapley_params(params, mc_convergence_params),
         sustainable_df,
-        data_shapley_polars,
+        _data_shapley_polars,
     )
 
 

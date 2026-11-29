@@ -36,8 +36,8 @@ class IngestionTests(unittest.TestCase):
                               "timestamp": [1, 1, 2, 3, 4, 5, 6, 7]})
         valid = pd.DataFrame({"session_id": ["v"] * 4, "item_id": ["x", "unknown", "y", "z"],
                               "timestamp": [8, 9, 10, 11]})
-        params = dict(m=3, k=2, max_iterations=3, min_iterations=3,
-                      convergence_check_every=1, seed=42)
+        params = dict(m=3, k=2)
+        mc = dict(max_iterations=3, min_iterations=3, convergence_check_every=1, seed=42)
         for model in ("vmis", "tifu"):
             if model == "tifu":
                 train = train.rename(columns={"session_id": "user_id"})
@@ -48,7 +48,8 @@ class IngestionTests(unittest.TestCase):
                 params.update(r_b=0.8, r_g=0.7, alpha=0.5)
             before_train, before_valid = train.copy(deep=True), valid.copy(deep=True)
             for function in (il.data_loo_values, il.data_shapley_values):
-                result = function(train, valid, model, "mrr@3", params)
+                options = {"mc_convergence_params": mc} if function is il.data_shapley_values else {}
+                result = function(train, valid, model, "mrr@3", params, **options)
                 id_column = "session_id" if model == "vmis" else "user_id"
                 self.assertEqual(set(result[id_column]), {"a", "b", "unseen"})
                 self.assertTrue(np.isfinite(result.score).all())
@@ -91,10 +92,11 @@ class IngestionTests(unittest.TestCase):
                               "timestamp": [1, 2, 3, 4]})
         valid = pl.DataFrame({"session_id": [0, 0], "item_id": [0, 1], "timestamp": [5, 6]})
         sustainable = pl.DataFrame({"item_id": [1]})
-        params = dict(m=2, k=2, max_iterations=2, min_iterations=2,
-                      convergence_check_every=1, seed=42)
+        params = dict(m=2, k=2)
+        mc = dict(max_iterations=2, min_iterations=2, convergence_check_every=1, seed=42)
         for function in (il.data_loo_polars, il.data_shapley_polars, il.train_and_evaluate_polars):
-            result = function(train, valid, "vmis", "mrr@3", params, sustainable)
+            options = {"mc_convergence_params": mc} if function is il.data_shapley_polars else {}
+            result = function(train, valid, "vmis", "mrr@3", params, sustainable, **options)
             self.assertGreater(result.height, 0)
         pandas_train, pandas_valid = train.to_pandas(), valid.to_pandas()
         expected = il.data_loo_values(pandas_train, pandas_valid, "vmis", "mrr@3", params)
@@ -138,9 +140,11 @@ class IngestionTests(unittest.TestCase):
                             self.assertEqual(actual.to_arrow().buffers()[1].address,
                                              expected.buffers()[1].address)
                     for function in (il.data_loo_values, il.data_shapley_values):
+                        options = ({"mc_convergence_params": dict(max_iterations=2, min_iterations=2,
+                                    convergence_check_every=1, seed=42)}
+                                   if function is il.data_shapley_values else {})
                         result = function(train, valid, "vmis", "mrr@3",
-                                          dict(m=3, k=2, max_iterations=2, min_iterations=2,
-                                               convergence_check_every=1, seed=42), sustainable)
+                                          dict(m=3, k=2), sustainable, **options)
                         self.assertEqual(result.session_id.dtype, train.session_id.dtype)
                         self.assertEqual(set(result.session_id), set(train.session_id))
                         self.assertTrue(np.isfinite(result.score).all())

@@ -33,8 +33,9 @@ def main(output=None):
         axes[0, 0].axhline(threshold, color="grey", linestyle=":")
     axes[0, 0].legend(fontsize=9)
     total = result["reference"]["iterations"]
-    fig.suptitle("Production sample from D:/data: full training/validation, VMIS m=100 k=100\n"
-                 f"Four-seed means and ranges; finite {total:,}-permutation reference")
+    fig.suptitle("Monte Carlo convergence, VMIS m=100 k=100\n"
+                 f"Runs: {min(budgets):,}-{max(budgets):,} permutations (four-seed means and ranges)\n"
+                 f"Error and rankings compared against an independent {total:,}-permutation reference")
     fig.tight_layout()
     fig.savefig(output or directory / "additional-convergence.png", dpi=160)
     plt.close(fig)
