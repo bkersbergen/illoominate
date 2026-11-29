@@ -394,6 +394,22 @@ KMC-Shapley (K Monte Carlo Shapley) is a novel algorithm specifically designed f
 
 This algorithmic approach enables scalable Data Shapley value computation on datasets with millions of interactions, making it practical for real-world recommendation systems.
 
+### Monte Carlo convergence
+
+Data Shapley uses aggregate MCSE convergence by default. Set the only new
+parameter, `convergence_method`, to `"mape"` for the original published
+running-mean criterion, or `"mcse"` explicitly. Existing thresholds, budgets,
+minimum iterations, check intervals, seeds, and result schemas remain supported.
+Both VMIS and TIFU allocate the random baseline analytically internally.
+
+```python
+params = {"m": 100, "k": 20, "convergence_method": "mcse"}
+values = illoominate.data_shapley_values(train, valid, "vmis", "mrr@21", params)
+```
+
+MCSE measures Monte Carlo sampling uncertainty, not estimator bias or a confidence
+bound.
+
 ### Development Installation
 
 To get started with developing **<span style="font-variant: small-caps;">Illoominate</span>** or conducting the experiments from the paper, follow these steps:

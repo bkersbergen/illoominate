@@ -7,7 +7,7 @@ use std::marker::{Send, Sync};
 use std::time::Instant;
 
 use crate::importance::candidate_neighbors::CandidateNeighbors;
-use crate::importance::mc_history::McHistory;
+use crate::importance::mc_history::{McHistory, OnlineMoments};
 use crate::importance::mc_utils::random_score_dataset;
 use crate::importance::{mc_utils, Dataset, Importance, RetrievalBasedModel, RetrievalWorkspace};
 
@@ -104,7 +104,15 @@ impl ProgressReporter {
     }
 }
 
+/// Stopping statistic for the existing Monte Carlo estimator.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ConvergenceMethod {
+    Mape,
+    Mcse,
+}
+
 pub struct KMcShapley {
+    convergence_method: ConvergenceMethod,
     error: f64,
     max_shapley_num_iterations: usize,
     convergence_check_every: usize,
@@ -113,6 +121,11 @@ pub struct KMcShapley {
 }
 
 impl KMcShapley {
+    pub fn with_convergence_method(mut self, method: ConvergenceMethod) -> Self {
+        self.convergence_method = method;
+        self
+    }
+
     pub fn new(error: f64, max_shapley_num_iterations: usize, seed: usize) -> Self {
         Self::with_convergence(error, max_shapley_num_iterations, 10, 100, seed)
     }
@@ -125,6 +138,7 @@ impl KMcShapley {
         seed: usize,
     ) -> Self {
         Self {
+            convergence_method: ConvergenceMethod::Mcse,
             error,
             max_shapley_num_iterations,
             convergence_check_every: convergence_check_every.max(1),
@@ -158,6 +172,7 @@ impl KMcShapley {
             self.convergence_check_every,
             self.min_shapley_num_iterations,
             self.seed,
+            self.convergence_method,
         )
     }
 }
@@ -184,8 +199,12 @@ fn importance_kmc_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + Syn
     convergence_check_every: usize,
     min_shapley_num_iterations: usize,
     seed: usize,
+    convergence_method: ConvergenceMethod,
 ) -> HashMap<u32, f64> {
-    let mut mem_tmc = McHistory::new(training_keys.len());
+    let mut history = (convergence_method == ConvergenceMethod::Mape)
+        .then(|| McHistory::new(training_keys.len()));
+    let mut moments = (convergence_method == ConvergenceMethod::Mcse)
+        .then(|| OnlineMoments::new(training_keys.len()));
     log::info!("random_score_dataset()");
     log::info!("metric_factory: {:?}", metric_factory);
     let (random_score, _random_stddev_score) = random_score_dataset(model, metric_factory, valid);
@@ -216,7 +235,12 @@ fn importance_kmc_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + Syn
 
         let performance: f64 = marginal_contribs.par_iter().sum();
 
-        mem_tmc.push(&workspace.training_keys, &marginal_contribs);
+        if let Some(history) = &mut history {
+            history.push(&workspace.training_keys, &marginal_contribs);
+        }
+        if let Some(moments) = &mut moments {
+            moments.push(&marginal_contribs);
+        }
         let duration = iter_start.elapsed().as_secs_f64();
         let current_message: String = format!(
             "Time/iter: {:.1}s | Metric Score: {:.3} | MC error: {:.1} (goal: {:.1})",
@@ -239,7 +263,17 @@ fn importance_kmc_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + Syn
         if qty_actual_iterations % convergence_check_every == 0
             && qty_actual_iterations >= min_shapley_num_iterations
         {
-            mc_error = mem_tmc.error(min_shapley_num_iterations);
+            mc_error = match (&history, &moments) {
+                (Some(history), _) => history.error(min_shapley_num_iterations),
+                (_, Some(moments)) => moments
+                    .aggregate_error()
+                    .and_then(|error| {
+                        log::debug!("aggregate MCSE: {}", error.mcse);
+                        error.normalized
+                    })
+                    .unwrap_or(f64::INFINITY),
+                _ => unreachable!(),
+            };
             log::debug!("mc_error: {:?}", mc_error);
             if mc_error < convergence_threshold {
                 break;
@@ -248,7 +282,18 @@ fn importance_kmc_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + Syn
     }
     progress.finish(qty_actual_iterations, &last_message);
 
-    mem_tmc.into_means()
+    if let Some(history) = history {
+        history.into_means()
+    } else {
+        if moments.as_ref().unwrap().count() == 0 {
+            return HashMap::new();
+        }
+        workspace
+            .training_keys
+            .into_iter()
+            .map(|key| (key, moments.as_ref().unwrap().means()[key as usize]))
+            .collect()
+    }
 }
 
 #[allow(non_snake_case)]
@@ -357,13 +402,13 @@ fn one_iteration_with_permutation<R: RetrievalBasedModel + Send + Sync, D: Datas
 
     let qty_evaluations = valid.num_interactions();
 
+    // Integrate out which uniformly permuted player receives the frozen baseline.
+    let baseline_share = random_score / qty_training_keys as f64;
     // Parallelize the normalization of contributions
     contributions.par_iter_mut().for_each(|contribution| {
-        *contribution /= qty_evaluations as f64;
+        *contribution = *contribution / qty_evaluations as f64 - baseline_share;
     });
 
-    // subtract the random score from the first session in the permuted list
-    contributions[training_keys_permuted[0] as usize] -= random_score;
     log::debug!("----------------------------------------------------------------Illoominate K-MC-Shapley------------------------------------------------------------------------------------");
     contributions
 }
@@ -376,6 +421,151 @@ mod tests {
     use crate::sessrec::{types::SessionDataset, vmisknn::VMISKNN};
     use std::collections::HashSet;
     use std::sync::atomic::{AtomicUsize, Ordering};
+
+    // Enumerate every ordering, including ties, without assuming that the
+    // existing retrieval estimator is a path-independent coalition game.
+    fn check_baseline_expectation<R: RetrievalBasedModel + Send + Sync, D: Dataset + Sync>(
+        model: &R,
+        factory: &MetricFactory,
+        valid: &D,
+    ) {
+        let permutations = [
+            [0, 1, 2],
+            [0, 2, 1],
+            [1, 0, 2],
+            [1, 2, 0],
+            [2, 0, 1],
+            [2, 1, 0],
+        ];
+        let mut old_mean = [0.0; 3];
+        let mut new_mean = [0.0; 3];
+        let baseline = 0.375;
+        let mut raw_magnitude = 0.0;
+        for permutation in permutations {
+            let mut index = [0; 3];
+            for (position, &key) in permutation.iter().enumerate() {
+                index[key as usize] = position;
+            }
+            let raw =
+                one_iteration_with_permutation(model, factory, valid, 0.0, &permutation, &index);
+            let allocated = one_iteration_with_permutation(
+                model,
+                factory,
+                valid,
+                baseline,
+                &permutation,
+                &index,
+            );
+            raw_magnitude += raw.iter().map(|x| x.abs()).sum::<f64>();
+            let mut original = raw.clone();
+            original[permutation[0] as usize] -= baseline;
+            for i in 0..3 {
+                assert!((raw[i] - allocated[i] - baseline / 3.0).abs() < 1e-12);
+                old_mean[i] += original[i] / 6.0;
+                new_mean[i] += allocated[i] / 6.0;
+            }
+            assert!((original.iter().sum::<f64>() - allocated.iter().sum::<f64>()).abs() < 1e-12);
+        }
+        assert!(
+            raw_magnitude > 0.0,
+            "fixture must exercise nonzero marginals"
+        );
+        for i in 0..3 {
+            assert!((old_mean[i] - new_mean[i]).abs() < 1e-12);
+        }
+    }
+
+    #[test]
+    fn analytical_baseline_preserves_existing_estimator_expectation_for_both_models() {
+        use crate::nbr::{
+            tifuknn::{
+                types::{Basket, HyperParams},
+                TIFUKNN,
+            },
+            types::NextBasketDataset,
+        };
+        let config = MetricConfig {
+            importance_metric: MetricType::MRR,
+            evaluation_metrics: vec![],
+            length: 21,
+            alpha: 0.8,
+        };
+        let factory = MetricFactory::new(&config, ProductInfo::new(HashSet::new()));
+        let train = SessionDataset {
+            sessions: (0..3)
+                .map(|id| (id, (vec![0, 1, id as u64 + 2], id as usize)))
+                .collect(),
+        };
+        let valid = SessionDataset {
+            sessions: HashMap::from([(0, (vec![0, 1, 2], 0))]),
+        };
+        check_baseline_expectation(&VMISKNN::fit_dataset(&train, 3, 2, 1.0), &factory, &valid);
+        let train = NextBasketDataset {
+            user_baskets: (0..3)
+                .map(|id| (id, vec![Basket::new(0, vec![id as usize, 3])]))
+                .collect(),
+        };
+        let valid = NextBasketDataset {
+            user_baskets: HashMap::from([(0, vec![Basket::new(1, vec![0, 1, 2, 3])])]),
+        };
+        let model = TIFUKNN::new(
+            &train,
+            &HyperParams {
+                m: 1,
+                k: 3,
+                r_b: 0.7,
+                r_g: 0.8,
+                alpha: 0.37,
+            },
+        );
+        check_baseline_expectation(&model, &factory, &valid);
+    }
+
+    #[test]
+    fn convergence_methods_preserve_budget_minimum_and_check_interval() {
+        let train = SessionDataset {
+            sessions: (0..3)
+                .map(|id| (id, (vec![0, 1, id as u64 + 2], id as usize)))
+                .collect(),
+        };
+        let valid = SessionDataset {
+            sessions: HashMap::from([(0, (vec![0, 1, 2], 0))]),
+        };
+        let model = VMISKNN::fit_dataset(&train, 3, 2, 1.0);
+        let config = MetricConfig {
+            importance_metric: MetricType::MRR,
+            evaluation_metrics: vec![],
+            length: 21,
+            alpha: 0.8,
+        };
+        let factory = MetricFactory::new(&config, ProductInfo::new(HashSet::new()));
+        assert_eq!(
+            KMcShapley::new(0.1, 100, 42).convergence_method,
+            ConvergenceMethod::Mcse
+        );
+        for (threshold, budget, expected_iterations) in
+            [(0.0, 0, 0), (0.0, 1, 1), (0.0, 12, 12), (f64::MAX, 12, 6)]
+        {
+            let mut results = Vec::new();
+            for method in [ConvergenceMethod::Mape, ConvergenceMethod::Mcse] {
+                let allocating = AllocatingModel {
+                    model: &model,
+                    queries: AtomicUsize::new(0),
+                };
+                let values = KMcShapley::with_convergence(threshold, budget, 3, 4, 42)
+                    .with_convergence_method(method)
+                    .compute_importance(&allocating, &factory, &train, &valid);
+                assert_eq!(
+                    allocating.queries.load(Ordering::Relaxed),
+                    expected_iterations * valid.num_interactions()
+                );
+                results.push(values);
+            }
+            for (&id, &value) in &results[0] {
+                assert!((value - results[1][&id]).abs() < 1e-12);
+            }
+        }
+    }
 
     #[test]
     fn reused_permutations_restart_from_dataset_order() {
