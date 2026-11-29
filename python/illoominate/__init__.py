@@ -11,7 +11,8 @@ import polars as pl
 
 
 def _normalize_params(params: dict) -> dict:
-    return {key: float(value) for key, value in params.items()}
+    return {key: value if key == "convergence_method" else float(value)
+            for key, value in params.items()}
 
 
 def _require_columns(df: pd.DataFrame, columns: list[str], frame_name: str) -> None:

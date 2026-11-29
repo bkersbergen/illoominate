@@ -1,5 +1,5 @@
 use crate::importance::k_loo::KLoo;
-use crate::importance::k_mc_shapley::KMcShapley;
+use crate::importance::k_mc_shapley::{ConvergenceMethod, KMcShapley};
 use crate::importance::{evaluate_dataset, Dataset, Importance};
 use crate::metrics::product_info::ProductInfo;
 use crate::metrics::{MetricConfig, MetricFactory, MetricType};
@@ -102,9 +102,10 @@ fn data_shapley_polars(
     validation: PyDataFrame,
     model: &str,
     metric: &str,
-    params: HashMap<String, f64>,
+    params: &Bound<'_, pyo3::types::PyDict>,
     sustainable: PyDataFrame,
 ) -> PyResult<PyDataFrame> {
+    let (params, convergence_method) = importance_params(params)?;
     log::info!("Starting Data Shapley computation for model='{model}' metric='{metric}'");
     let data_df: DataFrame = data.into();
     let validation_df: DataFrame = validation.into();
@@ -131,7 +132,8 @@ fn data_shapley_polars(
         convergence_check_every,
         min_iterations,
         seed,
-    );
+    )
+    .with_convergence_method(convergence_method);
 
     let shap_values: HashMap<u32, f64> = if is_sbr {
         log::info!("Preparing session datasets for Data Shapley");
@@ -241,9 +243,10 @@ fn _data_values_original(
     validation: PyDataFrame,
     sustainable: PyDataFrame,
     metric: &str,
-    params: HashMap<String, f64>,
+    params: &Bound<'_, pyo3::types::PyDict>,
     shapley: bool,
 ) -> PyResult<PyDataFrame> {
+    let (params, convergence_method) = importance_params(params)?;
     use crate::sessrec::io::{identifier_lookup, original_session_dataset};
     let data: DataFrame = data.into();
     let validation: DataFrame = validation.into();
@@ -315,7 +318,8 @@ fn _data_values_original(
             parse_usize_param(&params, "convergence_check_every", 10)?,
             parse_usize_param(&params, "min_iterations", 100)?,
             parse_usize_param(&params, "seed", 42)?,
-        );
+        )
+        .with_convergence_method(convergence_method);
         log::info!("Running KMC-Shapley iterations");
         algorithm.compute_importance_for_population(&model, &factory, population, &valid)
     } else {
@@ -511,6 +515,37 @@ fn parse_model(model: &str) -> PyResult<bool> {
         "tifu" => Ok(false),
         invalid => Err(py_value_error(format!("Unknown model type: {invalid}"))),
     }
+}
+
+fn importance_params(
+    params: &Bound<'_, pyo3::types::PyDict>,
+) -> PyResult<(HashMap<String, f64>, ConvergenceMethod)> {
+    // Only the method is textual; all existing model and convergence parameters
+    // retain their numeric extraction and validation.
+    let method = params
+        .get_item("convergence_method")?
+        .map(|value| value.extract::<String>())
+        .transpose()?
+        .unwrap_or_else(|| "mcse".to_owned());
+    let method = match method.as_str() {
+        "mcse" => ConvergenceMethod::Mcse,
+        "mape" => ConvergenceMethod::Mape,
+        _ => {
+            return Err(py_value_error(
+                "convergence_method must be 'mape' or 'mcse'",
+            ))
+        }
+    };
+    let params: HashMap<String, f64> = params
+        .iter()
+        .filter_map(|(key, value)| match key.extract::<String>() {
+            Ok(key) if key == "convergence_method" => None,
+            Ok(key) => Some(value.extract::<f64>().map(|value| (key, value))),
+            Err(error) => Some(Err(error)),
+        })
+        .collect::<PyResult<_>>()?;
+
+    Ok((params, method))
 }
 
 fn parse_usize_param(params: &HashMap<String, f64>, key: &str, default: usize) -> PyResult<usize> {
