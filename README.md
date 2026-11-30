@@ -68,28 +68,26 @@ This algorithmic approach enables scalable Data Shapley value computation on dat
 
 ### Efficient Data Debugging with MCSE-based Convergence
 
-As an extension to our work published at RecSys 2025 and TORS 2026, Illoominate introduces Monte Carlo Standard Error (MCSE) to move away from arbitrary iteration budgets towards stopping based on estimated statistical uncertainty.
+As an extension to our work published at RecSys 2025 and TORS 2026, Illoominate introduces Monte Carlo Standard Error (MCSE) as a statistically grounded convergence criterion. Rather than measuring relative changes between successive Shapley estimates, as the original MAPE-based criterion does, MCSE estimates the remaining uncertainty due to finite Monte Carlo sampling.
 
-Grounded in Monte Carlo theory, MCSE estimates uncertainty across the entire Shapley vector, normalized by its L2 norm. Unlike the original MAPE-based convergence criterion, it is less sensitive to individual near-zero Shapley values, which are common in sparse neighborhood-based recommender systems and can unnecessarily prolong computation.
+MCSE estimates sampling uncertainty across the entire Shapley vector, normalized by its L2 norm. Unlike MAPE, it is less sensitive to individual near-zero Shapley values, which are common in sparse neighborhood-based recommender systems and can unnecessarily delay convergence.
 
-We also calculate the expected random baseline allocation directly instead of sampling it, eliminating an unnecessary source of Monte Carlo noise while preserving expected Shapley values.
+We also calculate the expected baseline allocation directly instead of sampling it, removing an unnecessary source of Monte Carlo noise while preserving expected Shapley values.
 
 Our experiments demonstrate the practical benefits:
 
-- **Earlier stopping:** On our production sample, MCSE reached a threshold of 0.1 after 21–31% fewer Monte Carlo iterations.
-- **Improved ranking stability**: Replacing random baseline allocation with its expected value improved Spearman rank correlation from 0.913 to 0.986 and bottom-10% ranking overlap from 86.6% to 98.6% after 1,000 Monte Carlo iterations, compared against an independent reference of 16,000 iterations.
+- **Earlier stopping:** On our production dataset, MCSE reached a threshold of 0.1 using 21–31% fewer Monte Carlo iterations than MAPE at the same numerical threshold.
+- **Improved ranking stability:** On our production dataset, replacing random baseline allocation with its expected value improved Spearman rank correlation from 0.913 to 0.986 and bottom-10% ranking overlap from 86.6% to 98.6% after 1,000 Monte Carlo iterations, compared against an independent 16,000-iteration reference.
 
 MCSE is the default for both VMIS-kNN and TIFU-kNN. Set `convergence_method` to `"mape"` to use the original published convergence criterion. The maximum iteration count remains configurable as a computational budget.
 
-The early-stopping, ranking and data-removal results were obtained with the research implementation; the computational benchmark evaluates the integrated implementation. Results are workload-dependent. MCSE estimates sampling uncertainty, not estimator bias or a guaranteed accuracy bound.
+Results are workload-dependent. MCSE estimates sampling uncertainty, not estimator bias or a guaranteed accuracy bound.
 
 ### Practical Convergence Requirements for Data Debugging
 
-Accurately estimating Data Shapley values and obtaining useful data-debugging outcomes are different objectives. In our production sample, removing the lowest-valued 5% of training sessions using just 100 Monte Carlo iterations yields nearly identical validation and test MRR to removal based on a 16,000-iteration reference. This measures agreement between removal strategies.
+Accurately estimating Data Shapley values and obtaining useful data-debugging outcomes are different objectives. In our production dataset, removing the lowest-valued 5% of training sessions using just 100 Monte Carlo iterations yields nearly identical validation and test MRR to removal based on a 16,000-iteration reference.
 
-This suggests that practical data-debugging tasks can require considerably fewer iterations than precise Shapley value estimation, further motivating uncertainty-based convergence.
-
-See the [selected experiments, results and reproduction instructions](docs/experiments/kmc-results.md).
+This suggests that practical data-debugging tasks can require considerably fewer iterations than precise Shapley value estimation, motivating convergence tolerances appropriate to the intended application.
 
 
 ## Getting Started
