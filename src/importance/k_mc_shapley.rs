@@ -104,6 +104,17 @@ impl ProgressReporter {
     }
 }
 
+fn convergence_status(iteration: usize, minimum: usize, error: Option<f64>) -> String {
+    match error {
+        Some(error) if error.is_finite() => format!("{error:.3}"),
+        Some(_) => "unavailable (convergence statistic is undefined)".to_owned(),
+        None if iteration < minimum => {
+            format!("not checked (minimum {minimum} iterations; current {iteration})")
+        }
+        None => "not checked (waiting for scheduled convergence check)".to_owned(),
+    }
+}
+
 /// Stopping statistic for the existing Monte Carlo estimator.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ConvergenceMethod {
@@ -218,7 +229,12 @@ fn importance_kmc_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + Syn
 
     let mut progress = ProgressReporter::new(max_shapley_num_iterations);
     let mut last_message: String = String::new();
-    let mut mc_error = f64::INFINITY;
+    let mut mc_error = None;
+    let metric_name = metric_factory
+        .create_importance_metric()
+        .get_name()
+        .replace("Mrr", "MRR")
+        .replace("Ndcg", "NDCG");
     let mut workspace = IterationWorkspace::new(training_keys);
     while qty_actual_iterations < max_shapley_num_iterations {
         let iter_start = Instant::now();
@@ -233,7 +249,9 @@ fn importance_kmc_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + Syn
             &workspace.permutation_index,
         );
 
-        let performance: f64 = marginal_contribs.par_iter().sum();
+        // Contributions subtract the random baseline; restore it for the
+        // raw holdout metric shown in progress output.
+        let performance: f64 = marginal_contribs.par_iter().sum::<f64>() + random_score;
 
         if let Some(history) = &mut history {
             history.push(&workspace.training_keys, &marginal_contribs);
@@ -241,14 +259,33 @@ fn importance_kmc_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + Syn
         if let Some(moments) = &mut moments {
             moments.push(&marginal_contribs);
         }
+        if qty_actual_iterations % convergence_check_every == 0
+            && qty_actual_iterations >= min_shapley_num_iterations
+        {
+            mc_error = Some(match (&history, &moments) {
+                (Some(history), _) => history.error(min_shapley_num_iterations),
+                (_, Some(moments)) => moments
+                    .aggregate_error()
+                    .and_then(|error| {
+                        log::debug!("aggregate MCSE: {}", error.mcse);
+                        error.normalized
+                    })
+                    .unwrap_or(f64::INFINITY),
+                _ => unreachable!(),
+            });
+            log::debug!("mc_error: {:?}", mc_error);
+        }
         let duration = iter_start.elapsed().as_secs_f64();
         let current_message: String = format!(
-            "Time/iter: {:.1}s | Metric Score: {:.3} | MC error: {:.1} (goal: {:.1})",
-            duration, performance, mc_error, convergence_threshold
+            "Time/iter: {:.1}s | {metric_name}: {:.3} (validation/holdout) | MC error: {} (goal: {})",
+            duration,
+            performance,
+            convergence_status(qty_actual_iterations, min_shapley_num_iterations, mc_error),
+            convergence_threshold
         );
 
         last_message.clear();
-        last_message.push_str(&current_message.clone());
+        last_message.push_str(&current_message);
 
         let should_force_report = qty_actual_iterations == 1
             || qty_actual_iterations == max_shapley_num_iterations
@@ -260,24 +297,8 @@ fn importance_kmc_dataset<R: RetrievalBasedModel + Send + Sync, D: Dataset + Syn
             should_force_report,
         );
 
-        if qty_actual_iterations % convergence_check_every == 0
-            && qty_actual_iterations >= min_shapley_num_iterations
-        {
-            mc_error = match (&history, &moments) {
-                (Some(history), _) => history.error(min_shapley_num_iterations),
-                (_, Some(moments)) => moments
-                    .aggregate_error()
-                    .and_then(|error| {
-                        log::debug!("aggregate MCSE: {}", error.mcse);
-                        error.normalized
-                    })
-                    .unwrap_or(f64::INFINITY),
-                _ => unreachable!(),
-            };
-            log::debug!("mc_error: {:?}", mc_error);
-            if mc_error < convergence_threshold {
-                break;
-            }
+        if mc_error.is_some_and(|error| error < convergence_threshold) {
+            break;
         }
     }
     progress.finish(qty_actual_iterations, &last_message);
@@ -421,6 +442,23 @@ mod tests {
     use crate::sessrec::{types::SessionDataset, vmisknn::VMISKNN};
     use std::collections::HashSet;
     use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[test]
+    fn convergence_progress_distinguishes_pending_and_undefined_errors() {
+        assert_eq!(
+            convergence_status(25, 100, None),
+            "not checked (minimum 100 iterations; current 25)"
+        );
+        assert_eq!(
+            convergence_status(101, 100, None),
+            "not checked (waiting for scheduled convergence check)"
+        );
+        assert_eq!(convergence_status(100, 100, Some(0.1234)), "0.123");
+        assert_eq!(
+            convergence_status(100, 100, Some(f64::INFINITY)),
+            "unavailable (convergence statistic is undefined)"
+        );
+    }
 
     // Enumerate every ordering, including ties, without assuming that the
     // existing retrieval estimator is a path-independent coalition game.

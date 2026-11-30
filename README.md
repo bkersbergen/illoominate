@@ -50,6 +50,48 @@ By leveraging the KMC-Shapley algorithm, <span style="font-variant: small-caps;"
 - Improve recommendation quality by identifying the most impactful data points
 - Prune training data for sustainable and efficient recommendation systems
 
+
+## The KMC-Shapley Algorithm
+
+KMC-Shapley (K Monte Carlo Shapley) is a scalable algorithm specifically designed for estimating Data Shapley values in kNN-based recommendation systems. The algorithm's core innovation lies in recognizing that most data points in kNN-based models only influence predictions through their nearest-neighbor relationships, creating inherent sparsity in the importance computation.
+
+**Key Algorithmic Insights:**
+- **Sparsity Exploitation**: Avoids unnecessary computations by identifying which data points affect each prediction.
+- **Nearest-Neighbor Structure**: Focuses importance calculations on relevant neighbor relationships.
+- **Monte Carlo Optimization**: Efficiently estimates Data Shapley values through permutation sampling (MC Iterations).
+
+This algorithmic approach enables scalable Data Shapley value computation on datasets with millions of interactions.
+
+**Post-publication implementation extensions:**
+- **Uncertainty-based Convergence**: Uses MCSE to guide stopping based on estimated sampling uncertainty.
+- **Analytical Baseline Allocation**: Removes baseline allocation noise while preserving expected Shapley values.
+
+### Efficient Data Debugging with MCSE-based Convergence
+
+As an extension to our work published at RecSys 2025 and TORS 2026, Illoominate introduces Monte Carlo Standard Error (MCSE) to move away from arbitrary iteration budgets towards stopping based on estimated statistical uncertainty.
+
+Grounded in Monte Carlo theory, MCSE estimates uncertainty across the entire Shapley vector, normalized by its L2 norm. Unlike the original MAPE-based convergence criterion, it is less sensitive to individual near-zero Shapley values, which are common in sparse neighborhood-based recommender systems and can unnecessarily prolong computation.
+
+We also calculate the expected random baseline allocation directly instead of sampling it, eliminating an unnecessary source of Monte Carlo noise while preserving expected Shapley values.
+
+Our experiments demonstrate the practical benefits:
+
+- **Earlier stopping:** On our production sample, MCSE reached a threshold of 0.1 after 21–31% fewer Monte Carlo iterations.
+- **Improved ranking stability**: Replacing random baseline allocation with its expected value improved Spearman rank correlation from 0.913 to 0.986 and bottom-10% ranking overlap from 86.6% to 98.6% after 1,000 Monte Carlo iterations, compared against an independent reference of 16,000 iterations.
+
+MCSE is the default for both VMIS-kNN and TIFU-kNN. Set `convergence_method` to `"mape"` to use the original published convergence criterion. The maximum iteration count remains configurable as a computational budget.
+
+The early-stopping, ranking and data-removal results were obtained with the research implementation; the computational benchmark evaluates the integrated implementation. Results are workload-dependent. MCSE estimates sampling uncertainty, not estimator bias or a guaranteed accuracy bound.
+
+### Practical Convergence Requirements for Data Debugging
+
+Accurately estimating Data Shapley values and obtaining useful data-debugging outcomes are different objectives. In our production sample, removing the lowest-valued 5% of training sessions using just 100 Monte Carlo iterations yields nearly identical validation and test MRR to removal based on a 16,000-iteration reference. This measures agreement between removal strategies.
+
+This suggests that practical data-debugging tasks can require considerably fewer iterations than precise Shapley value estimation, further motivating uncertainty-based convergence.
+
+See the [selected experiments, results and reproduction instructions](docs/experiments/kmc-results.md).
+
+
 ## Getting Started
 ### Quick Installation
 
@@ -70,23 +112,6 @@ python -m venv venv       # Create the virtual environment (Linux/macOS/Windows)
 source venv/bin/activate  # Activate the virtualenv (Linux/macOS)  
 venv\Scripts\activate     # Activate the virtualenv (Windows)  
 ```
-
-
-# Example Use Cases
-
-Install the plotting dependency with `python -m pip install matplotlib` (and
-`jupyter` to run the notebooks). Example paths are relative to the repository
-root and use the prepared datasets in `data/`. When running elsewhere, use
-absolute dataset paths and save figures to an existing writable directory.
-
-For a short exploratory Shapley run, add `"max_iterations": 25` and
-`"min_iterations": 25` to `mc_convergence_params`. The defaults are 1,000 maximum iterations,
-100 minimum iterations, a convergence check every 10 iterations, and a 0.1
-convergence threshold. A short run demonstrates the workflow; its rankings
-are estimates and do not reproduce the published results.
-
-Importance outputs contain `score` and `session_id` (VMIS) or `user_id` (TIFU).
-Negative scores identify candidates for inspection, not proof of corrupted data.
 
 ### Example 1: Data Leave-One-Out values for Next-Basket Recommendations with TIFU-kNN
 
@@ -143,7 +168,14 @@ shapley_values = illoominate.data_shapley_values(
     model='vmis',  # Model to be used (e.g., 'vmis' for VMIS-kNN)
     metric='mrr@20',  # Evaluation metric (e.g., Mean Reciprocal Rank at 20)
     params={'m':100, 'k':100},  # Model-specific parameters
-    mc_convergence_params={'seed': 42},
+    mc_convergence_params={
+        'convergence_method': 'mcse',
+        'convergence_threshold': 0.1,
+        'max_iterations': 1000,
+        'min_iterations': 100,
+        'convergence_check_every': 10,
+        'seed': 42,
+    },
 )
 
 # Visualize the distribution of Data Shapley values
@@ -341,14 +373,14 @@ test_scores = illoominate.train_and_evaluate_for_sbr(
 
 ### Large Dataset Path
 
-For large session-based datasets, you can avoid loading pandas DataFrames entirely and evaluate directly from delimited files:
+For large session-based datasets, you can avoid loading pandas DataFrames entirely and evaluate directly from delimited files. This runnable example uses the included NowPlaying1M files; replace the paths with your own larger dataset as needed:
 
 ```python
 import illoominate
 
 scores = illoominate.train_and_evaluate_for_sbr_files(
-    train_path="data/bol35m/bolcom-clicks-50m_train.txt",
-    validation_path="data/bol35m/bolcom-clicks-50m_test.txt",
+    train_path="data/nowplaying1m/processed/train.csv",
+    validation_path="data/nowplaying1m/processed/test.csv",
     metric="mrr@20",
     params={"m": 100, "k": 100, "seed": 42},
     sep="\t",
@@ -383,46 +415,6 @@ This approach is designed for large-scale datasets where pandas introduces subst
 - This argument is only mandatory for the sustainable related metrics `st`, `sustainablemrr` or `sustainablendcg`
 
 
-
-## The KMC-Shapley Algorithm
-
-KMC-Shapley (K Monte Carlo Shapley) is a novel algorithm specifically designed for computing Data Shapley values in kNN-based recommendation systems. The algorithm's core innovation lies in recognizing that most data points in kNN-based models only influence predictions through their nearest-neighbor relationships, creating inherent sparsity in the importance computation.
-
-**Key Algorithmic Insights:**
-- **Sparsity Exploitation**: Avoids unnecessary computations by identifying which data points affect each prediction.
-- **Nearest-Neighbor Structure**: Focuses importance calculations on relevant neighbor relationships.
-- **Monte Carlo Optimization**: Efficiently estimates Data Shapley values through permutation sampling.
-
-This algorithmic approach enables scalable Data Shapley value computation on datasets with millions of interactions.
-
-**Post-publication implementation extensions:**
-- **Uncertainty-based Convergence**: Uses MCSE to guide stopping based on estimated sampling uncertainty.
-- **Analytical Baseline Allocation**: Removes baseline allocation noise while preserving expected Shapley values.
-
-### Efficient Data Debugging with MCSE-based Convergence
-
-As an extension to our work published at RecSys 2025 and TORS 2026, Illoominate introduces Monte Carlo Standard Error (MCSE) to move away from arbitrary iteration budgets towards stopping based on estimated statistical uncertainty.
-
-Grounded in Monte Carlo theory, MCSE estimates uncertainty across the entire Shapley vector, normalized by its L2 norm. Unlike the original MAPE-based convergence criterion, it is less sensitive to individual near-zero Shapley values, which are common in sparse neighborhood-based recommender systems and can unnecessarily prolong computation.
-
-We also calculate the expected random baseline allocation directly instead of sampling it, eliminating an unnecessary source of Monte Carlo noise while preserving expected Shapley values.
-
-Our experiments demonstrate the practical benefits:
-
-- **Earlier stopping:** On our production sample, MCSE reached a threshold of 0.1 after 21–31% fewer permutations.
-- **Improved ranking stability**: Replacing random baseline allocation with its expected value improved Spearman rank correlation from 0.913 to 0.986 and bottom-10% ranking overlap from 86.6% to 98.6% after 1,000 Monte Carlo iterations, compared against an independent reference of 16,000 iterations.
-
-MCSE is the default for both VMIS-kNN and TIFU-kNN. Set `convergence_method` to `"mape"` to use the original published convergence criterion. The maximum iteration count remains configurable as a computational budget.
-
-The early-stopping, ranking and data-removal results were obtained with the research implementation; the computational benchmark evaluates the integrated implementation. Results are workload-dependent. MCSE estimates sampling uncertainty, not estimator bias or a guaranteed accuracy bound.
-
-### Practical Convergence Requirements for Data Debugging
-
-Accurately estimating Data Shapley values and obtaining useful data-debugging outcomes are different objectives. In our production sample, removing the lowest-valued 5% of training sessions using just 100 Monte Carlo iterations yields nearly identical validation and test MRR to removal based on a 16,000-iteration reference. This measures agreement between removal strategies.
-
-This suggests that practical data-debugging tasks can require considerably fewer iterations than precise Shapley value estimation, further motivating uncertainty-based convergence.
-
-See the [selected experiments, results and reproduction instructions](docs/experiments/kmc-results.md).
 
 ### Development Installation
 
