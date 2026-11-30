@@ -28,7 +28,15 @@ shapley_values = illoominate.data_shapley_values(
     validation_df=validation_df,
     model='tifu',
     metric='ndcg@20',
-    params={'m':7, 'k':100, 'r_b': 0.9, 'r_g': 0.7, 'alpha': 0.7, 'seed': 1313,  'convergence_threshold': .1, 'convergence_check_every': 25},
+    params={'m': 7, 'k': 100, 'r_b': 0.9, 'r_g': 0.7, 'alpha': 0.7},
+    mc_convergence_params={
+        'convergence_method': 'mcse',
+        'convergence_threshold': 0.1,
+        'max_iterations': 1000,
+        'min_iterations': 100,
+        'convergence_check_every': 25,
+        'seed': 1313,
+    },
 )
 
 shapley_values.to_csv(f'{location}/data_shapley_values.csv', index=False)
