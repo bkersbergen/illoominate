@@ -49,39 +49,42 @@ By leveraging the KMC-Shapley algorithm, <span style="font-variant: small-caps;"
 - Debug potentially corrupted data through efficient importance scoring
 - Improve recommendation quality by identifying the most impactful data points
 - Prune training data for sustainable and efficient recommendation systems
-
-
 ## The KMC-Shapley Algorithm
 
-KMC-Shapley (K Monte Carlo Shapley) is a scalable algorithm specifically designed for estimating Data Shapley values in kNN-based recommendation systems. The algorithm's core innovation lies in recognizing that most data points in kNN-based models only influence predictions through their nearest-neighbor relationships, creating inherent sparsity in the importance computation.
+KMC-Shapley (K Monte Carlo Shapley) is a scalable algorithm specifically designed for estimating Data Shapley values in kNN-based recommendation systems. Its core innovation lies in exploiting the sparsity of nearest-neighbor relationships: only a subset of training data points influences each prediction.
 
 **Key Algorithmic Insights:**
-- **Sparsity Exploitation**: Avoids unnecessary computations by identifying which data points affect each prediction.
-- **Nearest-Neighbor Structure**: Focuses importance calculations on relevant neighbor relationships.
-- **Monte Carlo Optimization**: Efficiently estimates Data Shapley values through permutation sampling (MC Iterations).
+
+- **Sparsity Exploitation:** Avoids unnecessary computations by identifying which data points affect each prediction.
+- **Nearest-Neighbor Structure:** Focuses importance calculations on relevant neighbor relationships.
+- **Monte Carlo Optimization:** Efficiently estimates Data Shapley values through permutation sampling.
 
 This algorithmic approach enables scalable Data Shapley value computation on datasets with millions of interactions.
 
-**Post-publication implementation extensions:**
-- **Uncertainty-based Convergence**: Uses MCSE to guide stopping based on estimated sampling uncertainty.
-- **Analytical Baseline Allocation**: Removes baseline allocation noise while preserving expected Shapley values.
+**Post-publication extensions:**
 
-### Efficient Data Debugging with MCSE-based Convergence
+- **Uncertainty-based Convergence:** Uses normalized MCSE to guide stopping based on estimated sampling uncertainty.
+- **Analytical Baseline Allocation:** Eliminates baseline allocation noise while preserving expected Shapley values.
 
-As an extension to our work published at RecSys 2025 and TORS 2026, Illoominate introduces Monte Carlo Standard Error (MCSE) as a statistically grounded convergence criterion. Rather than measuring relative changes between successive Shapley estimates, as the original MAPE-based criterion does, MCSE estimates the remaining uncertainty due to finite Monte Carlo sampling.
+### Normalized MCSE-based Convergence for Data Shapley
 
-MCSE estimates sampling uncertainty across the entire Shapley vector, normalized by its L2 norm. Unlike MAPE, it is less sensitive to individual near-zero Shapley values, which are common in sparse neighborhood-based recommender systems and can unnecessarily delay convergence.
+The original Data Shapley work ([Ghorbani and Zou, 2019](https://proceedings.mlr.press/v97/ghorbani19c.html)) uses a mean relative absolute error criterion (MAPE-like) to determine convergence, which we also adopted in our work published at RecSys 2025 and TORS 2026. This criterion is sensitive to near-zero Shapley values, which are common in sparse neighborhood-based recommender systems and can unnecessarily delay convergence.
 
-We also calculate the expected baseline allocation directly instead of sampling it, removing an unnecessary source of Monte Carlo noise while preserving expected Shapley values.
+We introduce a convergence criterion based on Monte Carlo Standard Error (MCSE), adapted to Data Shapley estimation. We aggregate the estimated sampling variances of individual Shapley estimates and normalize the resulting standard error by the L2 norm of the estimated Shapley vector. This provides a statistically grounded convergence criterion that avoids division by individual near-zero Shapley values.
+
+A convergence threshold of 0.1 means that the estimated aggregate sampling standard error must fall below 10% of the overall magnitude (L2 norm) of the estimated Shapley vector. Lower thresholds typically require more Monte Carlo iterations.
+
+We also calculate the expected baseline allocation analytically instead of sampling it, eliminating an unnecessary source of Monte Carlo noise while preserving expected Shapley values.
 
 Our experiments demonstrate the practical benefits:
 
-- **Earlier stopping:** On our production dataset, MCSE reached a threshold of 0.1 using 21–31% fewer Monte Carlo iterations than MAPE at the same numerical threshold.
-- **Improved ranking stability:** On our production dataset, replacing random baseline allocation with its expected value improved Spearman rank correlation from 0.913 to 0.986 and bottom-10% ranking overlap from 86.6% to 98.6% after 1,000 Monte Carlo iterations, compared against an independent 16,000-iteration reference.
+- **Earlier stopping:** On our production dataset, normalized MCSE reached a threshold of 0.1 using 21–31% fewer Monte Carlo iterations than the original MAPE-like criterion at the same numerical threshold.
+- **Improved ranking stability:** On the same dataset, replacing random baseline allocation with its expected value improved Spearman rank correlation from 0.913 to 0.986 and bottom-10% ranking overlap from 86.6% to 98.6% after 1,000 Monte Carlo iterations, compared against an independent 16,000-iteration reference.
 
-MCSE is the default for both VMIS-kNN and TIFU-kNN. Set `convergence_method` to `"mape"` to use the original published convergence criterion. The maximum iteration count remains configurable as a computational budget.
+Normalized MCSE is the default convergence criterion for both VMIS-kNN and TIFU-kNN. Set `convergence_method` to `"mape"` to use the original published convergence criterion. The convergence threshold and maximum iteration count remain configurable.
 
-Results are workload-dependent. MCSE estimates sampling uncertainty, not estimator bias or a guaranteed accuracy bound.
+Results are workload-dependent. MCSE estimates sampling uncertainty, not estimator bias, and does not provide a guaranteed accuracy bound. Identical numerical thresholds for both criteria do not imply equivalent estimation precision.
+
 
 ### Practical Convergence Requirements for Data Debugging
 
